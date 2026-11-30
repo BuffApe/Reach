@@ -1,0 +1,42 @@
+name: Bug report
+description: Something doesn't work as the docs say.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A security problem? Please don't file it here: see [SECURITY.md](https://github.com/buffape/reach/blob/main/SECURITY.md).
+        An idea or a question? Use [Discussions](https://github.com/buffape/reach/discussions).
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened
+      description: What you did, and what you saw. Paste the error if there is one.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to reproduce it
+      description: The shortest steps, or a failing test.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The release or commit you run.
+      placeholder: "v0.1.0 or a commit"
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Node version and operating system
+      placeholder: "Node 24.16, macOS 16"

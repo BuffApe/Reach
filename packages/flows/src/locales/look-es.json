@@ -1,0 +1,6 @@
+{
+  "flows.errors.notYourDomain": "Ese dominio no es uno de los tuyos, así que no se puede guardar un diseño para él.",
+  "flows.errors.logoFileMissing": "Elige primero el archivo del logo, o usa el logo de tu perfil del sitio.",
+  "flows.look.shared": "Sencillo",
+  "flows.look.team": "El equipo de {business}"
+}

@@ -1,0 +1,27 @@
+{
+  "name": "topup-extension",
+  "version": "0.1.0",
+  "description": "Add money to a balance: a checkout, its result, and a simulator for development and tests (real money is taken by BuffCore's own payments extension, which this one sits beside).",
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/server.ts",
+    "./contract": "./src/contract.ts",
+    "./rights": "./src/rights.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run --coverage"
+  },
+  "dependencies": {
+    "@buffcore/contracts": "0.8.39",
+    "@buffcore/db": "0.8.39",
+    "@buffcore/i18n": "0.8.39",
+    "@buffcore/modules": "0.8.39",
+    "@buffcore/server": "0.8.39",
+    "zod": "4.6.5"
+  },
+  "devDependencies": {
+    "@buffcore/config": "0.8.39"
+  }
+}

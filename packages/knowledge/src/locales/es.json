@@ -1,0 +1,6 @@
+{
+  "knowledge.actions.remember": "Recordar algo",
+  "knowledge.actions.update": "Cambiar algo que guarda",
+  "knowledge.actions.forget": "Olvidar algo",
+  "knowledge.errors.dialNotAllowed": "Ese ajuste todavía no se puede elegir para este tipo."
+}

@@ -1,0 +1,30 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "reach",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["node_modules/@buffcore/cli/bin/ape.mjs", "dev"],
+      "port": 4702
+    },
+    {
+      "name": "reach-app-web",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "apps/app/node_modules/expo/bin/cli",
+        "start",
+        "apps/app",
+        "--web",
+        "--port",
+        "8095"
+      ],
+      "port": 8095
+    },
+    {
+      "name": "reach-review",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["scripts/review.mjs"],
+      "port": 4610
+    }
+  ]
+}

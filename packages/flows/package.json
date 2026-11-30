@@ -1,0 +1,38 @@
+{
+  "name": "flows-extension",
+  "version": "0.1.0",
+  "description": "Everything Reach sends passes one gate: consent for the channel and topic, quiet hours in the person's own time zone, the unsubscribe link or STOP line, what it costs, too many emails in a week, spam signals and the postal address. It says why each person is sent to, skipped or held. Its trial and onboarding playbooks send from product events and tell the owner who still needs help.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/server.ts",
+    "./contract": "./src/contract.ts",
+    "./look-contract": "./src/look-contract.ts",
+    "./markup": "./src/markup.ts",
+    "./once-contract": "./src/once-contract.ts",
+    "./recipe-page": "./src/recipe-page.ts",
+    "./reply-contract": "./src/reply-contract.ts",
+    "./rights": "./src/rights.ts",
+    "./results-contract": "./src/results-contract.ts",
+    "./template-contract": "./src/template-contract.ts",
+    "./template-page": "./src/template-page.ts",
+    "./update-contract": "./src/update-contract.ts",
+    "./waitlist-contract": "./src/waitlist-contract.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run --coverage"
+  },
+  "dependencies": {
+    "@buffcore/contracts": "0.8.39",
+    "@buffcore/db": "0.8.39",
+    "@buffcore/i18n": "0.8.39",
+    "@buffcore/modules": "0.8.39",
+    "@buffcore/server": "0.8.39",
+    "zod": "4.6.5"
+  },
+  "devDependencies": {
+    "@buffcore/config": "0.8.39",
+    "contacts-extension": "workspace:*"
+  }
+}

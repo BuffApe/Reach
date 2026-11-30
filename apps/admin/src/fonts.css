@@ -1,0 +1,23 @@
+/* The theme's fonts (design/theme.ts): the app's own files (apps/app/public/fonts, SIL OFL),
+   which Vite serves and bundles with the console. No font service. */
+@font-face {
+  font-family: "Inter";
+  src: url("../../app/public/fonts/InterVariable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: block;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("../../app/public/fonts/JetBrainsMono-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("../../app/public/fonts/JetBrainsMono-500-normal.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: block;
+}

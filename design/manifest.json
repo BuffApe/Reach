@@ -1,0 +1,9 @@
+{
+  "schemaVersion": "buffcore-design-system/v1",
+  "id": "reach",
+  "name": "Reach",
+  "category": "Product",
+  "description": "Reach's design system: BuffApe's Dawn made phone first, light and dark, in a warm plain voice.",
+  "source": { "type": "original", "origin": "BuffApe Dawn, adapted for Reach" },
+  "files": { "design": "DESIGN.md", "theme": "theme.ts" }
+}

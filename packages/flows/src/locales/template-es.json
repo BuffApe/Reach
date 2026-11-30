@@ -1,0 +1,13 @@
+{
+  "flows.errors.notYourLine": "Esa línea no es una de las tuyas, así que una plantilla no puede enviar desde ella.",
+  "flows.errors.unknownVariable": "No existe una variable llamada “{name}”. Usa una de las variables que ofrece la plantilla.",
+  "flows.run.reason.variableEmpty": "En espera, no se envió: “{name}” no tiene valor para esta persona, y no hay una palabra para ponerla en su lugar.",
+  "flows.run.reason.noTemplate": "Omitido: la plantilla que envía este paso, o la versión que pidió, no está.",
+  "flows.send.business": "este remitente",
+  "flows.send.footer.unsubscribe": "Date de baja o elige lo que recibes: {link}",
+  "flows.send.footer.preferences": "Elige qué correos recibes de nosotros: {link}",
+  "flows.template.test.subject": "Prueba: {subject}",
+  "flows.template.test.noChannels": "Una prueba necesita desde dónde enviar, y el envío no está configurado aquí.",
+  "flows.template.test.text": "Un texto de prueba iría a tu propio teléfono, y aquí aún no hay un número tuyo. Solo se pueden probar los correos.",
+  "flows.template.test.noLine": "Aún no tienes una línea desde la que enviar esto, así que la prueba no pudo salir."
+}

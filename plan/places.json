@@ -1,0 +1,15 @@
+{
+  "approvals": [
+    {
+      "kind": "places",
+      "signatures": [
+        {
+          "by": "hello@buffape.com",
+          "at": "2026-11-22T13:46:11.991Z",
+          "commit": "ac8b8b52b468e1194a6f118ae382976c55ca6f0a",
+          "fingerprint": "contacts@api.stripe.com"
+        }
+      ]
+    }
+  ]
+}

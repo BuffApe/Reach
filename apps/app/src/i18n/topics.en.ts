@@ -1,0 +1,178 @@
+/**
+ * The words of topics (C-059), the postal address (C-063) and the pages a business's own people
+ * see (C-064): what people can agree to hear about, and where they choose or stop.
+ */
+export default {
+  'app.topics.title': 'Topics',
+  'app.topics.body': 'What people can agree to hear about. Open one to see who agreed.',
+  'app.topics.counts':
+    'A yes to email in your import or a signup counts for Newsletter and Product updates. Offers, and topics you add, ask people first.',
+  'app.topics.agreed': '{agreed} agreed',
+  'app.topics.add': 'Add a topic',
+  'app.topics.public': 'See what your people see',
+  'app.topics.limit': 'Emails per person',
+  'app.topics.limitHelp': 'No one gets more than {limit} a week',
+  'app.topics.name.newsletter': 'Newsletter',
+  'app.topics.name.updates': 'Product updates',
+  'app.topics.name.offers': 'Offers',
+  'app.topics.about.newsletter': 'What we are making and what we learned. About once a month.',
+  'app.topics.about.updates': 'What is new in the product, when it ships.',
+  'app.topics.about.offers': 'Discounts and deals, only now and then.',
+  'app.topics.addBody':
+    'Name it the way your people would say it. Nobody is added to it: they have to say yes.',
+  'app.topics.name': 'Topic name',
+  'app.topics.namePlaceholder': 'For example: Beta invites',
+  'app.topics.nameHelp': 'Nobody has agreed to it yet. You can ask your people once it is added.',
+  'app.topics.about': 'What people get',
+  'app.topics.aboutPlaceholder': 'e.g. First look at new features',
+  'app.topics.aboutHelp':
+    'One line your people read on the page where they choose topics. Optional.',
+  'app.topics.taken': 'You already have a topic with that name.',
+  'app.topics.save': 'Add topic',
+  'app.topics.ask': 'Ask',
+  'app.topics.removed': '"{name}" was removed',
+  'app.topics.removedBody': 'Nobody was emailed. Undo brings it back as it was.',
+  'app.topics.restore': 'Undo',
+
+  'app.topic.count': '{agreed} of {total} agreed to email',
+  'app.topic.countNone': 'Nobody has answered yet',
+  'app.topic.fromImport': 'From your import on {date}, and signups since.',
+  'app.topic.fromEvents': 'From what your product told us, last on {date}.',
+  'app.topic.fromNone': 'Their answers show up here, with where each came from and when.',
+  'app.topic.fromAnswers': 'From their own answers, on your page.',
+  'app.topic.people': 'Who agreed',
+  'app.topic.more': 'and {n, plural, one {# more} other {# more}}',
+  'app.topic.source': '{from} · {date}',
+  'app.topic.askWho': '{n, plural, one {# person} other {# people}}',
+  'app.topic.ask.title': "Ask the people who haven't answered",
+  'app.topic.ask.body':
+    'We email {who} who agreed to email: "Would you like to hear about {topic}?", with a yes link. It goes {when} and costs {cost}, from your balance. You can undo it until it goes.',
+  'app.topic.ask.button': 'Ask {who}',
+  'app.topic.ask.email': 'The email they get',
+  'app.topic.ask.when': 'tomorrow at {time} their time',
+  'app.topic.ask.noAbout': 'news from us, now and then.',
+  'app.topic.ask.subject': 'Would you like to hear about {topic}?',
+  'app.topic.ask.emailBody':
+    'Hi Dana, we sometimes send {topic}: {about} Would you like it? Tap Yes in this email. If you do nothing, nothing changes.',
+  'app.topic.asked.title': 'Ask scheduled: {when}',
+  'app.topic.asked.body':
+    '{who} get the question and it costs {cost}. Undo cancels it, and nothing is charged.',
+  'app.topic.asked.undo': 'Undo',
+  'app.topic.words': 'Its name and what people read',
+  'app.topic.save': 'Save changes',
+  'app.topic.remove': 'Remove this topic',
+
+  'app.limits.title': 'Emails per person',
+  'app.limits.body':
+    'The most emails one person gets from you in a week. Someone who already got that many is skipped for now and gets the next one.',
+  'app.limits.label': 'Most in a week',
+  'app.limits.option': '{n} a week',
+  'app.limits.failed': 'The weekly limit didn’t save. Choose it again to retry.',
+  'app.limits.help':
+    'Receipts, sign-in codes and replies do not count. You can change this any time.',
+  'app.limits.none': 'Nobody has reached {limit} this week',
+  'app.limits.at':
+    '{n, plural, one {# person has} other {# people have}} already got {limit} or more this week',
+
+  'app.more.postal': 'Postal address',
+  'app.more.postalHelp': 'Added to every marketing email',
+  'app.postal.state.saved': 'Saved',
+  'app.postal.state.none': 'Not yet',
+  'app.postal.title': 'Your postal address',
+  // Why, in one line (SEND-16).
+  'app.postal.why': 'The law asks for it in marketing email. A PO box works.',
+  'app.postal.waits.title': 'Updates and flows wait for this',
+  'app.postal.waits.flows': 'your flows that send marketing email',
+  'app.postal.waits.body':
+    'Updates and {flows} wait until it is saved. Receipts, codes and resets still go.',
+  'app.postal.label': 'Postal address',
+  'app.postal.placeholder': 'For example: 12 Main Street, Brooklyn, NY 11201',
+  'app.postal.help': 'Where people could write to your business.',
+  'app.postal.save': 'Save address',
+  'app.postal.savedButton': 'Saved',
+  'app.postal.saved.title': 'Address saved',
+  'app.postal.saved.body': 'It will go at the bottom of every email you send, receipts too.',
+  'app.postal.preview': 'How it looks at the bottom of an email',
+  'app.postal.look': 'See it in your layouts',
+
+  'app.public.footer': 'Made with BuffApe Reach',
+  'app.public.fallbackName': 'BuffApe Reach',
+  'app.public.unknown.title': "We can't find this page",
+  'app.public.unknown.body':
+    "This link doesn't match an email we sent. Open the link at the end of a more recent email and try again.",
+  'app.public.title': 'Your emails from {business}',
+  'app.public.body': 'These go to {email}. Choose what you want to hear about.',
+  'app.public.save': 'Save my choices',
+  'app.public.all': 'Unsubscribe from everything',
+  'app.public.allHelp':
+    'This stops newsletters, updates and offers. Receipts for things you buy and sign-in codes still come.',
+  'app.public.saved.title': 'Saved.',
+  'app.public.gone.title': "You're unsubscribed",
+  'app.public.gone.body': "You won't get emails from {business} any more.",
+  'app.public.gone.kept':
+    'Receipts for things you buy and sign-in codes still come, because you need them.',
+  'app.public.undo': 'Undo',
+  'app.public.undoHelp': 'Undo turns back on the topics you had before, right away.',
+  'app.public.expired.title': 'This link is out of date',
+  'app.public.expired.body':
+    'Links in emails from {business} work for {days} days. You can still stop here, in one tap.',
+  'app.public.expired.choose':
+    'To choose topics instead, open a newer email from {business} and use the link at the bottom.',
+  'app.public.confirmed.title': "You're confirmed",
+  'app.public.confirmed.body':
+    'Thanks for confirming. You will now hear from {business} about {topics}.',
+  'app.public.confirmed.choose': 'Choose what you hear about',
+  'app.public.confirmed.later':
+    'You can change this, or stop, from the link at the bottom of any email.',
+
+  'prototype.group.topics': 'Topics and unsubscribe',
+  'prototype.state.topicsStart': 'Topics: the three to start',
+  'prototype.state.topicsAdded': 'Topics: one added',
+  'prototype.state.topicsAdding': 'Topics: adding one',
+  'prototype.state.topicsRemoved': 'Topics: one removed, with undo',
+  'prototype.state.topicOpen': 'A topic: who agreed, by name',
+  'prototype.state.topicNone': 'A topic: nobody yet, and the ask',
+  'prototype.state.topicAsked': 'A topic: the ask is scheduled',
+  'prototype.state.limits': 'Emails per person',
+  'prototype.state.cardFatigue': 'Update card: some skipped for too many emails',
+  'prototype.state.cardSpam': 'Update card: spam signals in the subject',
+  'prototype.state.personTopics': 'A person: consent by topic',
+  'prototype.state.personStopped': 'A person: unsubscribed on the page',
+  'prototype.state.postalAsk': 'Postal address: the question',
+  'prototype.state.postalSaved': 'Postal address: saved',
+  'prototype.state.publicChoosing': 'Unsubscribe page: choosing topics',
+  'prototype.state.publicSaved': 'Unsubscribe page: saved',
+  'prototype.state.publicGone': 'Unsubscribe page: unsubscribed',
+  'prototype.state.publicExpired': 'Unsubscribe page: old link',
+  'prototype.state.publicConfirmed': 'The "you\'re confirmed" page',
+
+  'prototype.jTopics': 'Topics, and who agreed to which',
+  'prototype.jTopics.people': 'People has a row for Topics.',
+  'prototype.jTopics.start':
+    'The three topics every business starts with: how many of her people agreed, from where, and when.',
+  'prototype.jTopics.open': 'Product updates opens: who agreed, by name, and what each said.',
+  'prototype.jTopics.offers':
+    'Offers has no answers yet. She can ask the people who agreed to email.',
+  'prototype.jTopics.asked': 'The ask goes tomorrow at ten and costs a few cents. Undo cancels it.',
+  'prototype.jTopics.add': 'She adds a topic of her own, with the line her people read.',
+  'prototype.jTopics.added':
+    'It opens with nobody agreed. Nobody is added to it without saying yes.',
+  'prototype.jTopics.limits': 'The most emails one person gets in a week.',
+  'prototype.jTopics.grid': 'A person agreed to some topics and has not been asked about others.',
+  'prototype.jPostal': 'Her postal address',
+  'prototype.jPostal.more': 'More has a row for it.',
+  'prototype.jPostal.ask':
+    'The question, with the reason, who sees it, and what happens without it.',
+  'prototype.jPostal.saved': 'She types it and saves it. The footer shows it.',
+  'prototype.jPostal.back': 'More shows it is saved.',
+  'prototype.jPublic': 'What her own people see',
+  'prototype.jPublic.confirmed': 'After a double opt-in: what they confirmed, and a way to choose.',
+  'prototype.jPublic.open': 'The link in an email footer: their topics, each with its line.',
+  'prototype.jPublic.choose': 'They turn on a topic.',
+  'prototype.jPublic.saved': 'Saved, at once.',
+  'prototype.jPublic.spanish': 'The same page in Spanish.',
+  'prototype.jPublic.all': 'Or they unsubscribe from everything: what stops, and what still comes.',
+  'prototype.jPublic.stopped': 'On her side, the counts move and the person shows as stopped.',
+  'prototype.jPublic.undo': 'And can take it back.',
+  'prototype.jPublic.expired': 'An old link still lets them stop in one tap.',
+} satisfies Record<string, string>;

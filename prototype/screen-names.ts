@@ -1,0 +1,80 @@
+/** The app's screens, in the order of journey J1; `store.ts` re-exports this. */
+export type Screen =
+  | 'get-started'
+  | 'website'
+  | 'understood'
+  | 'questions'
+  | 'first-email'
+  | 'home'
+  | 'settings'
+  | 'people'
+  | 'person'
+  | 'import'
+  | 'import-file'
+  | 'import-review'
+  | 'stripe'
+  | 'events'
+  | 'consent'
+  | 'topics'
+  | 'topic'
+  | 'topic-add'
+  | 'limits'
+  | 'domain'
+  | 'inbox'
+  // The team inbox (C-020): a view's conversations, a thread, and plain-word search.
+  | 'inbox-view'
+  | 'inbox-thread'
+  | 'inbox-search'
+  // The new email (C-111): over the section on a phone, beside the list on a tablet or computer.
+  | 'inbox-new'
+  | 'reaches'
+  | 'more'
+  | 'balance'
+  | 'business'
+  | 'lines'
+  | 'line'
+  | 'lines-forward'
+  | 'knows'
+  | 'knows-item'
+  | 'knows-fact'
+  // The AI in More: its dial for each kind of mail, and what it did (C-075, C-032).
+  | 'ai'
+  | 'ai-record'
+  | 'team'
+  | 'team-invite'
+  | 'team-sent'
+  | 'team-person'
+  | 'postal'
+  // What buzzes her phone, in More › Settings (C-024).
+  | 'alerts'
+  // Privacy, in More › Settings (C-042): a copy of everything, and someone who asks.
+  | 'privacy'
+  | 'privacy-find'
+  | 'privacy-person'
+  // The workspaces he belongs to, to switch (C-126).
+  | 'workspaces'
+  // Telling her beta users something, in Reaches (C-013 to C-016).
+  | 'update'
+  | 'update-card'
+  | 'update-people'
+  | 'results'
+  // Flows, templates, and how her emails look (C-068, C-069, C-088).
+  | 'flows'
+  | 'flow'
+  | 'flow-new'
+  | 'flow-people'
+  | 'templates'
+  | 'template'
+  | 'look'
+  | 'look-item'
+  // Ready-made playbooks, in Reaches (C-033): the list, and one before and after it is on.
+  | 'playbooks'
+  | 'playbook'
+  // What a business's own people see, outside the app's navigation (C-064).
+  | 'public-preferences'
+  | 'public-confirmed'
+  // The page Maya's invitation opens, on Sam's phone (C-124).
+  | 'join'
+  // A business's waitlist page, as a visitor sees it (C-035).
+  | 'waitlist-page'
+  | 'balance-add';

@@ -1,0 +1,65 @@
+{
+  "name": "reach-extension",
+  "version": "0.1.0",
+  "description": "reach's extension and its sample product.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/server.ts",
+    "./contract": "./src/contract.ts",
+    "./email-in-rule": "./src/email-in-rule.ts",
+    "./rights": "./src/rights.ts",
+    "./markup": "./src/markup.ts",
+    "./lines-page": "./src/lines-page.ts",
+    "./knows-page": "./src/knows-page.ts",
+    "./admin": "./src/admin/index.ts",
+    "./app": "./src/app/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run --coverage"
+  },
+  "dependencies": {
+    "@buffcore/contracts": "0.8.39",
+    "@buffcore/db": "0.8.39",
+    "@buffcore/i18n": "0.8.39",
+    "@buffcore/modules": "0.8.39",
+    "@buffcore/server": "0.8.39",
+    "zod": "4.6.5"
+  },
+  "peerDependencies": {
+    "@buffcore/admin-shell": "0.8.39",
+    "@buffcore/app-shell": "0.8.39",
+    "@buffcore/ui": "0.8.39",
+    "react": "19.2.3"
+  },
+  "peerDependenciesMeta": {
+    "@buffcore/admin-shell": {
+      "optional": true
+    },
+    "@buffcore/app-shell": {
+      "optional": true
+    },
+    "@buffcore/ui": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@buffcore/admin-shell": "0.8.39",
+    "@buffcore/app-shell": "0.8.39",
+    "@buffcore/config": "0.8.39",
+    "@buffcore/ui": "0.8.39",
+    "@types/react": "19.2.18",
+    "@types/react-dom": "19.2.7",
+    "jsdom": "30.1.2",
+    "react": "19.2.3",
+    "react-dom": "19.2.3",
+    "react-native": "0.86.3",
+    "react-native-svg": "15.15.4",
+    "react-native-unistyles": "3.5.2",
+    "react-native-web": "0.21.4"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "name": "inboundmail-extension",
+  "version": "0.1.0",
+  "description": "Mail that reaches BuffCore's inbound door, read once and handed to the channels package with the address it was delivered to.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/server.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run --coverage"
+  },
+  "dependencies": {
+    "@buffcore/db": "0.8.39",
+    "@buffcore/modules": "0.8.39",
+    "@buffcore/server": "0.8.39",
+    "postal-mime": "2.4.3"
+  },
+  "devDependencies": {
+    "@buffcore/config": "0.8.39"
+  }
+}

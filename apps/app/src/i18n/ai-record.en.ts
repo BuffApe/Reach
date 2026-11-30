@@ -1,0 +1,76 @@
+/** What the AI did (C-032): the week's cost and what left the balance, and every sort and draft with what it went on. */
+export default {
+  'app.aiRecord.title': 'What the AI did',
+  'app.aiRecord.body':
+    'Every mail it sorted and every reply it drafted, what it went on, and what it cost.',
+  'app.aiRecord.off.title': 'The AI is off',
+  'app.aiRecord.off.switch': 'Turn the AI back on',
+  'app.aiRecord.on.again': 'The AI is on again.',
+  'app.aiRecord.on.undo': 'Undo',
+  'app.aiRecord.off':
+    '{name} switched it off at {time}. Nothing new is sorted or drafted, and what it did stays as it is.',
+  'app.aiRecord.week': 'This week',
+  'app.aiRecord.week.line':
+    '{sorted, plural, one {# sorted} other {# sorted}} · {drafts, plural, one {# draft} other {# drafts}} · {sent, plural, one {# sent by your team} other {# sent by your team}}',
+  'app.aiRecord.week.drawn':
+    'Our cost plus 20%, already in these figures. {amount} has left your balance this week; the rest goes toward the next cent.',
+  'app.aiRecord.week.none':
+    'Our cost plus 20%, already in these figures. Nothing has left your balance yet: a cent goes each time these add up to one.',
+  'app.aiRecord.today': 'Today',
+  'app.aiRecord.yesterday': 'Yesterday',
+  'app.aiRecord.earlier': 'Show {n, plural, one {# more} other {# more}}',
+  'app.aiRecord.none.title': 'Nothing yet',
+  'app.aiRecord.none.body':
+    'When the AI sorts a mail or drafts a reply, it’s written here with what it went on and what it cost.',
+  'app.aiRecord.did.sort':
+    'Sorted as {kind, select, sales_lead {a sales lead} support {a support question} candidate {a candidate} personal {personal mail} billing {money and refunds} angry {an angry message} press {press} other {mail}}',
+  'app.aiRecord.did.flag': 'Marked as {flag, select, legal {legal} other {about a child}}',
+  'app.aiRecord.did.unsure': 'Wasn’t sure what it is',
+  'app.aiRecord.did.filed': 'Filed in {kind, select, spam {Spam} other {Done}}',
+  'app.aiRecord.did.draft': 'Drafted a reply',
+  'app.aiRecord.did.followUp': 'Drafted a follow-up',
+  'app.aiRecord.did.failed': 'Couldn’t draft a reply',
+  'app.aiRecord.status.sorted': 'Sorted',
+  'app.aiRecord.status.filed': 'Filed',
+  'app.aiRecord.status.put-back': 'Put back',
+  'app.aiRecord.status.changed': 'You changed it',
+  'app.aiRecord.status.unsure': '{name, select, you {Left to you} other {Left to {name}}}',
+  'app.aiRecord.status.waiting': '{name, select, you {Waiting for you} other {Waiting for {name}}}',
+  'app.aiRecord.status.in-reply': 'In a reply',
+  'app.aiRecord.status.sent': 'Sent by {name}',
+  'app.aiRecord.status.put-away': 'Put away',
+  'app.aiRecord.status.failed': 'Didn’t work',
+  'app.aiRecord.status.not-offered': 'Held back: its dial is Off',
+  'app.aiRecord.free': 'No charge',
+  // What a row went on, when it has no words of its own: a sort with no reason, a draft that never came,
+  // and a draft thrown away (it cost what it cost).
+  'app.aiRecord.used.mail': 'The mail itself.',
+  'app.aiRecord.used.missing': 'Nothing was charged, and the mail is as it was.',
+  'app.aiRecord.used.thrown': 'It wasn’t good enough to offer, so it was thrown away.',
+  'app.aiRecord.undo': 'Put it back',
+  'app.aiRecord.back': 'The mail from {name} is back in your inbox.',
+  'app.aiRecord.open': 'Open it',
+  'app.aiRecord.tryAgain': 'Try again',
+  'prototype.group.aiRecord': 'What the AI did',
+  'prototype.state.aiRecord': 'The AI’s record: a busy week',
+  'prototype.state.aiRecordFirstDay': 'The AI’s record: its first morning',
+  'prototype.state.aiRecordEmpty': 'The AI’s record: nothing yet',
+  'prototype.state.aiRecordBack': 'The AI’s record: a filed mail put back',
+  'prototype.state.aiRecordOff': 'The AI’s record: switched off',
+  'prototype.state.aiRecordOffThread': 'Switched off: Tomas’s thread',
+  'prototype.state.aiRecordOffList': 'Switched off: Shared beside Tomas’s thread',
+  'prototype.state.aiRecordTeammate': 'The AI’s record: as Sam sees it',
+  'prototype.state.aiRecordOffline': 'The AI’s record: offline',
+  'prototype.jAiRecord': 'Look at what the AI did, and switch it off',
+  'prototype.jAiRecord.week': 'The week: what it sorted and drafted, and what it cost.',
+  'prototype.jAiRecord.back': 'A payout notice it filed in Done: she puts it back.',
+  'prototype.jAiRecord.open': 'It’s back in her inbox, to answer.',
+  'prototype.jAiRecord.record': 'Back on the record, the row says Put back.',
+  'prototype.jAiRecord.off':
+    'At the top of The AI she switches it off: nothing new is sorted or drafted.',
+  'prototype.jAiRecord.offThread':
+    'Tomas’s thread says Maya switched it off; its sort and waiting draft stay.',
+  'prototype.jAiRecord.offRecord':
+    'The record says who switched it off, and every row is as it was.',
+  'prototype.jAiRecord.on': 'And on again: it sorts and drafts new mail.',
+} satisfies Record<string, string>;

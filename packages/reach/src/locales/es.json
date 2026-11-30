@@ -1,0 +1,20 @@
+{
+  "reach.workspaces.unnamed": "El espacio de trabajo de {owner}",
+  "reach.refund.noReason": "Primero di el motivo: un reembolso no se puede deshacer.",
+  "reach.name": "Reach",
+  "reach.status.emailIn": "Correo entrante",
+  "reach.status.emailIn.quiet": "Ninguno recibido en {minutes, number} minutos",
+  "reach.status.emailIn.heard": "{total, plural, one {# recibido} other {# recibidos}} en {minutes, number} minutos",
+  "reach.status.emailIn.refused": "{refused, plural, one {# de {total, number} rechazado} other {# de {total, number} rechazados}} en {minutes, number} minutos",
+  "reach.providers.simulator": "Simulador de correo",
+  "reach.providers.recorded": "Respuestas grabadas",
+  "reach.providers.post": "Webhook de correo",
+  "reach.site.defaultTone": "Cercano y claro",
+  "reach.site.defaultQuestion1": "¿Cuánto cuesta?",
+  "reach.site.defaultQuestion2": "¿Cómo empiezo?",
+  "reach.site.defaultQuestion3": "¿Cómo me pongo en contacto con ustedes?",
+  "reach.knows.toneTitle": "Tono",
+  "reach.knows.noAnswer": "La gente pregunta esto. Agrega la respuesta para que Reach pueda contestar.",
+  "reach.firstEmail.subject": "Te damos la bienvenida a {business}",
+  "reach.firstEmail.body": "Hola, te damos la bienvenida a {business}. {line} Responde a este correo con cualquier pregunta y te contestamos."
+}

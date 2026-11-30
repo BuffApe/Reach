@@ -1,0 +1,30 @@
+{
+  "name": "reach-api",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch --env-file-if-exists=../../.env src/server.ts",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run --coverage"
+  },
+  "dependencies": {
+    "@buffcore/cli": "0.8.39",
+    "@buffcore/config": "0.8.39",
+    "@buffcore/contracts": "0.8.39",
+    "@buffcore/db": "0.8.39",
+    "@buffcore/i18n": "0.8.39",
+    "@buffcore/modules": "0.8.39",
+    "@buffcore/payments": "0.8.39",
+    "@buffcore/server": "0.8.39",
+    "channels-extension": "workspace:*",
+    "contacts-extension": "workspace:*",
+    "conversations-extension": "workspace:*",
+    "flows-extension": "workspace:*",
+    "inboundmail-extension": "workspace:*",
+    "knowledge-extension": "workspace:*",
+    "reach-extension": "workspace:*",
+    "topup-extension": "workspace:*",
+    "zod": "4.6.5"
+  }
+}

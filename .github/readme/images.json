@@ -1,0 +1,26 @@
+{
+  ".github/readme/icon.png": {
+    "source": "Reach's app icon (Business/Reach/Design Assets/app-icon.png), 256 px"
+  },
+  ".github/readme/hero-light.webp": {
+    "source": "Reach prototype snapshot 11a51fa, scenes inbox-desktop and inbox-thread (phone) composed side by side, light (sample data)"
+  },
+  ".github/readme/hero-dark.webp": {
+    "source": "the same, dark"
+  },
+  ".github/readme/home-light.webp": {
+    "source": "Reach prototype snapshot 11a51fa, scene desktop-home, light"
+  },
+  ".github/readme/home-dark.webp": {
+    "source": "the same, dark"
+  },
+  ".github/readme/results-light.webp": {
+    "source": "Reach prototype snapshot 11a51fa, scene desktop-update-results, light"
+  },
+  ".github/readme/results-dark.webp": {
+    "source": "the same, dark"
+  },
+  ".github/readme/buffape.png": {
+    "source": "BuffApe design, Dawn: assets/icon-192.png (the same file as BuffApe's README icon)"
+  }
+}

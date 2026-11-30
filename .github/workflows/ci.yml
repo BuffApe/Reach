@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: postgres://reach:reach-dev@localhost:4732/reach
+      REDIS_URL: redis://localhost:4779
+      APE_AI_MODE: fixture
+      APE_ENV: development
+      # Throwaway values for CI only.
+      APE_AUTH_SECRET: ci-only-auth-secret-0123456789abcdefghij
+      APE_ENCRYPTION_KEY: Y2ktb25seS1lbmNyeXB0aW9uLWtleS0wMTIzNDU2Nzg=
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with: { node-version: 24.20.0, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      # The Docker services (infra/docker/compose.yml) and the containers buffcore.config.ts
+      # declares, as ape dev starts them, each waited for until it answers healthy.
+      - run: pnpm ape services up
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm ape i18n check
+      - run: pnpm ape check compatible
+      - run: pnpm ape migrate && pnpm ape seed
+      # The test script runs two packages at a time, so a 4-CPU runner doesn't time tests out.
+      - run: pnpm test

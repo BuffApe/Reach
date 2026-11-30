@@ -1,0 +1,12 @@
+{
+  "flows.update.plain.body": "Hola,\n\n{text}\n\nSi tienes alguna pregunta, responde a este correo.",
+  "flows.errors.notYourTopic": "Ese tema no es uno de los tuyos, así que una novedad no puede tratar de él.",
+  "flows.errors.updateGone": "Esta novedad ya pasó de borrador, así que no se puede cambiar aquí. Deshazla primero.",
+  "flows.errors.updateBlocked": "Esta novedad no puede salir: nadie la recibiría, demasiadas personas no han aceptado o una comprobación dice que esperes. La tarjeta dice cuál.",
+  "flows.errors.updateNoLine": "La línea de correo desde la que sale esta novedad no existe o no está activa, así que no se envió nada. Elige una línea e inténtalo de nuevo.",
+  "flows.errors.updateNotUndoable": "No hay nada que deshacer: esta novedad es un borrador, o ya llegó a todos.",
+  "flows.errors.updateNotHeld": "Esta novedad no está retenida por el saldo, así que no hay nada que liberar.",
+  "flows.errors.pausedByReach": "El equipo de Reach pausó tu envío, así que esta novedad espera. Escríbenos a {support}.",
+  "flows.errors.sendingPaused": "El envío está en pausa porque demasiados correos rebotaron o se marcaron como spam, así que esta novedad todavía no puede salir. Primero reanuda el envío en sus resultados.",
+  "flows.errors.updateStillShort": "Tu saldo todavía no cubre esta novedad, así que sigue retenida. Añade dinero e inténtalo de nuevo."
+}

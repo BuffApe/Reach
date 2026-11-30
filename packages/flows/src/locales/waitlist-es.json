@@ -1,0 +1,19 @@
+{
+  "flows.waitlist.defaultProduct": "Acceso anticipado a {business}",
+  "flows.waitlist.defaultPitch": "Apúntate a la lista para tener acceso anticipado.",
+  "flows.waitlist.name": "Lista de espera con referidos",
+  "flows.waitlist.line": "Da un puesto a cada persona que confirme e invita a las primeras de la lista.",
+  "flows.waitlist.email.link": "[tu enlace]",
+  "flows.waitlist.email.leaveLink": "[enlace para salir]",
+  "flows.waitlist.confirmation.subject": "Confirma tu puesto en la lista",
+  "flows.waitlist.confirmation.body": "Confirma tu puesto en la lista de espera de {business}:\n{link}\n\nSalir de la lista: {leave}",
+  "flows.waitlist.invite.subject": "Tu invitación a {business}",
+  "flows.waitlist.invite.body": "Tu puesto está listo. Regístrate en un plazo de {days, number} días.\n{link}\n\nSalir de la lista: {leave}",
+  "flows.waitlist.errors.closed": "Abre la página antes de enviar invitaciones.",
+  "flows.waitlist.errors.paused": "El envío está en pausa. Cada persona conserva su puesto.",
+  "flows.waitlist.errors.line": "Configura una dirección de envío antes de invitar a nadie.",
+  "flows.waitlist.errors.lineChanged": "La lista cambió. Revisa quién sigue y vuelve a intentarlo.",
+  "flows.waitlist.errors.balance": "Tu saldo no cubre estas invitaciones. Cada persona conserva su puesto.",
+  "flows.waitlist.errors.sending": "Todavía se están enviando invitaciones. Cada persona conserva su puesto.",
+  "flows.waitlist.errors.unavailable": "El registro no está disponible ahora. Vuelve a intentarlo antes de que caduque la invitación."
+}
