@@ -18,6 +18,11 @@ jobs:
     env:
       DATABASE_URL: postgres://reach:reach-dev@localhost:4732/reach
       REDIS_URL: redis://localhost:4779
+      # The local file storage ape services up starts, with .env.example's development keys.
+      APE_S3_ENDPOINT: http://localhost:4790
+      APE_S3_ACCESS_KEY: reach-dev
+      APE_S3_SECRET_KEY: reach-dev-secret
+      APE_S3_BUCKET: reach
       APE_AI_MODE: fixture
       APE_ENV: development
       # Throwaway values for CI only.
