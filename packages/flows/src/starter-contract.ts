@@ -15,6 +15,7 @@ export const getStarterCheck = route({
   name: 'get_starter_check',
   description:
     'Read Check before send’s email counts, missing-word holds and weekly limit for this workspace.',
+  mcp: true,
 });
 
 export const getWeeklyLimit = route({
@@ -24,6 +25,7 @@ export const getWeeklyLimit = route({
   name: 'get_weekly_limit',
   description:
     'Read the workspace’s weekly marketing-email limit and how many people have reached it.',
+  mcp: true,
 });
 
 export const setWeeklyLimit = route({

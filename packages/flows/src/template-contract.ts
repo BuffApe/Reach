@@ -53,6 +53,7 @@ export const listTemplates = route({
   name: 'list_templates',
   description:
     'List the workspace’s templates, each with what it is for, the version a flow uses, the last message a flow sent from it and how many it has sent so far, and the flows that use it. Oldest first.',
+  mcp: true,
 });
 
 export const getTemplate = route({
@@ -63,6 +64,7 @@ export const getTemplate = route({
   name: 'get_template',
   description:
     'Read one template with every version it has, oldest first, and which one a flow uses. Answers 404 for a template that is not this workspace’s.',
+  mcp: true,
 });
 
 export const createTemplate = route({

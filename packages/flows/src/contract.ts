@@ -151,6 +151,7 @@ export const getPostalAddress = route({
   name: 'get_postal_address',
   description:
     "Read the business's postal address, which the law asks for at the bottom of every marketing email. It is empty until the owner saves it, and until then marketing email waits. Use it to see whether the address has been given.",
+  mcp: true,
 });
 
 export const setPostalAddress = route({
@@ -165,4 +166,5 @@ export const setPostalAddress = route({
   action: { risk: 'low' },
   description:
     "Save the business's postal address, replacing the one before. It goes at the bottom of every email, and a marketing email waits until it is saved. Use it when the owner gives the address the business sends from.",
+  closedBecause: 'Only the workspace owner saves the business address in the app',
 });
