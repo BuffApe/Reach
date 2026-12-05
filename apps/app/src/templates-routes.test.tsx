@@ -28,10 +28,13 @@ const sdk = vi.hoisted(() => ({
   reset: vi.fn(),
 }));
 
+const copied = vi.hoisted(() => vi.fn(async (_text: string) => true));
+
 vi.mock('expo-router', () => ({
   router: nav,
   useLocalSearchParams: () => nav.search,
 }));
+vi.mock('./screens/share.ts', () => ({ copyText: copied }));
 vi.mock('@buffcore/app-shell', () => ({
   useShell: () => ({ api: {} }),
   useMe: () => ({ user: { name: 'Maya Torres' } }),
@@ -71,12 +74,12 @@ function show(ui: ReactNode, locale: 'en' | 'es' = 'en') {
   );
 }
 
-const version = (n: number, subject: string, body: string, fallback = '') => ({
+const version = (n: number, subject: string, body: string, fallbacks = {}) => ({
   n,
   at: `2026-11-1${3 + n}T13:55:00.000Z`,
   subject,
   body,
-  fallback,
+  fallbacks,
   variables: [],
 });
 const template = (over: object = {}) => ({
@@ -88,6 +91,7 @@ const template = (over: object = {}) => ({
   current: 2,
   last: { at: '2026-11-17T16:20:00.000Z', count: 14 } as { at: string; count: number } | null,
   usedBy: [{ id: 'f1', name: 'Welcome new people' }],
+  opening: 'Hi {first name}, welcome to {product}.',
   ...over,
 });
 const v1 = version(1, 'Welcome', 'Hi {first name}, welcome.');
@@ -207,8 +211,9 @@ describe('One template', () => {
     expect(words('Subject')).toBe('Welcome to product');
     expect(words('What it says')).toBe('Hi first name, welcome to product.');
     expect(screen.queryByText(/[{}]/)).toBeNull();
-    expect(screen.getByText('From the person')).toBeTruthy();
-    expect(screen.getByText('From your site profile')).toBeTruthy();
+    // Each variable says where it comes from, with its value for the sample person (C-135).
+    expect(said('From the person · Dana')).toBe(true);
+    expect(said('From your site profile · Lumen Notes')).toBe(true);
     // Who uses it is said under "How this email works", which opens on a tap.
     expect(screen.queryByText('Welcome new people')).toBeNull();
     fireEvent.click(screen.getByText('How this email works'));
@@ -228,6 +233,49 @@ describe('One template', () => {
     expect(screen.getByText('In use')).toBeTruthy();
   });
 
+  it('fills its preview from her product’s last send of it, and says whose and when (C-144)', async () => {
+    const reset = version(1, 'Reset your password', 'Hi {first name}, use {reset link}.');
+    sdk.answers = {
+      ...sdk.answers,
+      get_template: open(
+        { name: 'Password reset', purpose: 'transactional', usedBy: [], current: 1 },
+        [reset],
+      ),
+      list_product_sends: {
+        items: [
+          {
+            id: 's1',
+            personId: 'p1',
+            template: { id: 't1', name: 'Password reset' },
+            to: 'Tomas Rivera',
+            from: 'hello@lumennotes.example',
+            subject: 'Reset your password',
+            body: 'Hi Tomas, use https://app.example.test/reset/1.',
+            status: 'sent',
+            why: '',
+            balance: false,
+            messageId: null,
+            data: { reset_link: 'https://app.example.test/reset/1' },
+            at: '2026-11-16T09:19:00.000Z',
+          },
+        ],
+      },
+    };
+    const { default: Template } = await page();
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-11-18T12:00:00.000Z'));
+    show(<Template />);
+    vi.useRealTimers();
+    expect(sdk.asked.list_product_sends).toEqual({ query: { template: 't1', limit: 1 } });
+    // Tomas's send, never the sample person, and its time as Sent says it.
+    expect(said('Hi Tomas, use https://app.example.test/reset/1.')).toBe(true);
+    expect(
+      screen.getByText(/^Filled in from your product’s send to Tomas Rivera, Nov 1\d, .+\.$/),
+    ).toBeTruthy();
+    // Its value comes from her product's call, not an event.
+    expect(said('From your product’s call · https://app.example.test/reset/1')).toBe(true);
+  });
+
   it('saves her new words as the next version, and offers the way back to the one before', async () => {
     sdk.results.save_template_version = open({ current: 3 }, [v1, v2, version(3, 'Hello', 'Hi.')]);
     const { default: Template } = await page();
@@ -240,7 +288,7 @@ describe('One template', () => {
     expect(sdk.calls).toEqual([
       [
         'save_template_version',
-        { params: { id: 't1' }, body: { subject: 'Hello', body: 'Hi.', fallback: '' } },
+        { params: { id: 't1' }, body: { subject: 'Hello', body: 'Hi.', fallbacks: {} } },
       ],
     ]);
     expect(screen.getByText('Saved as version 3, and live now')).toBeTruthy();
@@ -260,31 +308,33 @@ describe('One template', () => {
     ]);
   });
 
-  it('holds back a save with a variable that does not exist, and a word to use fills an empty one', async () => {
+  it('holds back a save with a variable that cannot be one, and her word fills an empty one', async () => {
     sdk.results.save_template_version = open({ current: 3 }, [v1, v2, version(3, 'x', 'y')]);
     const { default: Template } = await page();
     show(<Template />);
+    // Any name of letters, digits and spaces is a variable (C-135); a dash is not.
     fireEvent.change(body(), {
-      target: { value: 'Hi {nickname}, your {plan name}.' },
+      target: { value: 'Hi {nick-name}, your {plan name}.' },
     });
     expect(screen.getByText('A send would be held')).toBeTruthy();
     expect(
-      screen.getByText('“nickname” is not a variable we know. Change it before you save.'),
+      screen.getByText('“nick-name” is not a variable we know. Change it before you save.'),
     ).toBeTruthy();
     expect(save().disabled).toBe(true);
     fireEvent.change(body(), {
       target: { value: 'Hi {first name}, your {plan name}.' },
     });
-    expect(screen.getByText('A send would be held')).toBeTruthy();
-    expect(screen.getByText(/^The sample person has no “plan name”\./)).toBeTruthy();
-    fireEvent.change(field('If it is empty, use this word'), { target: { value: 'plan' } });
-    expect(screen.queryByText('A send would be held')).toBeNull();
+    // Each variable has its own word for when it is empty: the one with none waits.
+    // Its subject's {product}, then the body's two, in the order they are written.
+    const words = screen.getAllByPlaceholderText('Nothing, so the email waits');
+    expect(words).toHaveLength(3);
+    fireEvent.change(words[2] as HTMLInputElement, { target: { value: 'plan' } });
     expect(save().disabled).toBe(false);
     expect(said('Hi Dana, your plan.')).toBe(true);
     fireEvent.click(save());
     expect(sdk.calls.at(-1)).toMatchObject([
       'save_template_version',
-      { body: { fallback: 'plan' } },
+      { body: { fallbacks: { 'plan name': 'plan' } } },
     ]);
   });
 
@@ -299,7 +349,11 @@ describe('One template', () => {
         'test_send_template',
         {
           params: { id: 't1' },
-          body: { subject: 'Edited', body: 'Hi {first name}, welcome to {product}.', fallback: '' },
+          body: {
+            subject: 'Edited',
+            body: 'Hi {first name}, welcome to {product}.',
+            fallbacks: {},
+          },
         },
       ],
     ]);
@@ -355,7 +409,10 @@ describe('One template', () => {
             who: null,
             said: null,
             test: false,
+            origin: 'product',
             at: new Date(Date.now() - 6 * 60_000).toISOString(),
+            email: null,
+            properties: {},
           },
         ],
       },
@@ -393,6 +450,40 @@ describe('One template', () => {
     show(<Template />);
     fireEvent.click(screen.getByText('How this email works'));
     expect(screen.getByText('Connected. It has not told us anything yet.')).toBeTruthy();
+  });
+
+  it('gives a reset her product sends its own call, copies it, and makes a new key that it then carries (C-137)', async () => {
+    sdk.answers = {
+      ...common,
+      get_template: {
+        ...open({ purpose: 'transactional', name: 'Password reset', usedBy: [] }),
+        sent: {
+          product: { at: '2026-11-17T16:20:00.000Z', count: 3, to: 'Tomas Rivera' },
+          flows: [],
+        },
+      },
+    };
+    sdk.results = {
+      revoke_event_source: { revoked: true },
+      create_event_source: { key: 'rn_0123456789abcdefk7Qm' },
+    };
+    const { default: Template } = await page();
+    show(<Template />);
+    expect(screen.getByText('Send from your product')).toBeTruthy();
+    expect(screen.getByText('From your product')).toBeTruthy();
+    const copy = () => {
+      for (const button of screen.queryAllByText('Show the code')) fireEvent.click(button);
+      fireEvent.click(screen.getByRole('button', { name: 'Copy the call' }));
+    };
+    copy();
+    expect(copied).toHaveBeenCalledWith(expect.stringContaining('Password reset'));
+    fireEvent.click(screen.getByRole('button', { name: 'Make a new key' }));
+    const sure = screen.getAllByRole('button', { name: 'Make a new key' });
+    fireEvent.click(sure[sure.length - 1] as HTMLElement);
+    expect(sdk.calls.map(([name]) => name)).toEqual(['revoke_event_source', 'create_event_source']);
+    expect(sdk.calls[1]?.[1]).toEqual({ body: { name: 'Lumen Notes app' } });
+    copy();
+    expect(copied).toHaveBeenLastCalledWith(expect.stringContaining('rn_0123456789abcdefk7Qm'));
   });
 
   it('says when it cannot load or save, and asks again', async () => {
@@ -454,7 +545,7 @@ describe('A new template', () => {
             name: 'Refund reply',
             subject: 'About your refund',
             body: 'Hi {first name}, it is on its way.',
-            fallback: '',
+            fallbacks: {},
             lineId: 'l2',
           },
         },
@@ -479,5 +570,37 @@ describe('A new template', () => {
     nav.canGoBack.mockReturnValue(false);
     fireEvent.click(screen.getByRole('button', { name: 'Back' }));
     expect(nav.replace).toHaveBeenCalledWith('/flows/templates');
+  });
+
+  it('starts on an address that reaches anyone and is nobody’s own, not the newest one', async () => {
+    // Newest first, as channels lists them: a shared address writes only to its owner until a domain is
+    // ready (Q7), and Maya's own address needs her yes; hello is on a ready domain.
+    const line = (id: string, address: string, over: object) => ({
+      id,
+      kind: 'email',
+      address,
+      status: 'active',
+      personal: false,
+      ready: true,
+      ...over,
+    });
+    sdk.answers = {
+      ...common,
+      list_lines: {
+        items: [
+          line('l3', 'lumen-notes@mail.reach.example', { ready: false }),
+          line('l4', 'maya@lumennotes.example', { personal: true }),
+          line('l1', 'hello@lumennotes.example', {}),
+        ],
+        nextCursor: null,
+      },
+    };
+    sdk.results.create_template = open({ id: 't7', current: 1 }, [v1]);
+    const { default: NewTemplate } = await page();
+    show(<NewTemplate />);
+    fireEvent.change(field('Name'), { target: { value: 'Thanks' } });
+    fireEvent.change(body(), { target: { value: 'Thank you.' } });
+    fireEvent.click(screen.getByText('Save').closest('button') as HTMLButtonElement);
+    expect(sdk.calls[0]).toMatchObject(['create_template', { body: { lineId: 'l1' } }]);
   });
 });

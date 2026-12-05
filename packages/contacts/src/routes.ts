@@ -180,13 +180,19 @@ export const routes = [
 
   // Her product's events (C-009): she makes the key and reads what arrived; the product sends with it.
   handle(eventFacts, async ({ query }, ctx) =>
-    eventFactsOf(ctx, (await callerOf(ctx)).accountId, query.name, query.ids?.split(',')),
+    eventFactsOf(
+      ctx,
+      (await callerOf(ctx)).accountId,
+      query.name,
+      query.ids?.split(','),
+      query.since,
+    ),
   ),
   handle(hasSignUps, async (_request, ctx) => ({
     connected: await receivedSignUps(ctx, (await callerOf(ctx)).accountId),
   })),
 
-  handle(getEvents, async (_request, ctx) => readEvents(ctx, await callerOf(ctx))),
+  handle(getEvents, async ({ query }, ctx) => readEvents(ctx, await callerOf(ctx), query.limit)),
 
   handle(createEventSource, async ({ body }, ctx) =>
     makeSource(ctx, await writer(ctx, 'contacts.create_event_source'), body),

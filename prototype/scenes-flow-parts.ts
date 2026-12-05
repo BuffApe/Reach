@@ -1,6 +1,7 @@
 // The pieces a flow's scenes share (C-068): its steps as the screen says them, their settings, what
 // a flow costs, and whom it may email and skipped, from the one model. Sample text, in English.
 import { formatDate } from '@buffcore/i18n';
+import { zoneWords } from '../apps/app/src/screens/flow-timing.ts';
 import {
   byName,
   costWords,
@@ -10,6 +11,10 @@ import {
   skippedNames,
   spentWords,
 } from './data/facts.ts';
+import { workspace } from './data/maya.ts';
+import { READY_MADE } from './data/product-data.ts';
+import { templates } from './data/templates.ts';
+import { RECENT_EVENTS, timingFrom } from './data/timing.ts';
 import { shell, tap } from './scene-kit.ts';
 
 const many = (n: number, one: string, other: string) => (n === 1 ? `1 ${one}` : `${n} ${other}`);
@@ -97,30 +102,56 @@ export const sendLines = (_subject: string, first: string, from = hello): StepWo
   detail: `From ${from}`,
 });
 export const tells: StepWords = { detail: 'Tells you with a push on your phone' };
-export const waits: StepWords = { detail: 'Waits two days' };
+/** A step that tells her of a reply, in a flow a reply stops: both happen (C-144). */
+export const tellsOnReply: StepWords = {
+  detail: 'A reply stops it for them, and tells you with a push on your phone',
+};
 const lines = [
   opt(hello, hello),
   opt('billing@lumennotes.example', 'billing@lumennotes.example'),
   opt('support@lumennotes.example', 'support@lumennotes.example'),
 ];
-const templates = [
-  opt('welcome', 'Welcome'),
-  opt('receipt', 'Receipt'),
-  opt('trial-nudge', 'Trial ended'),
-  opt('trial-follow-up', 'Trial follow-up'),
-];
-export const sendOpen = (template = 'welcome') => [
-  setting('template', 'Which template', templates, template),
-  setting('line', 'Sent from', lines, hello),
-];
-export const waitOpen = [
-  setting(
-    'wait',
-    'How long',
-    [opt('1d', 'One day'), opt('2d', 'Two days'), opt('3d', 'Three days'), opt('1w', 'One week')],
-    '2d',
+const written = (x: { id: string }) => (READY_MADE as readonly string[]).includes(x.id);
+type Named = { id: string; name: string };
+/**
+ * The Send step's one choice (C-135), as rows: her templates first (`mine`, then the rest of hers),
+ * then the emails Reach wrote, under a quiet head of their own. One row of either is chosen.
+ */
+export const sendChoice = (selected: string, mine: readonly Named[] = []) => ({
+  ...setting(
+    'template',
+    'Your templates',
+    [...mine, ...templates.filter((x) => !written(x))].map((x) => opt(x.id, x.name)),
+    selected,
   ),
+  rows: true,
+  more: {
+    label: 'Written by Reach',
+    options: templates.filter(written).map((x) => opt(x.id, x.name)),
+  },
+});
+/** A send step's sheet: which email, and the line it goes from. */
+export const sendOpen = (template = 'welcome', line = hello, mine: readonly Named[] = []) => [
+  sendChoice(template, mine),
+  setting('line', 'Sent from', lines, line),
 ];
+/** A wait's own sheet (C-138): two days, as the trial flow waits, from her product's last events. */
+export const waitSheet = {
+  timing: timingFrom('2d'),
+  events: RECENT_EVENTS,
+  zone: zoneWords('en', workspace.timeZone),
+  onChange: tap,
+};
+/** "Stop when…" under the recipe (C-138): a reply on, and her product's events that stop it. */
+export const stopsFor = (events: string[] = []) => ({
+  reply: true,
+  events,
+  recent: RECENT_EVENTS.filter((e) => !events.includes(e)),
+  onReply: tap,
+  onAdding: tap,
+  onAdd: tap,
+  onRemove: tap,
+});
 export const welcomeSend = sendLines(
   'Welcome to {product}',
   'Hi {first name}, welcome. Reply to this email and I will read it myself.',
@@ -137,13 +168,14 @@ export const followSend = sendLines(
 export const welcomeSteps = [
   step('when', 'when', 'Someone joins your list'),
   step('mail', 'do', 'Send the Welcome email', welcomeSend, { canPreview: true }),
-  step('tell', 'do', 'Tell me if they reply', tells),
+  step('tell', 'do', 'Tell me if they reply', tellsOnReply),
 ];
 export const trialSteps = [
   step('when', 'when', 'A trial ends without paying'),
-  step('wait', 'do', 'Wait two days', waits),
+  // The recipe reads the timing back (C-138).
+  step('wait', 'do', 'Then, 2 days later'),
   step('mail', 'do', 'Send the Trial ended email', endedSend, { canPreview: true }),
-  step('tell', 'do', 'Tell me when they reply', tells),
+  step('tell', 'do', 'Tell me when they reply', tellsOnReply),
 ];
 /** The step whose sheet is open, with its settings: the scene's `editing` names it too. */
 export const withOpen = (steps: { id: string }[], id: string, extra: object) =>

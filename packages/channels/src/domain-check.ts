@@ -1,12 +1,12 @@
 import { type Ctx, notFound } from '@buffcore/server';
 import { dnsInUse } from './dns.ts';
 import { recordsOrAsk } from './domain-records.ts';
-import { isSending, toDomain } from './domain-view.ts';
+import { isSending, readyWithThese, toDomain } from './domain-view.ts';
 import { type Domain, DomainEntity, type DomainRecord } from './entity.ts';
 import { plain } from './mail-provider.ts';
 import { lookForReceiving } from './receive-check.ts';
 import { PART_OF, recordSourceInUse, type Verdict } from './record-source.ts';
-import { type DomainState, WAIT_MS } from './vocabulary.ts';
+import { type DomainState, sendsAsHer, WAIT_MS } from './vocabulary.ts';
 
 const SPF = /^v=spf1(\s|$)/;
 const DMARC = /^v=dmarc1(\s|;|$)/;
@@ -31,9 +31,9 @@ function stateOf(found: string[], record: DomainRecord, domain: Domain, now: Dat
   if (isThere(found, record)) return 'ready';
   const ownName = Boolean(record.value) || record.purpose === 'policy';
   if (found.length > 0 && ownName) return 'wrong';
-  return domain.lastReadyAt || now.getTime() - domain.createdAt.getTime() >= WAIT_MS
-    ? 'wrong'
-    : 'pending';
+  // Records asked again after a change of service (C-139) get their hour as new ones do.
+  const since = domain.recordsAt ?? domain.createdAt;
+  return readyWithThese(domain) || now.getTime() - since.getTime() >= WAIT_MS ? 'wrong' : 'pending';
 }
 
 /**
@@ -59,9 +59,16 @@ export async function checkDomain(ctx: Ctx, accountId: string, id: string, now?:
   });
 }
 
+/**
+ * The worker's daily look at a ready domain. One whose records came from the other kind of service
+ * than the one in use is left for her Check (C-139): asking SES for new records is a member's own act.
+ */
 export async function recheckDomain(ctx: Ctx, accountId: string, id: string) {
   await withLockedDomain(ctx, accountId, id, async (ctx, domain) => {
-    if (domain?.status === 'ready') await checkRecords(ctx, domain, new Date());
+    if (domain?.status !== 'ready') return;
+    const source = await recordSourceInUse(ctx);
+    if (sendsAsHer(source.service) !== sendsAsHer(domain.service)) return;
+    await checkRecords(ctx, domain, new Date());
   });
 }
 
@@ -84,8 +91,8 @@ function withLockedDomain<T>(
 
 async function checkRecords(ctx: Ctx, domain: Domain, now: Date) {
   const { accountId } = domain;
-  const records = await recordsOrAsk(ctx, accountId, domain);
-  const source = recordSourceInUse();
+  const source = await recordSourceInUse(ctx);
+  const records = await recordsOrAsk(ctx, accountId, domain, source, now);
   const verdict =
     source.check && source.service === domain.service
       ? await source.check(ctx, accountId, domain.name)
@@ -108,11 +115,11 @@ async function checkRecords(ctx: Ctx, domain: Domain, now: Date) {
     domain.lastReadyAt = now;
   } else {
     domain.status =
-      domain.lastReadyAt || states.includes('wrong') || verdict?.status === 'failed'
+      readyWithThese(domain) || states.includes('wrong') || verdict?.status === 'failed'
         ? 'wrong'
         : 'pending';
   }
   domain.checkedAt = now;
   await ctx.em.flush();
-  return toDomain(domain, records);
+  return toDomain(domain, records, now, source);
 }

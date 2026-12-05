@@ -6,6 +6,7 @@ import { StyleSheet } from 'react-native-unistyles';
 import { Figure } from '../../../../design/components/Figure.tsx';
 import { StateLine } from '../../../../design/components/StateLine.tsx';
 import { Mark } from '../../../../design/parts/Mark.tsx';
+import { JoinName, placeTitle } from './JoinName.tsx';
 import type { WaitlistPageViewProps } from './WaitlistPageView.tsx';
 
 /** The business's mark (its first letter on ink) and its name: the page is theirs. */
@@ -106,13 +107,16 @@ function Form({ p, inline, preview }: JoinBodyProps) {
         />
       ) : (
         <View style={styles.form}>
+          <JoinName p={p} preview={preview} />
           <Email p={p} preview={preview} />
           {p.offline ? <StateLine tone="offline" title={t('app.wlpage.offline')} /> : null}
           {inline}
         </View>
       )}
       <Text variant="caption" color="text-muted">
-        {t('app.wlpage.consent', { business: p.business })}
+        {t(p.welcomes ? 'app.wlpage.consentWelcome' : 'app.wlpage.consent', {
+          business: p.business,
+        })}
       </Text>
     </>
   );
@@ -127,7 +131,7 @@ function Place({ p, inline }: JoinBodyProps) {
         <Text variant="caption" color="text-muted">
           {p.product}
         </Text>
-        <Text variant="heading-1">{t('app.wlpage.confirmed.title')}</Text>
+        <Text variant="heading-1">{placeTitle(t, p.firstName)}</Text>
       </View>
       {p.place ? (
         <View style={styles.tight}>

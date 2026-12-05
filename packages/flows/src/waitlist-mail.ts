@@ -107,7 +107,12 @@ export function waitlistMailWords(
         }
       : {
           subject: ctx.t('flows.waitlist.confirmation.subject'),
-          body: ctx.t('flows.waitlist.confirmation.body', values),
+          // Greeted by the first name they gave, or by its fallback (C-136).
+          body: `${
+            row?.firstName
+              ? ctx.t('flows.waitlist.confirmation.hello', { name: row.firstName })
+              : ctx.t('flows.waitlist.confirmation.helloThere')
+          }\n\n${ctx.t('flows.waitlist.confirmation.body', values)}`,
         };
   return frame ? { ...words, body: frameText(words.body, frame) } : words;
 }

@@ -8,8 +8,11 @@ import { moreGroups } from './more-rows.ts';
 import { type Load, PageFrame } from './PageFrame.tsx';
 import { useSize } from './size.tsx';
 
-/** Where her own sending address stands. */
-export type AddressState = 'none' | 'ready' | 'skipped';
+/**
+ * Where her own address stands; `again`: a new email service asks for new records (C-139);
+ * `server`: the server sends only from its own address, so hers never connects (C-144).
+ */
+export type AddressState = 'none' | 'ready' | 'skipped' | 'again' | 'server';
 
 export interface MoreViewProps {
   /** What is left to spend, formatted with `Intl` by the route. */

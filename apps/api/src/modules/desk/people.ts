@@ -3,6 +3,7 @@ import type { Actor, App } from '@buffcore/server';
 import { moreNames } from '../../../../../prototype/data/more-people.ts';
 import { type Person, people } from '../../../../../prototype/data/people.ts';
 import { ask } from './call.ts';
+import { afternoonZone, READER_EMAIL } from './reader.ts';
 
 /** Where an answer came from, as `contacts` names the sources: a file she imported, or her product's events. */
 const sourceOf = (person: Person) => (person.origin.source === 'events' ? 'event' : 'import');
@@ -42,6 +43,15 @@ const rest: readonly Person[] = moreNames(
 export const everyone: readonly Person[] = [...people, ...rest];
 
 /**
+ * Everyone, with the journey's reader (`READER_EMAIL`) where it is early afternoon `at`, so the update
+ * reaches them now whatever the hour; everyone else keeps their own zone, and the gate its quiet hours.
+ */
+export const everyoneAt = (at: Date): readonly Person[] =>
+  everyone.map((one) =>
+    one.email === READER_EMAIL ? { ...one, zone: { name: afternoonZone(at), from: 'file' } } : one,
+  );
+
+/**
  * Maya's people, with their kinds, tags, time zones and what each said about email and texts: each is
  * made by `contacts.upsert` (found by address, so a second run finds the same person) and, only when it
  * made them, the consent they gave (`contacts.record_consent`; nothing said is no row at all). A person
@@ -49,7 +59,7 @@ export const everyone: readonly Person[] = [...people, ...rest];
  * never recorded by an import.
  */
 export async function makePeople(app: App, em: EntityManager, maya: Actor) {
-  for (const person of everyone) {
+  for (const person of everyoneAt(new Date())) {
     const made = (await ask(app, em, maya, 'contacts.upsert', {
       body: {
         name: person.name,

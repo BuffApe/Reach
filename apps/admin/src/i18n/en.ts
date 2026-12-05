@@ -1,10 +1,12 @@
 /** reach's admin strings: the English source. */
 import guards from './guards.en.ts';
+import mail from './mail.en.ts';
 import polish from './polish.en.ts';
 
 export default {
   ...guards,
   ...polish,
+  ...mail,
   // Workspaces in the console (C-128): Reach’s staff see every workspace.
   'admin.reach.workspaces.title': 'Workspaces',
   'admin.reach.workspaces.sub':
@@ -83,6 +85,8 @@ export default {
   'admin.reach.providers.provider': 'In use',
   'admin.reach.providers.state': 'State',
   'admin.reach.providers.state.off': 'Not set up',
+  // Payments off on a server with no balances by design (Q16, C-144).
+  'admin.reach.providers.state.unused': 'Not used on this server',
   'admin.reach.providers.mode': 'Mode',
   'admin.reach.providers.mode.test': 'Test',
   'admin.reach.providers.mode.live': 'Live',
@@ -110,11 +114,16 @@ export default {
     'The AI is struggling, so some drafts, sorting and website reads fail.',
   'admin.reach.providers.counts':
     'Last worked is the last email sent or received, Stripe event or AI call. Open a service for its Status line.',
+  'admin.reach.providers.counts.noPayments':
+    'Last worked is the last email sent or received, or the last AI call. Open a service for its Status line.',
   'admin.reach.providers.off.email-out':
     'Email out isn’t set up, so founders’ emails can’t go out.',
   'admin.reach.providers.off.email-in':
     'Email in isn’t set up, so replies can’t reach founders’ inboxes.',
   'admin.reach.providers.off.payments': 'Payments aren’t set up, so founders can’t add money.',
+  // A server with no balances by design (Q16): no payments is how it runs, not a fault (C-144).
+  'admin.reach.providers.off.payments.none':
+    'This server has no balances, so it takes no payments. Whoever runs it pays its services.',
   'admin.reach.providers.off.ai':
     'The AI isn’t set up, so there are no drafts, sorting or website reads.',
   'admin.reach.providers.test.email-out':

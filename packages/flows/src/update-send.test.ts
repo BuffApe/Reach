@@ -37,7 +37,15 @@ const OTHER = '01928c6e-0000-7000-8000-0000000000a2';
 const APP = 'https://app.example.test';
 
 /** What `channels` was asked to send, and whether its provider is down. */
-const out = { sent: [] as { to: string; lineId: string; body: string; personId?: string }[] };
+const out = {
+  sent: [] as {
+    to: string;
+    lineId: string;
+    body: string;
+    personId?: string;
+    unsubscribe?: string | undefined;
+  }[],
+};
 const provider = { down: false, refuse: 0 };
 /** Lines the stand-in lists: a test may pause one. */
 const lines = { other: 'active' };
@@ -94,6 +102,7 @@ const channelsWith = (canSend: boolean) =>
             subject: z.string(),
             body: z.string(),
             personId: zId.optional(),
+            unsubscribe: z.string().optional(),
           }),
           response: z.unknown(),
           name: 'send',
@@ -117,6 +126,7 @@ const channelsWith = (canSend: boolean) =>
             lineId: body.lineId,
             body: body.body,
             personId: body.personId,
+            unsubscribe: body.unsubscribe,
           });
           return { message: { id: uuidv7(), status: 'sent' } };
         },
@@ -436,6 +446,12 @@ describe('schedule, send and undo', () => {
         expect(one.body).toContain('CSV export');
         expect(one.body).toContain('12 Rue de Rivoli');
         expect(one.body).toMatch(new RegExp(`${APP}/\\S+`));
+        // And the mailbox's own button (C-139): the API's one-click address, off Product updates.
+        expect(one.unsubscribe).toMatch(
+          new RegExp(
+            `^${t.app.env.APE_API_URL.replace(/\/$/, '')}/v1/ext/contacts/pages/[^/]+/unsubscribe\\?topic=updates$`,
+          ),
+        );
       }
       // Each person's link is their own.
       expect(

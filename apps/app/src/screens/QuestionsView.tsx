@@ -1,6 +1,8 @@
 import { useT } from '@buffcore/i18n/react';
 import { AppFrame, Button, IconButton, Page, Text, TextField, TopBar } from '@buffcore/ui';
+import { KeyboardSafe } from '../../../../design/components/KeyboardSafe.tsx';
 import { StateLine } from '../../../../design/components/StateLine.tsx';
+import { WritingField } from '../../../../design/components/WritingField.tsx';
 import { Back } from '../../../../design/parts/Back.tsx';
 import { ColumnActionBar } from './ColumnActionBar.tsx';
 import { NetBanner } from './NetBanner.tsx';
@@ -25,8 +27,19 @@ export interface QuestionsViewProps {
   onBack?: () => void;
 }
 
-/** A few short questions (C-002, C-108): its name first, then what it does, for whom and how. */
+/**
+ * A few short questions (C-002, C-108): its name first, then what it does, for whom and how. The
+ * answer she is writing stays above the keyboard (C-134).
+ */
 export function QuestionsView(p: QuestionsViewProps) {
+  return (
+    <KeyboardSafe>
+      <Questions {...p} />
+    </KeyboardSafe>
+  );
+}
+
+function Questions(p: QuestionsViewProps) {
   const t = useT();
   const needsName = p.onName !== undefined && !(p.name ?? '').trim();
   return (
@@ -80,8 +93,9 @@ export function QuestionsView(p: QuestionsViewProps) {
             help={needsName ? t('app.understood.nameNeeded') : undefined}
           />
         ) : null}
-        <TextField label={t('app.questions.what')} value={p.what} onChange={p.onWhat} />
-        <TextField label={t('app.questions.who')} value={p.who} onChange={p.onWho} />
+        {/* Sentences: each field grows with her words, never scrolling sideways (C-134). */}
+        <WritingField label={t('app.questions.what')} value={p.what} onChange={p.onWhat} />
+        <WritingField label={t('app.questions.who')} value={p.who} onChange={p.onWho} />
         <TextField
           label={t('app.questions.voice')}
           value={p.voice}

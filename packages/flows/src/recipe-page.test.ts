@@ -15,6 +15,7 @@ import {
   waitOf,
   withMessage,
   without,
+  withTemplate,
 } from './recipe-page.ts';
 
 const send = (subject: string, body: string): Step => ({
@@ -62,6 +63,36 @@ describe('the recipe page', () => {
     expect(withMessage(alert, { id: 'thanks', subject: 'x', body: 'y' })).toBe(alert);
   });
 
+  it('sends one of her templates instead, and back to a message, keeping its channel and topic (C-135)', () => {
+    const receipt = { id: 'tpl-1', name: 'Receipt', purpose: 'transactional', channel: 'email' };
+    const mine = withTemplate(send('Welcome', 'Hi.'), receipt);
+    expect(mine).toEqual({
+      kind: 'send',
+      settings: {
+        channel: 'email',
+        topic: 'updates',
+        transactional: true,
+        subject: '',
+        template: 'tpl-1',
+      },
+    });
+    expect(withTemplate(mine, { ...receipt, purpose: 'sales' }).settings).toMatchObject({
+      transactional: false,
+    });
+    expect(messageIdOf(mine, messages)).toBeUndefined();
+    expect(withMessage(mine, messages[1] as (typeof messages)[number])).toEqual({
+      kind: 'send',
+      settings: {
+        channel: 'email',
+        topic: 'updates',
+        transactional: true,
+        subject: 'Thanks',
+        body: 'Thank you.',
+      },
+    });
+    expect(withTemplate(alert, receipt)).toBe(alert);
+  });
+
   it('chooses what starts a flow, and when two flows start from the same thing', () => {
     expect(startOf({ kind: 'manual' })).toBe('manual');
     expect(startOf({ kind: 'event', event: 'signed_up' })).toBe('signed_up');
@@ -75,6 +106,19 @@ describe('the recipe page', () => {
     expect(sameStart(joins, triggerFor('trial_ended'))).toBe(false);
     expect(sameStart(joins, { kind: 'manual' })).toBe(false);
     expect(sameStart({ kind: 'manual' }, { kind: 'manual' })).toBe(true);
+  });
+
+  it('keeps where a start comes from: Stripe’s order_paid is not her product’s (C-136)', () => {
+    const paid = triggerFor('stripe:order_paid');
+    expect(paid).toEqual({ kind: 'event', event: 'order_paid', from: 'stripe' });
+    expect(triggerFor('waitlist:waitlist_joined')).toEqual({
+      kind: 'event',
+      event: 'waitlist_joined',
+      from: 'waitlist',
+    });
+    expect(startOf(paid)).toBe('stripe:order_paid');
+    expect(sameStart(paid, triggerFor('order_paid'))).toBe(false);
+    expect(sameStart(paid, triggerFor('stripe:order_paid'))).toBe(true);
   });
 
   it('moves, removes and puts back, as new lists', () => {

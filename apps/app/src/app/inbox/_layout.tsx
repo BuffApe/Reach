@@ -1,4 +1,4 @@
-import { router, useGlobalSearchParams, usePathname } from 'expo-router';
+import { router, Slot, useGlobalSearchParams, usePathname } from 'expo-router';
 import { useState } from 'react';
 import { useInboxPlaces } from '../../screens/inbox-data.ts';
 import { useInboxList, useInboxSearch } from '../../screens/inbox-list.ts';
@@ -11,6 +11,7 @@ import {
   threadAt,
   threadPath,
 } from '../../screens/inbox-paths.ts';
+import { productAt, useProductThread } from '../../screens/inbox-product.ts';
 import { useInboxThread } from '../../screens/inbox-thread.ts';
 import { useInboxWrite } from '../../screens/inbox-write.ts';
 import { type InboxPane, InboxScreenView } from '../../screens/shell-inbox-views.tsx';
@@ -43,13 +44,18 @@ export default function InboxLayout() {
     open: () => router.push('/inbox/new'),
     close: goBack,
   });
+  // An email her product sent (C-137) opens read-only; anything else is a conversation.
+  const product = useProductThread(id, size === 'phone' ? goBack : toList);
   const thread = useInboxThread(
-    id,
+    productAt(id) ? '' : id,
     size === 'phone' ? goBack : toList,
     (updateId) => router.push(`/flows/send/${updateId}/results`),
     {
       onForward: (work, forwarding) => write.start(work, { forwarding }),
-      onOpen: (open) => router.push(threadPath(open, key)),
+      // A conversation stays in this view; her product's send (from the person's Recent) opens in Sent.
+      onOpen: (open) => router.push(threadPath(open, productAt(open) ? 'sent' : key)),
+      // The person's See all (C-145): their page.
+      onPerson: (personId) => router.push(`/people/${personId}`),
       onTeach: () => router.push('/more/brain'),
       // "See the dial": More › The AI, with that kind's dial open.
       onDial: (kind) => router.push({ pathname: '/more/ai', params: { open: kind } }),
@@ -120,17 +126,24 @@ export default function InboxLayout() {
   // Whichever just said something is heard: what she wrote, then the thread, then the list.
   const own = write.toast ?? thread.toast ?? list.toast;
   return (
-    <InboxScreenView
-      pane={pane}
-      thread={thread.view}
-      write={write.view}
-      toast={own}
-      onUndo={write.toast ? write.onUndo : thread.toast ? thread.onUndo : list.onUndo}
-      onToastGone={() => {
-        write.onToastGone();
-        thread.onToastGone();
-        list.onToastGone();
-      }}
-    />
+    <>
+      {/*
+        The screens under the Inbox draw nothing (the layout does), but they need a navigator: without
+        one, an address opened afresh (`/inbox/sent`) loses where it is and lands on For me (C-144).
+      */}
+      <Slot />
+      <InboxScreenView
+        pane={pane}
+        thread={product ?? thread.view}
+        write={write.view}
+        toast={own}
+        onUndo={write.toast ? write.onUndo : thread.toast ? thread.onUndo : list.onUndo}
+        onToastGone={() => {
+          write.onToastGone();
+          thread.onToastGone();
+          list.onToastGone();
+        }}
+      />
+    </>
   );
 }

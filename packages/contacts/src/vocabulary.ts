@@ -44,9 +44,17 @@ export const ASK_SKIPPED_SHOWN = 200;
 export const TOPIC_FROMS = ['import', 'events', 'answers', 'none'] as const;
 export type TopicFrom = (typeof TOPIC_FROMS)[number];
 
-/** Where a person came from: a spreadsheet, Stripe, a product's events, or a sign-up. */
-export const ORIGIN_SOURCES = ['spreadsheet', 'stripe', 'events', 'signup'] as const;
+/** Where a person came from: a spreadsheet, Stripe, a product's events, a sign-up, or her waitlist (C-136). */
+export const ORIGIN_SOURCES = ['spreadsheet', 'stripe', 'events', 'signup', 'waitlist'] as const;
 export type OriginSource = (typeof ORIGIN_SOURCES)[number];
+
+/**
+ * Who an event came from (C-136): her product, with its key; Stripe, read through her connection; or her
+ * waitlist, when someone confirms a place. A flow's start names one, so Stripe's `order_paid` and her
+ * product's are two starts and one payment never thanks twice.
+ */
+export const EVENT_ORIGINS = ['product', 'stripe', 'waitlist'] as const;
+export type EventOrigin = (typeof EVENT_ORIGINS)[number];
 
 /**
  * What a person is to the business (C-115, Q18), in the order the picker lists them. A person has
@@ -129,14 +137,53 @@ export const EVENT_KEY_PREFIX = 'rn_';
 /** An event's name as her product writes it (`signed_up`): lower case with underscores, never a sentence. */
 export const EVENT_NAME = /^[a-z][a-z0-9_]{0,59}$/;
 
-/** A property's name, and a text value: a short word, never a sentence. */
+/**
+ * A property's name (`order_total`): strict, as an event's name is. A text value is a fact about the
+ * person (C-135: "Pro plan", "$24.00", a link to her app), up to 200 characters on one line; a link
+ * counts only when it is https, so a value that starts with any other address scheme is refused.
+ */
 export const EVENT_PROP_NAME = /^[a-z][a-z0-9_]{0,39}$/;
-export const EVENT_PROP_TEXT = /^[A-Za-z0-9_.:-]{1,40}$/;
+export const EVENT_PROP_TEXT_MAX = 200;
 export const EVENT_PROPS_MAX = 20;
 
-/** The name the test event goes by, and how many events the screen lists. */
+/** Names that would carry a message, not a fact about a person (C-009's promise): refused as properties. */
+export const FREE_TEXT_PROPS = [
+  'message',
+  'messages',
+  'body',
+  'note',
+  'notes',
+  'text',
+  'comment',
+  'comments',
+  'content',
+  'description',
+  'subject',
+  'reply',
+] as const;
+
+/** Schemes that run or carry something rather than lead somewhere: never a value. */
+const UNSAFE_SCHEMES = /^\s*(javascript|data|vbscript|file):/i;
+/** A value that is an address of any kind: `scheme://…`. */
+const ADDRESS = /^\s*([a-z][a-z0-9+.-]*):\/\//i;
+
+/** A text value: printable, on one line, and an address only when it is an https link. */
+export function isPropText(value: string): boolean {
+  if (value.trim() === '' || value.length > EVENT_PROP_TEXT_MAX) return false;
+  // biome-ignore lint/suspicious/noControlCharactersInRegex: control characters are what it refuses.
+  if (/[\u0000-\u001f\u007f]/.test(value) || UNSAFE_SCHEMES.test(value)) return false;
+  const scheme = ADDRESS.exec(value)?.[1]?.toLowerCase();
+  return scheme === undefined || (scheme === 'https' && URL.canParse(value.trim()));
+}
+
+/** A name a property may have: strict, and never one that reads as free text. */
+export const isPropName = (name: string): boolean =>
+  EVENT_PROP_NAME.test(name) && !(FREE_TEXT_PROPS as readonly string[]).includes(name);
+
+/** The name the test event goes by, how many events the screen lists, and how many a template reads. */
 export const TEST_EVENT = 'test_event';
 export const EVENTS_SHOWN = 10;
+export const EVENTS_READ_MAX = 50;
 
 /** What BuffCore's events carry onward for each event received, for `flows` to listen to. */
 export const EVENT_RECEIVED = 'contacts.event_received';

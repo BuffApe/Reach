@@ -6,8 +6,8 @@ import forwardedFrom from './0005-forwarded-from.ts';
 import receiveMail from './0006-receive-mail.ts';
 import keepProvider from './0007-keep-provider.ts';
 import lastReadyAt from './0008-last-ready-at.ts';
-
 import messageOpens from './0009-message-opens.ts';
+import recordsFollowTheService from './0010-records-follow-the-service.ts';
 
 export default [
   init,
@@ -19,4 +19,5 @@ export default [
   keepProvider,
   lastReadyAt,
   messageOpens,
+  recordsFollowTheService,
 ];

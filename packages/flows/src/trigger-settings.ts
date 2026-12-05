@@ -26,13 +26,31 @@ export const timeSettings = z.object({
 });
 export type TimeSettings = z.infer<typeof timeSettings>;
 
+/**
+ * Where an event that starts a flow comes from (C-136): her product when left out, Stripe (read through
+ * her connection) or her waitlist. Stripe's `order_paid` and her product's are two starts, so one payment
+ * never thanks twice.
+ */
+export const START_FROMS = ['stripe', 'waitlist'] as const;
+export type StartFrom = (typeof START_FROMS)[number];
+
 /** What starts a flow, as a person or a package says it. Message arrives and stage changes come later. */
 export const triggerInput = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('manual') }),
-  z.object({ kind: z.literal('event'), event: z.string().regex(EVENT_NAME) }),
+  z.object({
+    kind: z.literal('event'),
+    event: z.string().regex(EVENT_NAME),
+    from: z.enum(START_FROMS).optional(),
+  }),
   z.object({ kind: z.literal('time'), ...timeSettings.shape }),
 ]);
 export type TriggerInput = z.infer<typeof triggerInput>;
+
+/** Where a flow's event comes from: her product unless the start names Stripe or her waitlist. */
+export const originOf = (settings: Record<string, unknown>): 'product' | StartFrom =>
+  (START_FROMS as readonly unknown[]).includes(settings.from)
+    ? (settings.from as StartFrom)
+    : 'product';
 
 /** A trigger as the flow keeps it: its kind in `trigger`, the rest beside it. */
 export function partsOf(input: TriggerInput) {
@@ -45,6 +63,13 @@ export function triggerOf(flow: {
   trigger: string;
   triggerSettings: Record<string, unknown>;
 }): TriggerInput {
-  if (flow.trigger === 'event') return { kind: 'event', event: String(flow.triggerSettings.event) };
+  if (flow.trigger === 'event') {
+    const from = originOf(flow.triggerSettings);
+    return {
+      kind: 'event',
+      event: String(flow.triggerSettings.event),
+      ...(from === 'product' ? {} : { from }),
+    };
+  }
   return { kind: flow.trigger, ...flow.triggerSettings } as TriggerInput;
 }

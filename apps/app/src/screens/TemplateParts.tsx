@@ -5,6 +5,7 @@ import { Pressable, View } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
 import { Card } from '../../../../design/components/Card.tsx';
 import { VariableChip } from '../../../../design/components/TemplatePicker.tsx';
+import { WritingField } from '../../../../design/components/WritingField.tsx';
 import { Words } from '../../../../design/recipe/Words.tsx';
 import type { TemplateVariable, TemplateVersion } from './TemplateView.tsx';
 
@@ -18,9 +19,24 @@ export function WordsField(p: {
   value: string;
   hint: string;
   onChange: (text: string) => void;
+  /** The email's body: it grows with her words (`WritingField`). Left out: one line (a subject). */
   multiline?: boolean;
+  /** It opens as the field, words and all, as when she is writing in it. */
+  open?: boolean;
 }) {
-  const [editing, setEditing] = useState(p.value === '');
+  const [editing, setEditing] = useState(p.value === '' || Boolean(p.open));
+  if (editing && p.multiline) {
+    return (
+      <WritingField
+        label=""
+        value={p.value}
+        onChange={p.onChange}
+        placeholder={p.hint}
+        quiet
+        autoFocus={p.value !== '' && !p.open}
+      />
+    );
+  }
   if (editing) {
     return (
       <TextField
@@ -29,8 +45,6 @@ export function WordsField(p: {
         onChange={p.onChange}
         placeholder={p.hint}
         variant="quiet"
-        multiline={p.multiline}
-        rows={p.multiline ? 5 : undefined}
         autoFocus={p.value !== ''}
       />
     );

@@ -8,6 +8,7 @@ import { AppError, type Ctx, flushOrConflict } from '@buffcore/server';
 import type { z } from 'zod';
 import type { stepInput } from './flow-contract.ts';
 import { type Flow, FlowEntity, StepEntity } from './flow-entity.ts';
+import { activate } from './flow-system.ts';
 import { isNudge, MONTH_OFF } from './nudge-vocabulary.ts';
 import { BETA_FEEDBACK } from './once-vocabulary.ts';
 import type { PlaybookTemplate } from './playbook-entity.ts';
@@ -18,7 +19,7 @@ import {
   type SpecStep,
 } from './playbook-vocabulary.ts';
 import { TemplateEntity, TemplateVersionEntity } from './template-entity.ts';
-import { variablesIn } from './template-page.ts';
+import { keptFallbacks, variablesIn } from './template-page.ts';
 import { refuseUnknown } from './template-views.ts';
 import { partsOf } from './trigger-settings.ts';
 
@@ -132,7 +133,10 @@ async function saveEmail(
       number,
       ...words,
       variables: variablesIn(words.subject, words.body),
-      fallback,
+      // Her word for a first name she doesn't have ("there"): `{first name}`'s own fallback (C-135).
+      fallbacks: fallback
+        ? { ...keptFallbacks([words.subject, words.body], { 'first name': fallback }) }
+        : {},
       at: new Date(),
     });
   if (!found) {
@@ -252,6 +256,7 @@ export async function turnOn(
   if (template.key === BETA_FEEDBACK && flow.state !== 'on') {
     flow.triggerSettings = { ...flow.triggerSettings, betaStartsAt: new Date().toISOString() };
   }
+  if (flow.state !== 'on') activate(ctx, flow);
   Object.assign(flow, {
     state: 'on',
     playbookRecipe: [...kept],

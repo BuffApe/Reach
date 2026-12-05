@@ -19,6 +19,7 @@ import {
   type EventSays,
   TEST_EVENT,
 } from './vocabulary.ts';
+import { businessZone } from './zone.ts';
 
 /** What an event said about consent as sent, or null when it said nothing: never a guess. */
 const saidOf = (consent: EventSaid | undefined): EventSaid | null =>
@@ -110,7 +111,7 @@ export async function takeEvent(ctx: Ctx, body: z.infer<typeof receive.body>) {
       },
     ]);
     if (rejected) throw new Error(`Event "${EVENT_RECEIVED}" does not match its declaration`);
-    // The name goes to whoever answers `contacts.event_taken`, in this same write.
+    // The name and what it carried go to whoever answers `contacts.event_taken`, in this same write.
     await onEventTaken.call(ctx.app, inner, {
       accountId,
       name: body.name,
@@ -118,6 +119,8 @@ export async function takeEvent(ctx: Ctx, body: z.infer<typeof receive.body>) {
       created,
       eventId: row.id,
       at,
+      properties: body.properties,
+      origin: 'product',
     });
     return { id: row.id, personId: person.id, created };
   });
@@ -141,7 +144,13 @@ export async function receivedSignUps(ctx: Ctx, accountId: string) {
   );
 }
 
-export async function eventFactsOf(ctx: Ctx, accountId: string, name: string, ids?: string[]) {
+export async function eventFactsOf(
+  ctx: Ctx,
+  accountId: string,
+  name: string,
+  ids?: string[],
+  since?: string,
+) {
   if (!ids) {
     const source = await activeSource(ctx, accountId);
     const found =
@@ -160,44 +169,65 @@ export async function eventFactsOf(ctx: Ctx, accountId: string, name: string, id
       name,
       test: false,
       contactId: { $in: ids },
+      // Since a run started (C-138): received after, so the event that started it never stops it.
+      ...(since ? { createdAt: { $gt: new Date(since) } } : {}),
     },
     { fields: ['contactId'] },
   );
   return { connected: false, people: [...new Set(rows.flatMap((row) => row.contactId ?? []))] };
 }
 
-/** An event as the screen lists it. */
-const rowOf = (row: ContactEvent, who: string | null) => ({
+/** Who an event was about, as the screen says it: a name, or the address they are known by. */
+interface Who {
+  who: string | null;
+  email: string | null;
+}
+const NOBODY: Who = { who: null, email: null };
+
+/** An event as the screen lists it, with what it carried (C-135). */
+const rowOf = (row: ContactEvent, who: Who) => ({
   id: row.id,
   name: row.name,
-  who,
+  ...who,
   said: row.said ?? null,
+  properties: row.props,
   test: row.test,
   at: row.at.toISOString(),
+  origin: row.origin,
 });
 
 /** Who each event was about: their name, or the address they are known by. A merged person is the one they became. */
 async function whoOf(ctx: Ctx, accountId: string, rows: readonly ContactEvent[]) {
-  const names = new Map<string, string>();
+  const names = new Map<string, Who>();
   for (const id of new Set(rows.flatMap((row) => row.contactId ?? []))) {
     const contact = await resolveOrNull(ctx, accountId, id);
     const [known] = contact ? await suggestionsOf(ctx, [contact]) : [];
-    names.set(id, known?.name || known?.email || known?.phone || '');
+    names.set(id, {
+      who: known?.name || known?.email || known?.phone || null,
+      email: known?.email || null,
+    });
   }
-  return (row: ContactEvent) => (row.contactId ? names.get(row.contactId) || null : null);
+  return (row: ContactEvent) => (row.contactId ? (names.get(row.contactId) ?? NOBODY) : NOBODY);
 }
 
-/** Her key and the last events it sent, newest first. Nothing to show without a key. */
-export async function readEvents(ctx: Ctx, caller: Caller) {
+/**
+ * Her key and the last events (ten, or up to fifty), newest first. Without a key, her product's are not
+ * shown, and only Stripe's and her waitlist's are (C-136).
+ */
+export async function readEvents(ctx: Ctx, caller: Caller, limit = EVENTS_SHOWN) {
   const source = await activeSource(ctx, caller.accountId);
-  if (!source) return { source: null, events: [] };
+  const zone = businessZone(ctx);
   const rows = await ctx.em.find(
     EventEntity,
-    { accountId: caller.accountId },
-    { orderBy: { at: 'desc', id: 'desc' }, limit: EVENTS_SHOWN },
+    { accountId: caller.accountId, ...(source ? {} : { origin: { $ne: 'product' as const } }) },
+    { orderBy: { at: 'desc', id: 'desc' }, limit },
   );
   const who = await whoOf(ctx, caller.accountId, rows);
-  return { source: viewOfSource(source), events: rows.map((row) => rowOf(row, who(row))) };
+  return {
+    source: source ? viewOfSource(source) : null,
+    events: rows.map((row) => rowOf(row, who(row))),
+    zone,
+  };
 }
 
 /**
@@ -220,5 +250,5 @@ export async function sendTest(ctx: Ctx, caller: Caller) {
     createdAt: now,
   });
   await flushOrConflict(ctx.em, AGAIN);
-  return { event: rowOf(row, null) };
+  return { event: rowOf(row, NOBODY) };
 }

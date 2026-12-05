@@ -62,7 +62,11 @@ export type StepResult = (typeof STEP_RESULTS)[number];
  * template, or the version it asked for, is not there (C-069). `undone` is an update's send that was stopped
  * (she undid it, or sent it again, so this run's round is over); `gaveUp` is one whose provider stayed down for
  * a day (C-015); `suppressed` is a marketing email not sent to an address that bounced or marked an email as
- * spam (C-016).
+ * spam (C-016). `stopReply` and `stopEvent` are a flow's stop rules ending a run before its step (C-138): the
+ * person replied to an email it sent, or her product said they did one of its events (detail `event`).
+ * `refused` is a send `channels` refused for good (403), so the run goes on without it: detail `refusal`
+ * is `ownAddress` when the line is someone's own address and the sender has no yes from its owner (a
+ * run her product started sends as the system, which never has one), else `other`.
  */
 export const STEP_REASONS = [
   'waitedTime',
@@ -87,7 +91,13 @@ export const STEP_REASONS = [
   'undone',
   'gaveUp',
   'suppressed',
+  'stopReply',
+  'stopEvent',
+  'refused',
 ] as const;
+
+/** Why `channels` refused a send: someone's own address with no yes from its owner, or anything else. */
+export type Refusal = 'ownAddress' | 'other';
 export type StepReason = (typeof STEP_REASONS)[number];
 
 /** The job that runs a flow's steps on the worker: one for a run's next step, queued again when it waits. */

@@ -27,7 +27,7 @@ export const BEFORE_ADDRESS: ReadonlySet<string> = new Set<string>([
   'domain-ready',
   'domain-skipped',
   'domain-smtp',
-  'domain-smtp-waiting',
+  'domain-smtp-seen',
   'lines-shared',
   'lines-waiting',
   'lines-several',

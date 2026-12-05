@@ -16,6 +16,8 @@ export interface ThreadHeadProps extends HolderLineProps {
   role: ThreadRole;
   /** In Spam: no one holds it, and there is nothing to snooze or mark done. */
   spam?: boolean;
+  /** One email her product sent (C-137): no one holds it, and there is nothing to mark done. */
+  fromProduct?: boolean;
   onSnooze: () => void;
   onDone: () => void;
 }
@@ -24,7 +26,7 @@ export interface ThreadHeadProps extends HolderLineProps {
 function Tools(p: ThreadHeadProps) {
   const t = useT();
   const h = useHolder(p);
-  if (p.spam) return null;
+  if (p.spam || p.fromProduct) return null;
   const team = p.role !== 'watcher';
   return (
     <View style={styles.tools}>
@@ -58,12 +60,17 @@ export function ThreadHead(p: ThreadHeadProps) {
       <Text variant="caption" color="text-muted">
         {p.address}
       </Text>
-      <Text variant="caption" color="text-subtle">
-        ·
-      </Text>
-      <Text variant="caption" weight="medium" color="text-body">
-        {words}
-      </Text>
+      {/* Her product's one email has no holder to name: the address alone. */}
+      {p.fromProduct ? null : (
+        <>
+          <Text variant="caption" color="text-subtle">
+            ·
+          </Text>
+          <Text variant="caption" weight="medium" color="text-body">
+            {words}
+          </Text>
+        </>
+      )}
     </View>
   );
   return (

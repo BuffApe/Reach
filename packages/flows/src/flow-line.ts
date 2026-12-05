@@ -1,4 +1,5 @@
 import { AppError, type Ctx } from '@buffcore/server';
+import { defaultLine } from './default-line.ts';
 import { type Wanted, want } from './flow-step.ts';
 import type { Channel } from './vocabulary.ts';
 
@@ -11,6 +12,9 @@ export interface Line {
   /** The address and the person it belongs to, which the frame reads (C-088). */
   address?: string;
   ownerId?: string | null;
+  /** Someone's own address (C-113), and whether the line reaches anyone yet (its domain is ready, Q7). */
+  personal?: boolean;
+  ready?: boolean;
 }
 
 /** Whether a line can send on the channel: an active email line for email, an active phone line that texts for a text. */
@@ -23,8 +27,8 @@ const usable = (line: Line, channel: Channel) =>
 
 /**
  * The line to send on, asked of `channels` by key (first page of its lines), so a flow holds no line ID of
- * its own. The line a template names (`preferred`) when it can send on the channel, else the workspace's own
- * active line for it; none when there is not one.
+ * its own. The line a template names (`preferred`) when it can send on the channel, else the workspace's
+ * `defaultLine` among its active lines for it; none when there is not one.
  */
 export async function lineFor(
   ctx: Ctx,
@@ -37,7 +41,7 @@ export async function lineFor(
   if ('missing' in listed) return listed;
   const lines = listed.done.items.filter((one) => usable(one, channel));
   const chosen = preferred ? lines.find((one) => one.id === preferred) : undefined;
-  return { done: (chosen ?? lines[0])?.id ?? null };
+  return { done: (chosen ?? defaultLine(lines))?.id ?? null };
 }
 
 /**
@@ -64,3 +68,18 @@ export async function ownLine(ctx: Ctx, lineId: string): Promise<Line> {
 export const refuseForeignLine = async (ctx: Ctx, lineId: string): Promise<void> => {
   await ownLine(ctx, lineId);
 };
+
+/**
+ * Each line a flow's send steps go from (their Sent from, C-144) must be the workspace's own: one that
+ * is not refuses the whole list (400) before anything is kept.
+ */
+export async function refuseForeignStepLines(
+  ctx: Ctx,
+  steps: readonly { kind: string; settings: unknown }[],
+): Promise<void> {
+  const named = steps.flatMap((step) => {
+    const line = step.kind === 'send' ? (step.settings as { line?: string }).line : undefined;
+    return line ? [line] : [];
+  });
+  for (const line of new Set(named)) await refuseForeignLine(ctx, line);
+}

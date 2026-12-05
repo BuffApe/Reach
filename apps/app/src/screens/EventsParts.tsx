@@ -1,12 +1,15 @@
 import { useT } from '@buffcore/i18n/react';
-import { Button, Sheet, Text } from '@buffcore/ui';
+import { focusRing, Icon, Text } from '@buffcore/ui';
 import { useState } from 'react';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
 import { Card } from '../../../../design/components/Card.tsx';
+import { Face } from '../../../../design/components/Face.tsx';
 import { Figure } from '../../../../design/components/Figure.tsx';
+import { Properties } from './EventsData.tsx';
 import type { EventRow, EventsViewProps } from './EventsView.tsx';
 import { CopyWell } from './ForwardStep.tsx';
+import { NewKeySheet } from './NewKeySheet.tsx';
 
 /**
  * Her product's key (START-18): its end and the day it was made, or, right after it is made, the
@@ -31,31 +34,7 @@ export function KeyCard(p: EventsViewProps) {
       ) : (
         <Text color="text-body">{p.keyText}</Text>
       )}
-      <Sheet
-        open={asking}
-        title={t('app.events.newKey.title')}
-        onClose={() => setAsking(false)}
-        closeLabel={t('app.events.newKey.cancel')}
-        footer={
-          <>
-            <Button variant="ghost" size="lg" onPress={() => setAsking(false)}>
-              {t('app.events.newKey.cancel')}
-            </Button>
-            <Button
-              variant="danger"
-              size="lg"
-              onPress={() => {
-                setAsking(false);
-                p.onNewKey?.();
-              }}
-            >
-              {t('app.events.newKey')}
-            </Button>
-          </>
-        }
-      >
-        <Text>{t('app.events.newKey.body')}</Text>
-      </Sheet>
+      <NewKeySheet open={asking} onClose={() => setAsking(false)} onNewKey={p.onNewKey} />
     </Card>
   );
 }
@@ -76,29 +55,87 @@ export function WhereCard(p: EventsViewProps) {
   );
 }
 
-/** The last events, as rows in one card: what happened in words, who and what they said, when. */
-export function EventRows(p: { events: readonly EventRow[] }) {
+interface Press {
+  pressed: boolean;
+  focused?: boolean;
+}
+
+/**
+ * An email the event started that waits (C-135), in the held ink: "Thanks for upgrading waits: no
+ * plan". It opens the template, where a fallback lets it go.
+ */
+function Waits({ text, onPress }: { text: string; onPress?: () => void }) {
+  return (
+    <Pressable
+      accessibilityRole="link"
+      accessibilityLabel={text}
+      disabled={!onPress}
+      onPress={onPress}
+      style={(s: Press) => [styles.waits(s.pressed), styles.focus(s.focused)]}
+    >
+      <Icon name="clock" size="sm" color="attention-ink" />
+      <View style={styles.grow}>
+        <Text variant="body-sm" weight="medium" color="attention-ink">
+          {text}
+        </Text>
+      </View>
+      {onPress ? <Icon name="chevron-right" size="sm" color="text-subtle" /> : null}
+    </Pressable>
+  );
+}
+
+/** One event: what happened, whom it was about (a face, as every list of people), what it carried. */
+function Row({
+  e,
+  first,
+  onTemplate,
+}: {
+  e: EventRow;
+  first: boolean;
+  onTemplate?: (id: string) => void;
+}) {
+  const waits = e.waits;
+  return (
+    <View style={styles.row(first)}>
+      <View style={styles.grow}>
+        <Text weight="semibold" color="text-strong">
+          {e.name}
+        </Text>
+        <View style={styles.who}>
+          {e.face ? <Face {...e.face} size={20} /> : null}
+          <View style={styles.grow}>
+            <Text variant="body-sm" color="text-muted">
+              {e.detail}
+            </Text>
+          </View>
+        </View>
+        {e.properties && e.properties.length > 0 ? <Properties properties={e.properties} /> : null}
+        {waits ? (
+          <Waits
+            text={waits.text}
+            onPress={onTemplate ? () => onTemplate(waits.template) : undefined}
+          />
+        ) : null}
+      </View>
+      <Figure tone="muted" size="sm">
+        {e.time}
+      </Figure>
+    </View>
+  );
+}
+
+/**
+ * The last events, as rows in one card: what happened in words, whom it was about with their face,
+ * what they said, when, what each carried (C-135), and an email it started that waits.
+ */
+export function EventRows(p: { events: readonly EventRow[]; onTemplate?: (id: string) => void }) {
   const t = useT();
   return (
     <Card title={t('app.events.last')}>
       {p.events.length === 0 ? (
         <Text color="text-muted">{t('app.events.waiting')}</Text>
       ) : (
-        p.events.map((e, i) => (
-          <View key={e.id} style={styles.row(i === 0)}>
-            <View style={styles.grow}>
-              <Text weight="semibold" color="text-strong">
-                {e.name}
-              </Text>
-              <Text variant="body-sm" color="text-muted">
-                {e.detail}
-              </Text>
-            </View>
-            <Figure tone="muted" size="sm">
-              {e.time}
-            </Figure>
-          </View>
-        ))
+        p.events.map((e, i) => <Row key={e.id} e={e} first={i === 0} onTemplate={p.onTemplate} />)
       )}
     </Card>
   );
@@ -115,4 +152,15 @@ const styles = StyleSheet.create((theme) => ({
     borderTopColor: theme.color['border-hairline'],
   }),
   grow: { flex: 1, minWidth: 0 },
+  /** The face before whom it was about, on the line's first row when the words wrap. */
+  who: { flexDirection: 'row', alignItems: 'flex-start', gap: theme.space['space-2'] },
+  waits: (pressed: boolean) => ({
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: theme.space['space-2'],
+    minHeight: theme.size.target,
+    borderRadius: theme.radius['radius-control'],
+    backgroundColor: pressed ? theme.color['surface-pressed'] : 'transparent',
+  }),
+  focus: (focused?: boolean) => focusRing(theme, focused),
 }));

@@ -2,7 +2,8 @@ import { useT } from '@buffcore/i18n/react';
 import { AppFrame, IconButton, Text, TopBar } from '@buffcore/ui';
 import { ScrollView, View } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
-import { PaneHead } from '../../../../design/components/ListDetail.tsx';
+import { KeyboardSafe } from '../../../../design/components/KeyboardSafe.tsx';
+import { PaneHead, READING } from '../../../../design/components/ListDetail.tsx';
 import { NetBanner } from './NetBanner.tsx';
 import { useSize } from './size.tsx';
 import { QuietLine } from './ThreadLines.tsx';
@@ -72,25 +73,30 @@ export function WriteView(p: WriteViewProps) {
   if (phone) {
     return (
       <>
-        <AppFrame
-          topBar={<TopBar width="narrow" leading={close} title={title} />}
-          banner={<NetBanner offline={p.offline} />}
-        >
-          <View style={styles.page}>
-            <View style={styles.sheet}>
-              <SheetBody {...p} />
+        {/* The body's room ends at the keyboard, so what she types stays above it. */}
+        <KeyboardSafe>
+          <AppFrame
+            topBar={<TopBar width="narrow" leading={close} title={title} />}
+            banner={<NetBanner offline={p.offline} />}
+          >
+            <View style={styles.page}>
+              <View style={styles.sheet}>
+                <SheetBody {...p} />
+              </View>
             </View>
-          </View>
-        </AppFrame>
+          </AppFrame>
+        </KeyboardSafe>
         <WriteSheets {...p} />
       </>
     );
   }
   return (
     <View style={styles.pane}>
-      <PaneHead title={title} tools={close} />
+      <View style={styles.reading}>
+        <PaneHead title={title} tools={close} detail />
+      </View>
       <NetBanner offline={p.offline} />
-      <ScrollView style={styles.fill} contentContainerStyle={styles.body}>
+      <ScrollView style={styles.fill} contentContainerStyle={[styles.body, styles.reading]}>
         <SheetBody {...p} />
       </ScrollView>
       <WriteSheets {...p} />
@@ -101,6 +107,8 @@ export function WriteView(p: WriteViewProps) {
 const styles = StyleSheet.create((theme) => ({
   pane: { flex: 1, minWidth: 0 },
   fill: { flex: 1 },
+  /** Its head and fields keep the reading width from the start edge, as every detail does (C-145). */
+  reading: { width: '100%', maxWidth: READING + 2 * theme.space['space-6'] },
   /** Beside the list, the pane is the sheet: its lines, then the body down to the foot. */
   body: {
     flexGrow: 1,

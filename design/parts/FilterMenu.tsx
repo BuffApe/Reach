@@ -19,6 +19,18 @@ export interface FilterDef {
 /** The menu's first choice, which turns a filter off. */
 export const ANY = '__any';
 
+/**
+ * One row under the choices that keeps what is chosen as how the list opens (Sent's "Open Sent like
+ * this each time").
+ */
+export interface FilterKeep {
+  label: string;
+  /** What is chosen now is how the list opens: the row has its check. */
+  kept: boolean;
+  /** Checks it, or unchecks it; the menu stays open, so the check shows. */
+  onPress: () => void;
+}
+
 export interface FilterMenuProps {
   filters: readonly FilterDef[];
   /** The filter whose menu is open; nothing is drawn when none is. */
@@ -35,11 +47,13 @@ export interface FilterMenuProps {
    * it for chips in its bar, since the app's frame lays the page over its top bar.
    */
   place?: 'under' | 'over';
+  /** A row under a hairline after the choices, that keeps the choice; none by default. */
+  keep?: FilterKeep;
 }
 
 /**
  * The open filter's choices, floating with `shadow-overlay`: hairline rows, the chosen one with an
- * ink check. A choice closes it.
+ * ink check. A choice closes it. Under them, `keep` when given, a check of its own.
  */
 export function FilterMenu(p: FilterMenuProps) {
   const open = p.filters.find((f) => f.id === p.openId);
@@ -47,38 +61,67 @@ export function FilterMenu(p: FilterMenuProps) {
   const value = open.value ?? ANY;
   const options = [{ id: ANY, label: p.any }, ...open.options];
   return (
-    <View
-      role="radiogroup"
-      accessibilityLabel={open.label}
-      style={[styles.menu, styles.edge(p.at ?? 'start', p.place ?? 'under')]}
-    >
-      {options.map((o, i) => {
-        const chosen = o.id === value;
-        return (
-          <Pressable
-            key={o.id}
-            role="radio"
-            aria-checked={chosen}
-            accessibilityLabel={o.label}
-            onPress={() => {
-              p.onChange(open.id, o.id === ANY ? null : o.id);
-              p.onOpen(null);
-            }}
-            style={(s: { pressed: boolean; hovered?: boolean; focused?: boolean }) => [
-              styles.item(i > 0, s.pressed || Boolean(s.hovered)),
-              styles.focus(s.focused),
-            ]}
-          >
-            <View style={styles.grow}>
-              <Text weight={chosen ? 'semibold' : 'regular'} color="text-strong" numberOfLines={1}>
-                {o.label}
-              </Text>
-            </View>
-            {chosen ? <Icon name="check" size="sm" color="text-strong" /> : null}
-          </Pressable>
-        );
-      })}
+    <View style={[styles.menu, styles.edge(p.at ?? 'start', p.place ?? 'under')]}>
+      <View role="radiogroup" accessibilityLabel={open.label}>
+        {options.map((o, i) => {
+          const chosen = o.id === value;
+          return (
+            <Pressable
+              key={o.id}
+              role="radio"
+              aria-checked={chosen}
+              accessibilityLabel={o.label}
+              onPress={() => {
+                p.onChange(open.id, o.id === ANY ? null : o.id);
+                p.onOpen(null);
+              }}
+              style={(s: Lit) => [
+                styles.item(i > 0, s.pressed || Boolean(s.hovered)),
+                styles.focus(s.focused),
+              ]}
+            >
+              <View style={styles.grow}>
+                <Text
+                  weight={chosen ? 'semibold' : 'regular'}
+                  color="text-strong"
+                  numberOfLines={1}
+                >
+                  {o.label}
+                </Text>
+              </View>
+              {chosen ? <Icon name="check" size="sm" color="text-strong" /> : null}
+            </Pressable>
+          );
+        })}
+      </View>
+      {p.keep ? <KeepRow keep={p.keep} /> : null}
     </View>
+  );
+}
+
+type Lit = { pressed: boolean; hovered?: boolean; focused?: boolean };
+
+/** The row that keeps the choice: its words, and an ink check while it is kept. */
+function KeepRow({ keep }: { keep: FilterKeep }) {
+  return (
+    <Pressable
+      role="checkbox"
+      aria-checked={keep.kept}
+      accessibilityLabel={keep.label}
+      onPress={keep.onPress}
+      style={(s: Lit) => [
+        styles.item(true, s.pressed || Boolean(s.hovered)),
+        styles.keep,
+        styles.focus(s.focused),
+      ]}
+    >
+      <View style={styles.grow}>
+        <Text color="text-strong" numberOfLines={2}>
+          {keep.label}
+        </Text>
+      </View>
+      {keep.kept ? <Icon name="check" size="sm" color="text-strong" /> : null}
+    </Pressable>
   );
 }
 
@@ -109,6 +152,8 @@ const styles = StyleSheet.create((theme) => ({
     borderTopColor: theme.color['border-hairline'],
     backgroundColor: lit ? theme.color['surface-hover'] : 'transparent',
   }),
+  /** Set apart from the choices: a step of space over its hairline. */
+  keep: { marginTop: theme.space['space-1'] },
   focus: (focused?: boolean) => focusRing(theme, focused),
   grow: { flex: 1, minWidth: 0 },
 }));

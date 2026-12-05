@@ -1,5 +1,6 @@
-import { type Ctx, useAction } from '@buffcore/server';
+import type { Ctx, useAction } from '@buffcore/server';
 import type { FlowStep, Run } from './flow-entity.ts';
+import { act } from './flow-system.ts';
 import type { StepReason } from './flow-vocabulary.ts';
 
 /**
@@ -37,15 +38,16 @@ export type StepKind = (given: StepContext) => Promise<Outcome>;
 export type Wanted<T> = { done: T } | { missing: string };
 
 /**
- * Ask another package by key. Each is optional: when it is not installed, does not offer the action or
- * waits for approval, the answer is `missing` with its package's name, and the step says so and is skipped.
+ * Ask another package by key. Each is optional: when it is not installed, does not offer the action,
+ * waits for approval, or (in a run her product started, C-135) is not what the flow was turned on
+ * with, the answer is `missing` with its package's name, and the step says so and is skipped.
  */
 export async function want<T>(
   ctx: Ctx,
   key: string,
   input: Parameters<typeof useAction>[2],
 ): Promise<Wanted<T>> {
-  const used = await useAction(ctx, key, input);
+  const used = await act(ctx, key, input);
   return 'done' in used ? { done: used.done as T } : { missing: key.split('.')[0] as string };
 }
 

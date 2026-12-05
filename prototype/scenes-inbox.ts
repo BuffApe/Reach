@@ -50,7 +50,6 @@ const desktop: Scene[] = [
   at('inbox-desktop-search', 'Inbox · computer, search', 'inbox-search', 'desktop', [
     { type: 'inbox-open', id: 'conversation-priya-update' },
   ]),
-  at('inbox-wide', 'Inbox · 1440, the person beside the thread', 'inbox-thread', 'admin'),
   at(
     'inbox-wide-opted-out',
     'Inbox · 1440, she asked not to be emailed',
@@ -118,9 +117,8 @@ export const inboxFlows = [
       { scene: 'inbox-reminder', caption: 'Lena never answered: the reminder brings it back.' },
       {
         scene: 'inbox-desktop',
-        caption: 'On a computer: the sections, then the views, the list and the thread.',
+        caption: 'On a computer: the sections, the views, the list, the thread and the person.',
       },
-      { scene: 'inbox-wide', caption: 'At 1440 the person sits beside the thread.' },
     ],
   },
   {

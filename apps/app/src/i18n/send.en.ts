@@ -11,6 +11,8 @@ export default {
   'app.send.paused.title': 'Sending is paused',
   'app.send.addNote': 'Add a release note',
   'app.send.notePlaceholder': 'Paste a release note, and the draft is written from it.',
+  'app.send.noteLabel': 'Release note',
+  'app.send.draftKey': '⌘↵',
   'app.send.costLine': 'About {cost} to draft · sending is priced before it goes',
   'app.send.paused.body':
     'Updates and flows wait because too many emails bounced or were marked as spam; you can still draft one.',

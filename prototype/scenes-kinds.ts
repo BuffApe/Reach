@@ -3,6 +3,7 @@
 // with nothing to go on; the inbox's kind beside each sender, its menu, only partners, and a kind
 // nobody in the view is. Phone, then People and the inbox at a computer. Sample text, in English.
 import en from '../apps/app/src/i18n/en.ts';
+import { gridOf, STARTERS } from './consent-grid.ts';
 import { kindSuggestions } from './data/kinds.ts';
 import { hueFor, type Person, people as sample } from './data/people.ts';
 import { everyone } from './data/roster.ts';
@@ -10,7 +11,7 @@ import { kindEn, kindOptionsEn } from './kind-words-en.ts';
 import { recentFor } from './person-recent.ts';
 import { one, type Scene, shell, tap } from './scene-kit.ts';
 import { inboxScene as at } from './scenes-inbox-kit.ts';
-import { consentRows, gridOf, narrowedTo, people, person, STARTERS } from './scenes-list.ts';
+import { consentRows, narrowedTo, people, person } from './scenes-list.ts';
 
 const lena = sample[5] as Person;
 const kofi = everyone.find((p) => p.name === 'Kofi Mensah') as Person;

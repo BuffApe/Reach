@@ -11,7 +11,9 @@ import { handOff, isForgotten } from './inbound.ts';
 import { hiddenLineIds, lineOf, refuse } from './lines.ts';
 import { readMail } from './mail.ts';
 import { replyAddressOf } from './receive.ts';
+import { recordSourceInUse } from './record-source.ts';
 import { recordUse, sendingAs } from './send-as.ts';
+import { senderName } from './sender-name.ts';
 import { noteReturned } from './split-mail.ts';
 import type { LineKind } from './vocabulary.ts';
 
@@ -79,12 +81,8 @@ export async function sendMessage(
   if (limit !== null && to !== limit) throw refuse('channels.errors.ownAddressOnly');
   // C-113: on someone's own address, a teammate sends only under their yes, and as them: their name.
   const as = await sendingAs(ctx, accountId, line, personId);
-  // A shared address signs with the writer's name, or always with its own (the sender's name is null).
-  const fromName = as
-    ? as.name
-    : !line.personal && line.signAs === 'address'
-      ? null
-      : (body.fromName ?? null);
+  // C-139: every email carries a name: its owner's on an own address, else the writer's or the business's.
+  const fromName = await senderName(ctx, line, as, body.fromName);
   const outgoing: Outgoing = {
     to,
     subject: body.subject,
@@ -96,6 +94,7 @@ export async function sendMessage(
     references: body.references ?? [],
     ...(body.layoutStyle ? { layoutStyle: body.layoutStyle } : {}),
     ...(body.deliveryRef ? { deliveryRef: body.deliveryRef } : {}),
+    ...(body.unsubscribe ? { unsubscribe: body.unsubscribe } : {}),
     cc: (body.cc ?? []).flatMap((address) => adapter.normalize(address) ?? []),
   };
   if (body.replyTo && !outgoing.replyTo) throw refuse('channels.errors.address');
@@ -117,11 +116,13 @@ export async function sendMessage(
   await ctx.em.flush();
   if (as) await recordUse(ctx, line, personId, as.grantId, row.id);
   await announce(ctx, row);
-  // C-097: on a domain SES verified for her, the mail goes from the line's own address.
+  // C-097: on a domain SES verified for her, the mail goes from the line's own address, while SES is
+  // the service in use (C-139): Resend and a mail server send only from their own.
   const own =
     limit === null &&
     line.kind === 'email' &&
-    (await readyService(ctx, accountId, line.address)) === 'ses';
+    (await readyService(ctx, accountId, line.address)) === 'ses' &&
+    (await recordSourceInUse(ctx)).service === 'ses';
   // C-101: when her mail comes in on a subdomain, replies go to the line's address there.
   const replyTo = own ? await replyAddressOf(ctx, accountId, line.address) : null;
   const sent = await adapter.send(
@@ -263,7 +264,9 @@ export async function factsOfMessage(ctx: Ctx, accountId: string, personId: stri
   if (!row || (await hiddenLineIds(ctx, accountId, personId)).includes(row.lineId)) {
     throw notFound();
   }
-  return { message: { id: row.id, lineId: row.lineId, direction: row.direction } };
+  return {
+    message: { id: row.id, lineId: row.lineId, direction: row.direction, subject: row.subject },
+  };
 }
 
 /** A page of messages, newest first. Login codes on a private line show to its owner only. */

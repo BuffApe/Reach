@@ -33,6 +33,8 @@ export const getSite = route({
   path: '/v1/ext/reach/site',
   response: z.object({ profile: siteProfile.nullable() }),
   name: 'get_site',
+  // A flow her product starts fills `{product}` and names the sender (C-135).
+  flow: true,
   description:
     "Read what Reach understood about the workspace's business: name, one line, tone and common questions, or null before a read. Use it to show the understanding card or to brief the AI about the business.",
   audit: 'sensitive-read',
@@ -168,9 +170,19 @@ export const setupNext = route({
     emailSent: z.boolean(),
     /** How many people are in; zero when nobody is or when nobody can be yet. */
     peopleCount: z.number().int(),
-    /** Her own address on the shared Reach domain only ("none"), or her own domain ("ready"). */
-    domain: z.enum(['none', 'ready']),
-    next: z.enum(['website', 'first-email', 'people', 'domain']).nullable(),
+    /**
+     * Her own address on the shared Reach domain only ("none"), her own domain ("ready"), or her
+     * domain needing new records because the email service changed ("again", C-139), or, on a server
+     * that sends only from its own address, the server's address with her name ("server", C-144).
+     */
+    domain: z.enum(['none', 'ready', 'again', 'server']),
+    /**
+     * `domain-server`: on such a server, the page that says where her mail goes from, until she has
+     * seen it (named a domain there); after it nothing is left here (C-144).
+     */
+    next: z
+      .enum(['website', 'first-email', 'people', 'domain', 'domain-again', 'domain-server'])
+      .nullable(),
     /**
      * What `flows` offers Home to say about sending (C-016), asked by key: sending is paused for bounces or spam marks,
      * or an update could not go out because the provider stayed down for a day. The update to open is named. None when

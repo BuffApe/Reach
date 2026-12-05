@@ -42,6 +42,8 @@ export function ProvidersPanel() {
     <ProvidersView
       rows={read.answer.rows}
       checkedAt={read.answer.checkedAt}
+      // The server's mail settings (C-139): the shared domain and the footer, read-only.
+      mail={read.answer.mail}
       now={new Date().toISOString()}
       onOpenErrors={() => window.location.assign(ERRORS_PATH)}
       onOpenStatus={() => window.location.assign(STATUS_PATH)}

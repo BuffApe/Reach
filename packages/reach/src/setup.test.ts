@@ -14,12 +14,21 @@ import {
 import { BUFFCORE_VERSION, defineExtension, handle } from '@buffcore/server';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { z } from 'zod';
+import {
+  FakeRecordSource,
+  serverSource,
+  setRecordSource,
+  smtpSource,
+} from '../../channels/src/record-source.ts';
 import channels from '../../channels/src/server.ts';
 import { FOOTER } from './first-email.ts';
 import extension from './server.ts';
 import { channelsEvent, STAND_IN_GRANT } from './test/channels-event.ts';
 
 const DOMAIN = 'mail.test.example';
+
+/** Resend, which sends only from its own address (C-139). */
+const RESEND = serverSource('resend', { name: 'Resend', address: 'reach@resend.example' });
 
 const ai: AiConfig = {
   classes: { reach: { providers: ['anthropic'] } },
@@ -203,6 +212,21 @@ describe('home: what is done and the next step', () => {
     expect(await next()).toMatchObject({ emailSent: true, peopleCount: 0, next: 'domain' });
   });
 
+  it('on a server that sends from its own address, leads her to the page that says so (C-144)', async () => {
+    // A mail server with no address of its own to say is not one: her domain can still be connected.
+    expect((await call('GET', '/v1/ext/channels/sending-from')).json()).toEqual({ server: null });
+    setRecordSource(RESEND);
+    try {
+      expect((await call('GET', '/v1/ext/channels/sending-from')).json()).toEqual({
+        server: { name: 'Resend', address: 'reach@resend.example' },
+      });
+      expect(await next()).toMatchObject({ domain: 'server', next: 'domain-server' });
+    } finally {
+      setRecordSource(smtpSource);
+    }
+    expect(await next()).toMatchObject({ domain: 'none', next: 'domain' });
+  });
+
   it('says her domain is ready once one is, not before, and then offers nothing more', async () => {
     // The workspace's address on the shared domain is not her own, and a domain not checked is not ready.
     const added = await call('POST', '/v1/ext/channels/domains', member, { name: 'lumen.example' });
@@ -216,6 +240,27 @@ describe('home: what is done and the next step', () => {
     );
     expect(checked.json().domain.status).toBe('ready');
     expect(await next()).toMatchObject({ domain: 'ready', next: null });
+  });
+
+  it('asks for her domain’s new records once the email service changes kind (C-139)', async () => {
+    // Her records came from the mail server; the server moves to SES, which gives its own.
+    setRecordSource(new FakeRecordSource());
+    try {
+      expect(await next()).toMatchObject({ domain: 'again', next: 'domain-again' });
+    } finally {
+      setRecordSource(smtpSource);
+    }
+    expect(await next()).toMatchObject({ domain: 'ready', next: null });
+  });
+
+  it('moves on once she has seen where her mail goes from: her mail is the server’s, even with a domain (C-144)', async () => {
+    // Her domain is named, so she has seen the page; a ready one still never sends as her here.
+    setRecordSource(RESEND);
+    try {
+      expect(await next()).toMatchObject({ domain: 'server', next: null });
+    } finally {
+      setRecordSource(smtpSource);
+    }
   });
 
   it('is offered to other packages by key, and only to a signed-in member', async () => {

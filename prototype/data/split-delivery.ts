@@ -5,14 +5,19 @@
  * and the addresses kept at the provider. Made up, never real.
  */
 import type { MailToday } from './domain-receive.ts';
+import type { EmailService } from './domain-records.ts';
 
 /** Whose steps a provider follows in its admin. */
 export type SplitFamily = 'google' | 'microsoft' | 'zoho';
 
-/** A domain whose mail is at a provider today, and the provider's own record there. */
+/**
+ * A domain whose mail is at a provider today, and the provider's own record there; its sending
+ * records came from our cloud's email service (`channels_domain`'s service, C-139).
+ */
 export interface SplitDomain {
   id: SplitFamily;
   name: string;
+  service: EmailService;
   today: MailToday;
 }
 
@@ -21,6 +26,7 @@ export const splitDomains: readonly SplitDomain[] = [
   {
     id: 'microsoft',
     name: 'lumenco.example',
+    service: 'ses',
     today: {
       provider: 'Microsoft 365',
       value: 'lumenco-example.mail.protection.outlook.com',
@@ -30,6 +36,7 @@ export const splitDomains: readonly SplitDomain[] = [
   {
     id: 'zoho',
     name: 'lumenmail.example',
+    service: 'ses',
     today: { provider: 'Zoho Mail', value: 'mx.zoho.com', priority: 10 },
   },
 ];

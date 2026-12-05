@@ -1,6 +1,15 @@
 import { handle } from '@buffcore/server';
 import { confirmChoice, saveChoices, stopEverything, undoStop } from './link-consent.ts';
-import { confirmLink, getLink, makeLink, saveLink, stopLink, undoLink } from './link-contract.ts';
+import {
+  confirmLink,
+  getLink,
+  makeLink,
+  saveLink,
+  stopLink,
+  undoLink,
+  unsubscribeLink,
+} from './link-contract.ts';
+import { unsubscribeAtOnce } from './link-one-click.ts';
 import { linkOf, makeOne, pageOf } from './links.ts';
 import { writer } from './roles.ts';
 
@@ -29,6 +38,13 @@ export const linkRoutes = [
   handle(undoLink, async ({ params }, ctx) => {
     const link = await linkOf(ctx, params.token);
     return link ? undoStop(ctx, link) : pageOf(ctx, null);
+  }),
+
+  // The mailbox's own button (C-139, RFC 8058): off the topic at once, and the same answer for every token.
+  handle(unsubscribeLink, async ({ params, query }, ctx) => {
+    const link = await linkOf(ctx, params.token);
+    if (link) await unsubscribeAtOnce(ctx, link, query.topic);
+    return { ok: true as const };
   }),
 
   handle(confirmLink, async ({ params }, ctx) => {

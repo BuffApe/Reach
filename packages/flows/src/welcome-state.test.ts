@@ -7,6 +7,7 @@ import { refuseOtherSteps, turnOn } from './playbook-flow.ts';
 import { businessOf, flowsByKey, stepsView } from './playbook-read.ts';
 import { oldWelcome, signUpsConnected } from './playbook-welcome.ts';
 import { may } from './rights.ts';
+import { NOT_ACTIVATED } from './test/product-flows.ts';
 import { welcomeDraft } from './welcome-draft.ts';
 import { keepPendingRecipe } from './welcome-recipe.ts';
 import { resumeWelcome } from './welcome-run.ts';
@@ -46,6 +47,8 @@ const installed = (state: Flow['state']) =>
     triggerSettings: { event: 'signed_up' },
     playbookRecipe: steps,
     createdAt: new Date('2026-11-28T14:00Z'),
+    stops: null,
+    ...NOT_ACTIVATED,
   }) as Flow;
 
 function context() {

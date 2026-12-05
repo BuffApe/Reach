@@ -26,10 +26,15 @@ export interface Caller {
   role: Role;
 }
 
-/** The signed-in member behind a call. Anyone who is not a member of their workspace is refused. */
+/**
+ * The signed-in member behind a call. Anyone who is not a member of their workspace is refused. A
+ * flow her product started (C-135) calls as the product, bound to its workspace for one step: it
+ * reads as a teammate, and each action it takes is still the right its flow was turned on with.
+ */
 export async function callerOf(ctx: Ctx): Promise<Caller> {
   const accountId = callerAccountId(ctx);
   if (!accountId || !ctx.actor) throw forbidden();
+  if (ctx.flow && ctx.actor.kind === 'system') return { accountId, userId: '', role: 'teammate' };
   const userId = ctx.actor.id;
   const members = await accountMembers(ctx.em, accountId);
   const mine = members.find((member) => member.userId === userId);

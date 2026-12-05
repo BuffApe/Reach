@@ -16,6 +16,7 @@ export const TEAMMATE = [
   'conversations.note',
   'conversations.alert',
   'conversations.set_alert_settings',
+  'conversations.set_sent_view',
   'conversations.not_spam',
   'conversations.show_images',
   'conversations.write',
@@ -31,8 +32,12 @@ export const TEAMMATE = [
 
 /**
  * What a Watcher may do besides reading: add a private note, and change their own alert settings
- * (what buzzes their own phone is theirs, C-024).
+ * (what buzzes their own phone is theirs, C-024) and how their own Sent opens (C-144).
  */
-export const WATCHER = ['conversations.note', 'conversations.set_alert_settings'] as const;
+export const WATCHER = [
+  'conversations.note',
+  'conversations.set_alert_settings',
+  'conversations.set_sent_view',
+] as const;
 
 export type Action = (typeof OWNER_ONLY)[number] | (typeof TEAMMATE)[number];

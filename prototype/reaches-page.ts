@@ -3,7 +3,20 @@
  * templates, how her emails look, and the ready-made playbooks. One slice of the page, four small
  * stores, so the page's reducer stays short.
  */
+import {
+  carryStart,
+  isStartAction,
+  reduceStartFlows,
+  type StartAction,
+} from './flows-start-store.ts';
 import { type Flows, type FlowsAction, flowsScreen, noFlows, reduceFlows } from './flows-store.ts';
+import {
+  afterFlows,
+  guardDecides,
+  isTiming,
+  reduceTiming,
+  type TimingAction,
+} from './flows-timing-store.ts';
 import {
   type FoundersAction,
   isFounders,
@@ -55,6 +68,8 @@ export const noReaches: Reaches = {
 
 export type ReachesAction =
   | FlowsAction
+  | TimingAction
+  | StartAction
   | TplAction
   | LookAction
   | PlaybookAction
@@ -96,13 +111,24 @@ export function reduceReaches(page: Page, a: ReachesAction): Page {
       fault: false,
     };
   }
+  // What starts a flow (C-136): her pick, the waitlist's welcome, and her thank-you on Stripe.
+  if (isStartAction(a)) return reduceStartFlows(page, a);
+  // Timing you can set (C-138): a wait, a decide pick, stop rules, and her onboarding flow.
+  if (isTiming(a)) {
+    const onNew = page.screen === 'flow-new';
+    const flows = guardDecides(reduceTiming(r.flows, a, onNew));
+    const screen = a.type === 'flows-timing-sample' ? 'flow' : page.screen;
+    return { ...page, reaches: { ...r, flows }, screen, fault: false };
+  }
   const x = a as FlowsAction;
   if (x.type === 'flows-fix') {
     // The held send names its template: open it.
     const id = r.flows.list.find((f) => f.id === r.flows.open)?.template ?? '';
     return reduceReaches(page, { type: 'tpl-open', id });
   }
-  const flows = reduceFlows(r.flows, x, page.screen === 'flow-new');
+  const made = afterFlows(r.flows, reduceFlows(r.flows, x, page.screen === 'flow-new'));
+  // A new flow comes from the start she picked for it (C-136).
+  const flows = x.type === 'flows-confirm' ? carryStart(page, made) : made;
   // A recipe that is not made yet (a step still needs her pick) stays where it is.
   const stays = x.type === 'flows-confirm' && flows.list.length === r.flows.list.length;
   return {

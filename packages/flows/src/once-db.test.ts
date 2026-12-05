@@ -6,7 +6,6 @@ import { buffcoreModules } from '@buffcore/modules';
 import {
   actAs,
   createProductTestApp,
-  drainJobs,
   MINIMAL,
   member,
   type TestApp,
@@ -20,6 +19,7 @@ import migration from './migrations/0019-once-playbooks.ts';
 import type { getInvestorUpdate, getPlaybookUpdate } from './once-contract.ts';
 import flows from './server.ts';
 import { asTeammate, identity, seedTeam } from './test/members.ts';
+import { takeNow } from './test/product-flows.ts';
 import { wallet, welcomeWallet } from './test/welcome-wallet.ts';
 import { UpdateEntity } from './update-entity.ts';
 
@@ -271,7 +271,7 @@ describe('C-036 playbooks', () => {
     const joined = await event('new-beta@example.test');
     expect(joined.statusCode, joined.body).toBe(200);
     expect((await event('new-beta@example.test')).statusCode).toBe(200);
-    await drainJobs(t.app);
+    await takeNow(t.app);
     const em = t.app.orm.em.fork();
     const runs = await em.find(RunEntity, { flowId: playbook.flow });
     expect(runs).toMatchObject([{ subjectId: joined.json().personId, state: 'waiting' }]);
@@ -329,7 +329,7 @@ describe('C-036 playbooks', () => {
     expect((await call('POST', url, body, 'es', asTeammate)).statusCode).toBe(403);
     const [first, again] = await Promise.all([ok('POST', url, body), ok('POST', url, body)]);
     expect(first).toEqual(again);
-    await drainJobs(t.app);
+    await takeNow(t.app);
     expect(sent).toHaveLength(2);
     expect(sent.map((one) => one.to).sort()).toEqual(['dana@example.test', 'priya@example.test']);
     expect(sent.every((one) => one.lineId === PERSONAL && !one.cc && one.deliveryRef)).toBe(true);
@@ -338,7 +338,7 @@ describe('C-036 playbooks', () => {
       sent: { cents: 0 },
     });
     await ok('POST', url, body);
-    await drainJobs(t.app);
+    await takeNow(t.app);
     expect(sent).toHaveLength(2);
     vi.setSystemTime(new Date('2026-12-18T15:00:00Z'));
     const next = await ok<RouteOutput<typeof getInvestorUpdate>>('GET', url);

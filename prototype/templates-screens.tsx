@@ -6,10 +6,15 @@ import { rowWords } from '../apps/app/src/screens/templates-words.ts';
 import { LINES } from './data/flows.ts';
 import { NOW } from './data/ledger.ts';
 import { maya } from './data/maya.ts';
-import { fillSample, PURPOSES, type Purpose, templates, variablesOf } from './data/templates.ts';
+import { lastEvents } from './data/product-data.ts';
+import { PURPOSES, type Purpose, templates } from './data/templates.ts';
 import { emailParts } from './email-parts.ts';
+import { pickerOf } from './product-data-props.ts';
 import type { Common, Dispatch } from './screen-common.ts';
+import { lastNow, lastSentNow, previewNow, sendNow } from './send-one-now.ts';
+import { pickerFor } from './start-vars.ts';
 import type { Page } from './store.ts';
+import { fillWith } from './template-vars.ts';
 import {
   factsOf,
   flowsUsing,
@@ -49,7 +54,8 @@ const templateList = ({ page, dispatch, c }: Props) => {
             c.locale,
             {
               purpose: x.purpose,
-              last: x.last ?? null,
+              // Her product's own sends count in (C-137).
+              last: lastNow(page, x) ?? null,
               usedBy: flowsUsing(page, x.id).map((f) => ({ name: f.name })),
             },
             Date.parse(NOW),
@@ -80,9 +86,9 @@ export function TemplateScreen({ page, dispatch, c }: Props) {
   if (!x) return null;
   const inUse = currentOf(s, x.id);
   const all = versionsOf(s, x.id);
-  const vars = variablesOf(`${s.subject} ${s.body}`);
-  const empty = vars.some((v) => v.state === 'empty');
   const mine = s.drafts.some((d) => d.id === x.id);
+  // Once her product sent it, the preview and the call are that send's, never the sample's (C-137).
+  const preview = previewNow(page, c, x.id, variablesNow(s, c, x.trigger));
   return (
     <TemplateView
       list={{ ...templateList({ page, dispatch, c }), open: x.id }}
@@ -102,20 +108,29 @@ export function TemplateScreen({ page, dispatch, c }: Props) {
       firstSave={mine && all.length === 1}
       subject={s.subject}
       body={s.body}
-      variables={variablesNow(s, c)}
+      variables={preview.variables}
+      previewFrom={preview.previewFrom}
       line={lineFor(page, x)}
       facts={factsOf(page, c, x)}
       usedBy={usedNames(page, c, x.id)}
       email={emailParts(page, c, lineFor(page, x), Boolean(x.trigger))}
       heldText={heldText(page, c, x.id, heldBy(s))}
-      fallback={s.fallback}
-      onFallback={
-        empty || s.fallback !== '' ? (text) => dispatch({ type: 'tpl-fallback', text }) : undefined
-      }
+      onVariableFallback={(name, text) => dispatch({ type: 'tpl-fallback', name, text })}
+      picker={pickerFor(page, c, x.id, pickerOf(c, lastEvents))}
+      onInsert={(name) => dispatch({ type: 'tpl-body', text: `${s.body} {${name}}`.trim() })}
+      send={sendNow(page, c, x, preview.last)}
+      lastSent={lastSentNow(page, c, x)}
+      onCopy={(text) => void navigator.clipboard?.writeText(text).catch(() => {})}
+      onNewKey={() => dispatch({ type: 'people-key' })}
       saveNote={saveNote(page, c, x)}
       saved={s.justSaved ? { n: inUse, back: all.at(-2)?.n } : undefined}
-      versions={all.map((v) => ({ n: v.n, at: date(c, v.at), current: v.n === inUse }))}
-      previewSubject={fillSample(s.subject, s.fallback)}
+      // One she is adding has no versions until its first save, and nothing to test (C-135).
+      versions={
+        mine && !s.saved[x.id]?.length
+          ? []
+          : all.map((v) => ({ n: v.n, at: date(c, v.at), current: v.n === inUse }))
+      }
+      previewSubject={fillWith(s.subject, s.fallback)}
       me={maya.email}
       tested={s.tested}
       changed={changed(s)}

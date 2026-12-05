@@ -48,6 +48,11 @@ export interface ThreadViewProps extends InboxLoad, ReplySheetChoices {
   optOut?: { on: string; agreed?: string };
   /** The provider filed it as spam (C-112): said first, with "Not spam". */
   spam?: boolean;
+  /**
+   * One email her product sent, and nobody has replied (C-137): nobody holds it, so it has no
+   * holder bar, no Done and no Reply box until someone replies.
+   */
+  fromProduct?: boolean;
   /** It began as a forward: the first conversation's subject, which opens it (C-111). */
   forwardedFrom?: string;
   /** Others on the newest email, by name: Reply all answers them too (C-111). */

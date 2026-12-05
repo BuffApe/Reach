@@ -10,6 +10,7 @@ import {
   receiveHere,
   setCatchAll,
 } from 'channels-extension/contract';
+import { getSite } from 'reach-extension/contract';
 import { useState } from 'react';
 import type { ReceiveProps, ReceiveWayId } from './DomainReceive.tsx';
 import { routesOf, rowOf, SUBDOMAIN, stateOf, UNKNOWN_LOCAL, undoOf } from './receive-data.ts';
@@ -53,6 +54,8 @@ export function useReceive(current: Domain | undefined): {
     { params: { id: current?.id ?? '' } },
     { enabled: offered && Boolean(current) && !receive },
   );
+  // The business's name, drawn as its mark beside Shared (C-144).
+  const site = useRoute(api, getSite, {}, { enabled: offered });
   const start = useAction(api, receiveHere, [listDomains.path]);
   const catchAll = useAction(api, setCatchAll, [listDomains.path]);
   const [way, setWay] = useState<ReceiveWayId | null>(null);
@@ -139,6 +142,7 @@ export function useReceive(current: Domain | undefined): {
       people,
       t('app.domain.receive.to.shared'),
       locale,
+      site.data?.profile?.businessName,
     ),
     catchAll: current.catchAll,
     unknown: `${UNKNOWN_LOCAL}@${host}`,

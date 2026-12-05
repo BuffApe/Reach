@@ -47,6 +47,8 @@ import { replyingOn } from './replying.ts';
 import { allowed, callerOf } from './roles.ts';
 import { searchItems } from './search.ts';
 import { sentOf } from './sent.ts';
+import { keepSentView, sentViewOf } from './sent-view.ts';
+import { getSentView, setSentView } from './sent-view-contract.ts';
 import { alwaysShowImages, clearSpam } from './spam.ts';
 import { changeThread, openFrom, pageOfThreads, threadOf, threadWithItems } from './threads.ts';
 import { writeMail } from './write.ts';
@@ -159,6 +161,13 @@ export const routes = [
   handle(listDrafts, async ({ query }, ctx) => draftsOf(ctx, await callerOf(ctx), query)),
 
   handle(listSent, async ({ query }, ctx) => sentOf(ctx, await callerOf(ctx), query)),
+
+  // How Sent opens (C-144): each member's own, a watcher's too.
+  handle(getSentView, async (_req, ctx) => sentViewOf(ctx, await callerOf(ctx))),
+
+  handle(setSentView, async ({ body }, ctx) =>
+    keepSentView(ctx, await allowed(ctx, 'conversations.set_sent_view'), body.opensOn),
+  ),
 
   handle(addNote, async ({ params, body }, ctx) => ({
     note: await addNoteTo(

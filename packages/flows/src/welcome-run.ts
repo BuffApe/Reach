@@ -1,4 +1,3 @@
-import { accountMembers, OWNER } from '@buffcore/modules/identity';
 import type { Ctx } from '@buffcore/server';
 import { FlowEntity, type Run, RunEntity, RunStepEntity } from './flow-entity.ts';
 import { queueRun } from './flow-queue.ts';
@@ -6,7 +5,11 @@ import type { StepKind } from './flow-step.ts';
 import { lockWelcome, WELCOME } from './playbook-welcome.ts';
 import { openedMessages } from './welcome-message-facts.ts';
 
-/** Only this event-driven series sends as the workspace owner when a run wakes. */
+/**
+ * Whether the welcome series' run may go on when it wakes: only while the series is on, and an older
+ * welcome flow it took over stops. It acts as the product (C-135: `flow-system.ts`), no longer as the
+ * workspace's Owner. Answers the context, or null when it waits.
+ */
 export async function welcomeContext(ctx: Ctx, run: Run): Promise<Ctx | null> {
   if (run.data.welcome !== 'yes' && !run.ref?.startsWith('event:signed_up:')) return ctx;
   await lockWelcome(ctx, run.accountId);
@@ -14,12 +17,7 @@ export async function welcomeContext(ctx: Ctx, run: Run): Promise<Ctx | null> {
   if (flow?.playbook !== WELCOME) {
     return flow?.triggerSettings.welcomeTakenOver && flow.state !== 'on' ? null : ctx;
   }
-  if (flow.state !== 'on') return null;
-  const owner = (await accountMembers(ctx.em, run.accountId)).find(
-    (member) => member.role === OWNER,
-  );
-  if (!owner) return null;
-  return { ...ctx, actor: { kind: 'member', id: owner.userId, accountIds: [run.accountId] } };
+  return flow.state === 'on' ? ctx : null;
 }
 
 /** Requeue work whose original wake may have elapsed while the series was paused. */

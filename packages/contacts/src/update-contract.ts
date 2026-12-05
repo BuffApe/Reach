@@ -29,6 +29,7 @@ export const updatePerson = route({
   response: z.object({ person }),
   name: 'update_person',
   action: { risk: 'low' },
+  flow: true,
   description:
     'Change what is written on a person: their name, their time zone (a name such as Europe/London; it counts as given, so it wins over a guess from a phone number), or both. Give at least one. Answers the person. Use it when a flow or the owner knows better than the file did.',
   carries: ['contact'],

@@ -1,8 +1,7 @@
 // Milestone 2's people scenes (C-006, C-007): the list, one person, and who agreed. Every count and
 // every answer is the list's own (`data/roster.ts`), in English.
-import { oneLine } from '../apps/app/src/screens/consent-words.ts';
 import { listOf } from '../apps/app/src/screens/formats.ts';
-import { shortFrom } from './consent-short.ts';
+import { gridOf, STARTERS } from './consent-grid.ts';
 import { askable, costRow, countsOf, everyone, PEOPLE } from './data/facts.ts';
 import type { ConsentEntry, Person } from './data/people.ts';
 import { hueFor, people as sample } from './data/people.ts';
@@ -75,54 +74,6 @@ const row = (channel: string, e: ConsentEntry) => ({
   consentLabel: LABEL[e.state],
   source: sourceOf(e),
 });
-
-/** A grid cell's short word, so it keeps to one line, as in the comp. */
-const SHORT = {
-  agreed: 'Agreed',
-  unknown: 'No answer',
-  'not-agreed': 'Said no',
-  stopped: 'Stopped',
-};
-/** Where, then when, in the few words a cell's two lines hold ("Your import · Nov 15", PEOPLE-22). */
-const sinceOf = (e: ConsentEntry) =>
-  e.from && e.at ? `${shortFrom(e.from)} · ${oneLine(dayAt('en-US', e.at))}` : undefined;
-const cell = (channel: string, e: ConsentEntry) => ({
-  channel,
-  state: e.state === 'not-agreed' ? 'notAgreed' : e.state,
-  label: SHORT[e.state],
-  source: sinceOf(e),
-});
-/**
- * Her answers by topic: the import's yes counts for the newsletter and product updates (what it
- * asked); offers and her own topics haven't been asked. Nothing brought texts in. No cell offers
- * Ask: an ask can't send yet, so the build leaves it out (PEOPLE-02).
- */
-export const gridOf = (p: Person, topics: readonly [string, string][]) => ({
-  channels: [
-    { id: 'email', label: 'Email' },
-    { id: 'text', label: 'Texts' },
-  ],
-  rows: topics.map(([topic, label]) => {
-    // A stop from everything answers every topic; otherwise only the two the import asked about.
-    const asked =
-      topic === 'newsletter' || topic === 'updates' || p.consent.email.state === 'stopped';
-    const unknown: ConsentEntry = { state: 'unknown' };
-    return {
-      topic,
-      label,
-      cells: [
-        cell('Email', asked ? p.consent.email : unknown),
-        cell('Texts', asked ? p.consent.text : unknown),
-      ],
-    };
-  }),
-  askLabel: 'Ask',
-});
-export const STARTERS: [string, string][] = [
-  ['newsletter', 'Newsletter'],
-  ['updates', 'Product updates'],
-  ['offers', 'Offers'],
-];
 
 /** One person's consent by channel, as their record says it. */
 export const consentRows = (p: Person) => [

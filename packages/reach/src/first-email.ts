@@ -25,12 +25,27 @@ export const FOOTER = 'Sent with BuffApe Reach';
 /** What the first email to herself costs, in cents (Q1): nothing, and it draws on no balance. */
 export const FIRST_SEND_COST_CENTS = 0;
 
+/** Development's shared domain when the host set none (C-139); production refuses to start without one. */
+export const DEV_SHARED_DOMAIN = 'mail.reach.example';
+
 /** What the host sets for Reach (`settings.reach` in its composition). */
 export interface Settings {
-  /** The shared Reach domain mail goes from until a business has its own (Q7). */
-  sharedDomain: string;
+  /** The shared Reach domain mail goes from until a business has its own (Q7); none in development. */
+  sharedDomain?: string;
+  /** Whether every email carries "Sent with BuffApe Reach" (C-139): on unless a host turns it off. */
+  footer: boolean;
   /** Where a workspace writes to Reach's team (C-130): "Write to us" opens a mail to it. */
   supportEmail: string;
+}
+
+/** The host's mail settings as the console shows them: the shared domain, and whether it is development's own. */
+export function hostMail(ctx: Ctx) {
+  const { sharedDomain, footer } = settingsOf<Settings>(ctx.app, 'reach');
+  return {
+    footer,
+    sharedDomain: (sharedDomain ?? DEV_SHARED_DOMAIN).toLowerCase(),
+    ...(sharedDomain ? {} : { devDefault: true }),
+  };
 }
 
 export const firstEmailOf = (ctx: Ctx, accountId: string) =>
@@ -81,7 +96,8 @@ export const asFirstEmail = async (
 ) => ({
   subject: row.subject,
   draft: row.draft,
-  footer: FOOTER,
+  // The line under it, as the host has it (C-139): none on a server that turned it off.
+  footer: hostMail(ctx).footer ? FOOTER : '',
   to,
   costCents: FIRST_SEND_COST_CENTS,
   sentAt: row.sentAt?.toISOString() ?? null,
@@ -152,8 +168,7 @@ const messageSent = z.object({ message: z.object({ id: z.string(), status: z.str
 /** Where a workspace writes to Reach's team: the host's setting, never a string in a screen. */
 export const supportOf = (ctx: Ctx) => settingsOf<Settings>(ctx.app, 'reach').supportEmail;
 
-const sharedDomainOf = (ctx: Ctx) =>
-  settingsOf<Settings>(ctx.app, 'reach').sharedDomain.toLowerCase();
+const sharedDomainOf = (ctx: Ctx) => hostMail(ctx).sharedDomain;
 
 /**
  * Add the workspace's own address on the shared Reach domain, which every send from it goes from

@@ -36,6 +36,8 @@ export interface Scenario {
   reading: Reading;
   /** Where it runs, when not production: the console's bar says so. */
   env?: 'development';
+  /** No balances by design: a self-hosted Reach is free, and whoever runs it pays (Q16). */
+  balances?: false;
 }
 
 /** Minutes before the prototype's now, as an ISO time. */
@@ -85,6 +87,9 @@ export const paymentsOff: Scenario = {
   reading: { ...healthy, stripe: 'off' },
   services: change(working, 'payments', () => ({ kind: 'payments' })),
 };
+
+/** A self-hosted server: no balances by design, so payments stay off and that is no fault (Q16). */
+export const ownServer: Scenario = { ...paymentsOff, balances: false };
 
 /**
  * Development, as the route reads it: mail out on the simulator, Stripe's test mode, the recorded
@@ -148,6 +153,7 @@ export const scenarios = {
   working,
   failing,
   paymentsOff,
+  ownServer,
   development,
   paymentsTest,
   mailInDown,

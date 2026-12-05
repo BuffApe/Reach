@@ -25,16 +25,28 @@ export interface Verdict {
 }
 
 /**
+ * A service that sends only from its own address (Resend, or a mail server, C-139): its name as the
+ * domain screen says it ("Resend", or the mail server's host) and that address, when they are known.
+ */
+export interface ServerSender {
+  name: string | null;
+  address: string | null;
+}
+
+/**
  * Where a domain's records come from (C-097): the email service in use. Amazon SES sets the domain up
- * and hands over its records and its verdict; a mail server by SMTP knows none, so it gives only the
- * two every provider needs and has no verdict of its own.
+ * and hands over its records and its verdict; Resend and a mail server by SMTP know none, so they give
+ * only the two every provider needs, have no verdict of their own, and send from their own address
+ * (`sender`), never hers (C-139).
  */
 export interface RecordSource {
   service: EmailService;
+  /** Set for a service that sends only from its own address: what the domain screen says of it. */
+  sender?: ServerSender;
   /** Set the domain up for this workspace and give its records, in the order to show them. Asking again is safe. */
   records(ctx: Ctx, accountId: string, domain: string): Promise<ServiceRecord[]>;
-  /** What the service says of the domain now; left out when it cannot say. */
-  check?(ctx: Ctx, accountId: string, domain: string): Promise<Verdict>;
+  /** What the service says of the domain now; left out, or null, when it cannot say. */
+  check?(ctx: Ctx, accountId: string, domain: string): Promise<Verdict | null>;
   /**
    * The record that brings mail to Reach at a host, the domain or a subdomain of it (C-101): an MX
    * to where the service receives. Left out by a service that does not receive, whose domain keeps
@@ -67,6 +79,15 @@ export const smtpSource: RecordSource = {
   service: 'smtp',
   records: async (_ctx, _accountId, domain) => [spfRecord(domain), dmarcRecord(domain)],
 };
+
+/**
+ * Resend or a mail server, as the server has it set up (C-139): the same two records, and what it
+ * sends from, its name and its own address.
+ */
+export const serverSource = (
+  service: Exclude<EmailService, 'ses'>,
+  sender: ServerSender,
+): RecordSource => ({ ...smtpSource, service, sender });
 
 /** A record as BuffCore's `createDomainIdentity` returns it. */
 export interface SesRecord {
@@ -130,15 +151,18 @@ export class FakeRecordSource implements RecordSource {
   }
 }
 
-let source: RecordSource = smtpSource;
+/** Which source answers now, asked at each use: the email service that is on can change at any time. */
+export type RecordSourceOf = (ctx: Ctx) => Promise<RecordSource> | RecordSource;
+
+let source: RecordSourceOf = () => smtpSource;
 
 /**
- * Use this email service's records from now on. Our cloud plugs SES in here once BuffCore lets a
- * member set a domain up; until then, and for a self-hosted Reach, it is the mail server's.
+ * Use this source from now on, or this way of choosing one (C-139): the app picks it from the email
+ * service that is on, so SES's own records come with SES and Resend's or a mail server's with them.
  */
-export function setRecordSource(next: RecordSource): void {
-  source = next;
+export function setRecordSource(next: RecordSource | RecordSourceOf): void {
+  source = typeof next === 'function' ? next : () => next;
 }
 
-/** The email service the records come from. */
-export const recordSourceInUse = (): RecordSource => source;
+/** The email service the records come from now. */
+export const recordSourceInUse = async (ctx: Ctx): Promise<RecordSource> => source(ctx);

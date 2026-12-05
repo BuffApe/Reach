@@ -809,6 +809,10 @@ describe('TemplateView (C-069)', () => {
     // A new one, with nothing written yet, starts open.
     show(<TemplateView {...template} subject="" body="" variables={[]} onSubject={onSubject} />);
     expect(screen.getAllByRole('textbox').length).toBe(2);
+    cleanup();
+    // While she writes, the body is the field that grows, words and all (C-134).
+    show(<TemplateView {...template} writing />);
+    expect(screen.getByDisplayValue(template.body).tagName).toBe('TEXTAREA');
   });
 
   it('is the desk’s detail on a computer, beside the templates, with Save at its end', () => {
@@ -1122,7 +1126,7 @@ describe('flows, templates and look in the prototype', () => {
     expect(steps(play(open, { type: 'flows-move', step: 'mail', delta: -1 }))[0]?.id).toBe('mail');
     expect(steps(play(open, { type: 'flows-move', step: 'when', delta: -1 }))[0]?.id).toBe('when');
     expect(steps(play(open, { type: 'flows-remove', step: 'tell' }))).toHaveLength(2);
-    expect(steps(play(open, { type: 'flows-add' }))).toHaveLength(4);
+    expect(steps(play(open, { type: 'flows-add', act: 'tell' }))).toHaveLength(4);
   });
 
   it('turns a sentence into a recipe she checks, and makes it with its two emails', () => {

@@ -40,7 +40,7 @@ const recent = (status: string, help: string) => ({
   status,
   help,
 });
-const entry = {
+export const entry = {
   ...shell,
   intent,
   note: '',
@@ -67,7 +67,7 @@ const lines = [
   'billing@lumennotes.example',
   'support@lumennotes.example',
 ];
-const draft = {
+export const draft = {
   ...shell,
   who: `${UPDATE.agreed} beta users · product updates`,
   how: 'hello@lumennotes.example',

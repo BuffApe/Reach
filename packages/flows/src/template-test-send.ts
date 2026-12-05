@@ -13,7 +13,7 @@ import { kindOf } from './message.ts';
 import type { Step } from './steps.ts';
 import type { testSendTemplate } from './template-contract.ts';
 import type { Template, TemplateVersion } from './template-entity.ts';
-import { fill, sampleValues } from './template-page.ts';
+import { fill, sampleKnown } from './template-page.ts';
 import { reasonKey } from './vocabulary.ts';
 
 type Body = z.infer<typeof testSendTemplate.body>;
@@ -54,11 +54,11 @@ export async function testSend(
   const held = (text: string): Tested => ({ status: 'held', to, text });
   // A test text would go to her phone, which Reach has no number for; only an email is tested.
   if (template.channel !== 'email') return held(ctx.t('flows.template.test.text'));
-  const values = sampleValues((await businessName(ctx)) ?? undefined);
-  const fallback = given.fallback ?? current.fallback;
+  const known = sampleKnown((await businessName(ctx)) ?? undefined);
+  const fallbacks = given.fallbacks ?? current.fallbacks;
   const words = {
-    subject: fill(given.subject ?? current.subject, values, fallback),
-    body: fill(given.body ?? current.body, values, fallback),
+    subject: fill(given.subject ?? current.subject, known, fallbacks),
+    body: fill(given.body ?? current.body, known, fallbacks),
   };
   const message = {
     ref: `template-test-${template.id}-${randomUUID()}`,
@@ -104,7 +104,7 @@ export async function testSend(
     },
     [person],
   );
-  return 'missing' in sent
-    ? held(ctx.t('flows.template.test.noChannels'))
-    : { status: 'sent', to, text: '' };
+  if ('missing' in sent) return held(ctx.t('flows.template.test.noChannels'));
+  if ('refused' in sent) return held(ctx.t('flows.run.reason.refused', { refusal: sent.refused }));
+  return { status: 'sent', to, text: '' };
 }

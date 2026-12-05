@@ -66,6 +66,7 @@
   "admin.reach.providers.provider": "En uso",
   "admin.reach.providers.state": "Estado",
   "admin.reach.providers.state.off": "Sin configurar",
+  "admin.reach.providers.state.unused": "No se usa en este servidor",
   "admin.reach.providers.mode": "Modo",
   "admin.reach.providers.mode.test": "Prueba",
   "admin.reach.providers.mode.live": "Real",
@@ -85,9 +86,11 @@
   "admin.reach.providers.degraded.email-in": "El correo entrante tiene problemas, así que algunas respuestas no llegan a las bandejas de los fundadores.",
   "admin.reach.providers.degraded.ai": "La IA tiene problemas, así que fallan algunos borradores, clasificaciones y lecturas de sitios.",
   "admin.reach.providers.counts": "«Funcionó por última vez» es el último correo enviado o recibido, evento de Stripe o llamada a la IA. Abre un servicio para ver su línea de estado.",
+  "admin.reach.providers.counts.noPayments": "«Funcionó por última vez» es el último correo enviado o recibido, o la última llamada a la IA. Abre un servicio para ver su línea de estado.",
   "admin.reach.providers.off.email-out": "El correo saliente no está configurado, así que los correos de los fundadores no pueden salir.",
   "admin.reach.providers.off.email-in": "El correo entrante no está configurado, así que las respuestas no pueden llegar a las bandejas de los fundadores.",
   "admin.reach.providers.off.payments": "Los pagos no están configurados, así que los fundadores no pueden añadir dinero.",
+  "admin.reach.providers.off.payments.none": "Este servidor no tiene saldos, así que no recibe pagos. Quien lo administra paga sus servicios.",
   "admin.reach.providers.off.ai": "La IA no está configurada, así que no hay borradores, clasificación ni lectura de sitios.",
   "admin.reach.providers.test.email-out": "El correo saliente funciona en modo de prueba, así que los correos de los fundadores solo llegan al simulador.",
   "admin.reach.providers.test.payments": "Los pagos funcionan en modo de prueba, así que el dinero que añaden los fundadores no es real.",
@@ -247,5 +250,11 @@
   "admin.reach.workspace.sending.quietDays": "{n, plural, one {Sin envíos el otro día.} other {Sin envíos los otros # días.}}",
   "admin.reach.workspace.sending.quietWeek": "Sin envíos en estos 7 días.",
   "admin.reach.providers.heard": "{what, select, refused {{failed, number} de {total, number} rechazados} calls {{failed, number} de {total, number} llamadas a la IA fallaron} other {{failed, number} de {total, number} fallaron}} en {minutes, number} minutos",
-  "admin.reach.providers.lastHeard": "última señal {ago}"
+  "admin.reach.providers.lastHeard": "última señal {ago}",
+  "admin.reach.mail.domain": "Dominio compartido",
+  "admin.reach.mail.domain.dev": "{domain}, el predeterminado de desarrollo",
+  "admin.reach.mail.footer": "Pie de los correos",
+  "admin.reach.mail.on": "«Enviado con BuffApe Reach» en cada correo",
+  "admin.reach.mail.off": "Desactivado",
+  "admin.reach.mail.where": "Se configuran en el servidor, no aquí: settings.reach.sharedDomain y settings.reach.footer."
 }

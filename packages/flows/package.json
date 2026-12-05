@@ -24,15 +24,15 @@
     "test": "vitest run --coverage"
   },
   "dependencies": {
-    "@buffcore/contracts": "0.8.39",
-    "@buffcore/db": "0.8.39",
-    "@buffcore/i18n": "0.8.39",
-    "@buffcore/modules": "0.8.39",
-    "@buffcore/server": "0.8.39",
+    "@buffcore/contracts": "0.8.47",
+    "@buffcore/db": "0.8.47",
+    "@buffcore/i18n": "0.8.47",
+    "@buffcore/modules": "0.8.47",
+    "@buffcore/server": "0.8.47",
     "zod": "4.6.5"
   },
   "devDependencies": {
-    "@buffcore/config": "0.8.39",
+    "@buffcore/config": "0.8.47",
     "contacts-extension": "workspace:*"
   }
 }

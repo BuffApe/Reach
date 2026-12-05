@@ -1,3 +1,4 @@
+import { defaultRules } from '@buffcore/modules/rules';
 import { defineExtension } from '@buffcore/server';
 import { z } from 'zod';
 import { WHATS } from './balance-words.ts';
@@ -69,6 +70,8 @@ export default defineExtension({
     'channels.list_lines',
     'channels.list_messages',
     'channels.list_domains',
+    // Whether the server sends only from its own address, so Home leads her to that page (C-144).
+    'channels.sending_from',
     // How many addresses each workspace has and when it last sent and received: the console's list (C-128).
     'channels.list_workspace_activity',
     'channels.add_line',
@@ -110,13 +113,28 @@ export default defineExtension({
     },
   },
   jobs: [measureMessages],
-  // The shared Reach domain mail goes from until a business has its own (Q7); the host sets the real one.
+  // The shared Reach domain mail goes from until a business has its own (Q7); the host sets the real one,
+  // and development uses its placeholder when it set none (C-139). The footer's setting, shown in the console.
   settings: z.object({
-    sharedDomain: z.string().trim().min(3).max(253).default('mail.reach.example'),
+    sharedDomain: z.string().trim().min(3).max(253).optional(),
+    footer: z.boolean().default(true),
     // Where a workspace writes to Reach's team when it has paused their sending (C-130).
     supportEmail: z.string().trim().email().max(254).default('support@buffape.com'),
   }),
   // Email in is Reach's one line on Operations › Status (C-131); BuffCore's own lines cover the rest.
-  contributes: [...privacy, signUpAnswer, emailInStatus],
+  // A flow her product starts (C-135) holds and settles what its sends cost at once, as a member's flow
+  // does. Neither is offered at a door, so no key or AI client reaches them this way.
+  contributes: [
+    ...privacy,
+    signUpAnswer,
+    emailInStatus,
+    defaultRules.add(
+      ...['reach.reserve_balance', 'reach.settle_balance'].map((action) => ({
+        action,
+        who: ['machines' as const],
+        do: 'run' as const,
+      })),
+    ),
+  ],
   catalog: { en, es },
 });

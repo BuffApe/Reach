@@ -39,3 +39,9 @@ export const line = z.object({
   forwardedFrom: z.string().nullable(),
   forwardedVia: z.enum(FORWARD_PROVIDERS).nullable(),
 });
+
+/**
+ * A line as the list shows it: with whether it can reach anyone now. An email line can once its domain is
+ * ready (until then Q7 lets it write only to its owner); a line of another kind always can.
+ */
+export const listedLine = line.extend({ ready: z.boolean() });

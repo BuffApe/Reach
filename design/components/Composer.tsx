@@ -7,6 +7,7 @@ import { Foot } from '../composer/Foot.tsx';
 import { Open } from '../composer/Open.tsx';
 import { Top } from '../composer/Top.tsx';
 import type { ComposerProps } from '../composer/types.ts';
+import { WritingField } from './WritingField.tsx';
 
 export type {
   ComposerAttachment,
@@ -47,14 +48,15 @@ export function Composer(p: ComposerProps) {
           disabled={locked}
         />
       ) : null}
-      <TextField
+      {/* From two lines it grows with her words: to eight in a reply or a note, twelve in an email. */}
+      <WritingField
         label=""
         value={p.body}
         onChange={p.onBody}
         placeholder={p.bodyHint}
-        multiline
-        rows={p.bodyRows ?? 2}
-        variant="quiet"
+        quiet
+        minLines={p.bodyRows ?? 2}
+        maxLines={p.onSubject ? 12 : 8}
         disabled={locked}
       />
       <Files {...p} />

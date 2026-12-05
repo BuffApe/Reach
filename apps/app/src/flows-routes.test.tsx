@@ -102,7 +102,15 @@ const send = (subject: string, body: string, transactional = false) => ({
 });
 const wait = (minutes: number) => ({ kind: 'wait', settings: { minutes } });
 const alert = (text: string) => ({ kind: 'alert', settings: { text } });
-const counts = (over: object = {}) => ({ inIt: 0, finished: 0, held: 0, sent: 0, ...over });
+const counts = (over: object = {}) => ({
+  inIt: 0,
+  finished: 0,
+  held: 0,
+  sent: 0,
+  replied: 0,
+  stopped: 0,
+  ...over,
+});
 const flow = (
   id: string,
   name: string,
@@ -113,6 +121,7 @@ const flow = (
 ) => ({
   id,
   name,
+  stops: { reply: true, events: [] as string[] },
   state,
   trigger,
   source: 'owner',
@@ -141,6 +150,20 @@ const dark = flow('f-dark', 'Dark mode email', 'paused', { kind: 'manual' }, [
 const connected = {
   source: { id: 's1', name: 'Lumen Notes', hint: 'a1b2', createdAt: '2026-11-01T00:00:00.000Z' },
   events: [],
+  zone: 'America/New_York',
+};
+/** Her product's last events, newest first, a test among them (C-138: what a wait or a stop names). */
+const productEvents = {
+  ...connected,
+  events: ['setup_done', 'order_paid', 'test_event', 'setup_done'].map((name, i) => ({
+    id: `e${i}`,
+    name,
+    who: null,
+    said: null,
+    test: name === 'test_event',
+    origin: 'product',
+    at: new Date(Date.UTC(2026, 10, 20, 12 - i)).toISOString(),
+  })),
 };
 
 beforeEach(() => {
@@ -269,6 +292,7 @@ describe('One flow', () => {
             who: 'Ana',
             said: null,
             test: false,
+            origin: 'product',
             at: new Date(Date.now() - 6 * 60_000).toISOString(),
           },
         ],
@@ -281,9 +305,10 @@ describe('One flow', () => {
     expect(
       screen.getByText(/Anyone your product tells us about: Someone joins · about/),
     ).toBeTruthy();
-    expect(screen.getByText('In it now 4 · Finished 14')).toBeTruthy();
-    // Where they come from, who it goes to and what it costs sit behind one fold row.
-    tap('Who, where from, when they leave, and cost');
+    expect(screen.getByText('In it now 4 · Finished 14 · Replied 0')).toBeTruthy();
+    // Where they come from, who it goes to and what it costs sit behind one fold row; when they
+    // leave is "Stop when…", under the steps (C-138).
+    tap('Who, where from, and cost');
     expect(
       screen.getByText('From your product: when Someone joins, last one 6 minutes ago'),
     ).toBeTruthy();
@@ -298,11 +323,42 @@ describe('One flow', () => {
     expect(nav.push).toHaveBeenLastCalledWith('/people/sources');
   });
 
+  it('says the address an email goes from, and Sent from changes it (C-144)', async () => {
+    const line = (id: string, address: string) => ({
+      id,
+      kind: 'email',
+      address,
+      status: 'active',
+      personal: false,
+      ready: true,
+    });
+    sdk.answers = {
+      ...sdk.answers,
+      list_lines: {
+        items: [line('l-hello', 'hello@lumen.example'), line('l-help', 'help@lumen.example')],
+        nextCursor: null,
+      },
+    };
+    see(dark);
+    const { default: Flow } = await open();
+    show(<Flow />);
+    // Nothing names a line: it goes from the workspace's own.
+    expect(screen.getByText('From hello@lumen.example')).toBeTruthy();
+    pencil('Send "Dark mode"');
+    expect(screen.getByText('Sent from')).toBeTruthy();
+    tap('help@lumen.example');
+    const [step] = saved() as unknown as { settings: { line?: string } }[];
+    expect(step?.settings.line).toBe('l-help');
+  });
+
+  // The flow's own switch comes first; "They reply" is below it.
+  const flowSwitch = () => screen.getAllByRole('switch')[0] as HTMLElement;
+
   it('turns it off, and on, with the switch', async () => {
     see(welcome);
     const { default: Flow } = await open();
     show(<Flow />);
-    fireEvent.click(screen.getByRole('switch'));
+    fireEvent.click(flowSwitch());
     expect(sdk.calls).toEqual([
       ['set_flow_state', { params: { id: 'f-welcome' }, body: { state: 'paused' } }],
     ]);
@@ -310,9 +366,9 @@ describe('One flow', () => {
     sdk.calls = [];
     see(dark);
     show(<Flow />);
-    tap('Who, where from, when they leave, and cost');
+    tap('Who, where from, and cost');
     expect(screen.getByText('You or your product start it, one person at a time')).toBeTruthy();
-    fireEvent.click(screen.getByRole('switch'));
+    fireEvent.click(flowSwitch());
     expect(sdk.calls).toEqual([
       ['set_flow_state', { params: { id: 'f-dark' }, body: { state: 'on' } }],
     ]);
@@ -329,7 +385,7 @@ describe('One flow', () => {
     show(<Flow />);
     expect(screen.getByText('Your product’s events are not connected')).toBeTruthy();
     // The switch does nothing: nobody can get in yet.
-    fireEvent.click(screen.getByRole('switch'));
+    fireEvent.click(flowSwitch());
     expect(sdk.calls).toEqual([]);
     tap('Connect events');
     expect(nav.push).toHaveBeenLastCalledWith('/people/sources');
@@ -356,7 +412,7 @@ describe('One flow', () => {
     const { default: Flow } = await open();
     show(<Flow />);
     expect(screen.getByText('To change its steps, turn it off first.')).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Edit Wait 2 days' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Edit Then, 2 days later' })).toBeNull();
     expect(screen.queryByText('Add a step')).toBeNull();
   });
 
@@ -364,8 +420,9 @@ describe('One flow', () => {
     see({ ...trial, state: 'paused' });
     const { default: Flow } = await open();
     show(<Flow />);
-    pencil('Wait 2 days');
-    tap('Three days');
+    // The wait reads its timing back, and its sheet sets any length (C-138).
+    pencil('Then, 2 days later');
+    fireEvent.change(screen.getByLabelText('How long'), { target: { value: '3' } });
     expect(sdk.calls.at(-1)).toEqual([
       'update_flow',
       {
@@ -380,12 +437,66 @@ describe('One flow', () => {
     tap('Welcome');
     expect(saved()[1]?.settings.subject).toBe('Welcome');
     tap('Done');
-    pencil('A trial ends without paying');
+    // The start picker (C-136) says a product's start as its own name: the approved prototype's words.
+    pencil('Your product sends trial_ended');
     tap('You or your product start it');
     expect(sdk.calls.at(-1)).toEqual([
       'update_flow',
       { params: { id: 'f-trial' }, body: { trigger: { kind: 'manual' } } },
     ]);
+  });
+
+  it('sends one of her templates from the Send step, and back to an email Reach wrote (C-135)', async () => {
+    sdk.answers = {
+      ...sdk.answers,
+      list_templates: {
+        templates: [
+          {
+            id: 'tpl-1',
+            purpose: 'transactional',
+            channel: 'email',
+            name: 'Receipt',
+            lineId: null,
+            current: 1,
+            last: null,
+            usedBy: [],
+            opening: 'Hi {first name}, thanks for your order.',
+          },
+        ],
+      },
+    };
+    see({ ...trial, state: 'paused' });
+    const { default: Flow } = await open();
+    show(<Flow />);
+    pencil('Send "Your trial has ended"');
+    expect(screen.getByText('Your templates')).toBeTruthy();
+    expect(screen.getByText('Written by Reach')).toBeTruthy();
+    tap('Receipt');
+    expect(saved()[1]).toEqual({
+      kind: 'send',
+      settings: {
+        channel: 'email',
+        topic: 'updates',
+        transactional: true,
+        subject: '',
+        template: 'tpl-1',
+      },
+    });
+    tap('Thank you');
+    expect(saved()[1]?.settings).toMatchObject({ subject: 'Thank you', body: 'Hi, thank you.' });
+    tap('Done');
+  });
+
+  it('asks to be turned on again once it was changed while off (C-135)', async () => {
+    const activation = { at: '2026-11-20T10:00:00.000Z', by: null, changedSince: true };
+    see({ ...trial, state: 'paused', activation });
+    const { default: Flow } = await open();
+    show(<Flow />);
+    expect(screen.getByText('Turn it on again to use your changes')).toBeTruthy();
+    cleanup();
+    see({ ...trial, state: 'paused', activation: { ...activation, changedSince: false } });
+    show(<Flow />);
+    expect(screen.queryByText('Turn it on again to use your changes')).toBeNull();
   });
 
   it('moves a step, removes it and puts it back, and adds one', async () => {
@@ -402,8 +513,34 @@ describe('One flow', () => {
     // Put back where it was: on the list the screen has (it does not change by itself here), 3.
     expect(saved()).toHaveLength(3);
     expect(screen.queryByText('Undo')).toBeNull();
+    // Add a step offers a wait, a Decide or telling her (C-144): nothing is added until she picks.
+    const before = sdk.calls.length;
     tap('Add a step');
-    expect(saved()).toHaveLength(3);
+    expect(sdk.calls).toHaveLength(before);
+    expect(
+      screen.getByText('A while, a time on their clock, or until they do something'),
+    ).toBeTruthy();
+    tap('Decide');
+    // Last, and with no wait for something before it, it checks the last email.
+    expect(saved().at(-1)).toEqual({
+      kind: 'decide',
+      settings: { when: { unopened: true }, ifMatch: 'end', otherwise: 'go' },
+    });
+  });
+
+  it('adds a wait of a day from Add a step, and its sheet opens on it (C-144)', async () => {
+    see({ ...welcome, state: 'paused' });
+    const { default: Flow } = await open();
+    show(<Flow />);
+    tap('Add a step');
+    tap('Wait');
+    expect(saved().at(-1)).toEqual({ kind: 'wait', settings: { minutes: 1440 } });
+    cleanup();
+    sdk.calls = [];
+    show(<Flow />);
+    tap('Add a step');
+    tap('Tell me');
+    expect(saved().at(-1)).toMatchObject({ kind: 'alert' });
   });
 
   it('keeps one step at least, and shows a failed save with a retry', async () => {
@@ -440,24 +577,87 @@ describe('Who is in a flow', () => {
       get_flow: { flow: welcome },
       get_flow_people: {
         inIt: [
-          { id: 'p1', name: 'Priya Nair', held: false, nextAt: '2026-11-19T15:00:00.000Z' },
-          { id: 'p2', name: 'Theo Rossi', held: true, nextAt: null },
-          { id: 'p3', name: '', held: false, nextAt: null },
+          // Monday 23 November, 9 am in Madrid: their time, not the phone's.
+          {
+            id: 'p1',
+            name: 'Priya Nair',
+            held: false,
+            nextAt: '2026-11-23T08:00:00.000Z',
+            zone: 'Europe/Madrid',
+          },
+          { id: 'p2', name: 'Theo Rossi', held: true, heldFor: null, nextAt: null, zone: null },
+          { id: 'p3', name: '', held: false, heldFor: null, nextAt: null, zone: null },
+          // Held for the value its email waits for, said on one line (C-144).
+          {
+            id: 'p5',
+            name: 'Lena Park',
+            held: true,
+            heldFor: 'plan name',
+            nextAt: null,
+            zone: null,
+          },
         ],
         finished: [{ id: 'p4', name: 'Ana Ruiz' }],
         finishedMore: 13,
+        replied: [],
+        stopped: [],
       },
     };
     const { default: People } = await import('./app/flows/[id]/people.tsx');
     show(<People />);
     expect(screen.getByText('Priya Nair')).toBeTruthy();
-    expect(screen.getByText(/^Waiting · the email goes/)).toBeTruthy();
+    expect(screen.getByText('Next email, their time')).toBeTruthy();
+    expect(screen.getByText('Monday, 9:00 AM')).toBeTruthy();
     expect(screen.getByText(/^Held · a send waits/)).toBeTruthy();
+    expect(screen.getByText('Held · no plan name yet')).toBeTruthy();
     expect(screen.getByText(/^In it · on its way/)).toBeTruthy();
     expect(screen.getByText('Ana Ruiz')).toBeTruthy();
     expect(screen.getByText('and 13 more')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Back' }));
     expect(nav.back).toHaveBeenCalledOnce();
+  });
+
+  it('names who replied and who it stopped for early, each with why and when (C-138)', async () => {
+    nav.search = { id: 'f-welcome' };
+    sdk.answers = {
+      ...sdk.answers,
+      get_flow: {
+        flow: { ...welcome, counts: counts({ inIt: 1, finished: 6, replied: 1, stopped: 3 }) },
+      },
+      get_flow_people: {
+        inIt: [],
+        finished: [],
+        finishedMore: 0,
+        replied: [{ id: 'p1', name: 'Dana Kim', at: '2026-11-25T14:12:00.000Z' }],
+        stopped: [
+          {
+            id: 'p2',
+            name: 'Theo Park',
+            why: 'event',
+            event: 'order_paid',
+            at: '2026-11-24T19:48:00.000Z',
+          },
+          {
+            id: 'p3',
+            name: 'Priya Nair',
+            why: 'waited',
+            event: 'setup_done',
+            at: '2026-11-22T17:02:00.000Z',
+          },
+          { id: 'p4', name: '', why: 'unsubscribed', event: null, at: '2026-11-21T10:00:00.000Z' },
+        ],
+      },
+    };
+    const { default: People } = await import('./app/flows/[id]/people.tsx');
+    show(<People />);
+    expect(screen.getByText('In it now 1 · Finished 6 · Replied 1 · Stopped 3')).toBeTruthy();
+    expect(screen.getByText('Stopped early')).toBeTruthy();
+    expect(screen.getByText('Dana Kim')).toBeTruthy();
+    expect(screen.getByText('Nov 25')).toBeTruthy();
+    expect(screen.getByText('Paid')).toBeTruthy();
+    expect(screen.getByText('Did setup_done')).toBeTruthy();
+    expect(screen.getByText('Unsubscribed')).toBeTruthy();
+    expect(screen.getByText('Nov 24')).toBeTruthy();
   });
 });
 
@@ -476,18 +676,29 @@ describe('A new flow', () => {
 
   it('starts from a starting point, shows the recipe back, and makes nothing until she confirms', async () => {
     sdk.results = { make_recipe: trialRecipe, create_flow: { flow: { id: 'f-new' } } };
+    sdk.answers = { ...sdk.answers, get_events: productEvents };
     const { default: FlowNew } = await open();
     show(<FlowNew />);
     tap('Follow up after a trial ends');
     expect(sdk.calls).toEqual([['make_recipe', { body: { starter: 'trial' } }]]);
-    expect(screen.getByText('Wait 2 days')).toBeTruthy();
+    expect(screen.getByText('Then, 2 days later')).toBeTruthy();
     expect(screen.getByText('Send "Your trial has ended"')).toBeTruthy();
     // Nothing made yet.
     expect(sdk.calls.some(([name]) => name === 'create_flow')).toBe(false);
+    // The stop rules she sets before it is made go with it (C-138).
+    tap('Add an event');
+    tap('order_paid');
     tap('Use this recipe');
     expect(sdk.calls.at(-1)).toEqual([
       'create_flow',
-      { body: { name: trialRecipe.name, trigger: trialRecipe.trigger, steps: trialRecipe.steps } },
+      {
+        body: {
+          name: trialRecipe.name,
+          trigger: trialRecipe.trigger,
+          steps: trialRecipe.steps,
+          stops: { reply: true, events: ['order_paid'] },
+        },
+      },
     ]);
     expect(nav.replace).toHaveBeenLastCalledWith('/flows/f-new');
   });
@@ -545,8 +756,8 @@ describe('A new flow', () => {
     const { default: FlowNew } = await open();
     show(<FlowNew />);
     tap('Welcome new people');
-    pencil('Wait 2 days');
-    tap('Three days');
+    pencil('Then, 2 days later');
+    fireEvent.change(screen.getByLabelText('How long'), { target: { value: '3' } });
     tap('Move down');
     remove();
     tap('Undo');
@@ -562,9 +773,12 @@ describe('A new flow', () => {
     sdk.results = { create_flow: { flow: { id: 'f-blank' } } };
     const { default: FlowNew } = await open();
     show(<FlowNew />);
-    // Nothing is made, and nothing can be confirmed, until there is a step: the last way in adds one.
+    // Nothing is made, and nothing can be confirmed, until there is a step: the last way in opens
+    // Add a step, a wait, a Decide or telling her (C-144).
     tap('Step by step');
-    expect(screen.getByText('Tell the team')).toBeTruthy();
+    expect(screen.queryByText('Tell the team')).toBeNull();
+    tap('Tell me');
+    expect(screen.getAllByText('Tell the team').length).toBeGreaterThan(0);
     expect(screen.getByText('You or your product start it')).toBeTruthy();
     tap('Use this recipe');
     expect(sdk.calls.at(-1)).toEqual([
@@ -574,6 +788,7 @@ describe('A new flow', () => {
           name: 'My flow',
           trigger: { kind: 'manual' },
           steps: [{ kind: 'alert', settings: { text: 'A flow you made needs a look.' } }],
+          stops: { reply: true, events: [] },
         },
       },
     ]);
@@ -605,7 +820,7 @@ describe('Flows, more states', () => {
     nav.search = { id: 'f-receipt' };
     const { default: Flow } = await openFlow();
     show(<Flow />);
-    tap('Who, where from, when they leave, and cost');
+    tap('Who, where from, and cost');
     expect(screen.getByText(/^Everyone it is for/)).toBeTruthy();
     expect(screen.getByText(/Anyone you or your product starts it for/)).toBeTruthy();
     cleanup();
@@ -619,7 +834,7 @@ describe('Flows, more states', () => {
     sdk.answers = { ...sdk.answers, get_flow: { flow: timed } };
     nav.search = { id: 'f-time' };
     show(<Flow />);
-    tap('Who, where from, when they leave, and cost');
+    tap('Who, where from, and cost');
     expect(screen.getByText("At a set time, on each person's own clock")).toBeTruthy();
   });
 
@@ -644,7 +859,7 @@ describe('Flows, more states', () => {
     sdk.answers = {
       ...sdk.answers,
       get_flow: { flow: dark },
-      get_flow_people: { inIt: [], finished: [], finishedMore: 0 },
+      get_flow_people: { inIt: [], finished: [], finishedMore: 0, replied: [], stopped: [] },
     };
     const { default: People } = await import('./app/flows/[id]/people.tsx');
     show(<People />);
@@ -665,5 +880,141 @@ describe('Flows, more states', () => {
     show(<People />);
     fireEvent.click(screen.getByRole('button', { name: 'Back' }));
     expect(nav.replace).toHaveBeenLastCalledWith('/flows/f-dark');
+  });
+});
+
+describe('Timing you can set (C-138)', () => {
+  const open = () => import('./app/flows/[id].tsx');
+  const waitForSetup = { kind: 'wait', settings: { event: 'setup_done', withinMinutes: 7200 } };
+  const didSetup = {
+    kind: 'decide',
+    settings: { when: { waited: true }, ifMatch: 'end', otherwise: 'go' },
+  };
+  const morning = { kind: 'wait', settings: { at: '09:00', weekdays: true } };
+  const nudge = send('Finish setting up', 'Hi.');
+  /** Her onboarding flow: wait for setup, Decide, the morning, the nudge; it stops for a reply or a payment. */
+  const onboarding = (state: 'on' | 'paused') => ({
+    ...flow('f-onb', 'Help new people finish setup', state, { kind: 'event', event: 'signed_up' }, [
+      waitForSetup,
+      didSetup,
+      morning,
+      nudge,
+    ]),
+    stops: { reply: true, events: ['order_paid'] },
+  });
+  const see = (f: object) => {
+    sdk.answers = { ...sdk.answers, get_flow: { flow: f }, get_events: productEvents };
+    nav.search = { id: 'f-onb' };
+  };
+  /** The steps of the last save. */
+  const stepsSaved = () =>
+    (sdk.calls.at(-1) as [string, { body: { steps: { kind: string; settings: object }[] } }])[1]
+      .body.steps;
+
+  it('reads each wait back, says what Decide checks, and sums up when it stops', async () => {
+    see(onboarding('on'));
+    const { default: Flow } = await open();
+    show(<Flow />);
+    expect(sdk.asked.get_events).toEqual({ query: { limit: 50 } });
+    expect(screen.getByText('Then, wait up to 5 days for setup_done')).toBeTruthy();
+    expect(screen.getByText('Goes on as soon as they do, or after 5 days')).toBeTruthy();
+    expect(screen.getByText('If they did setup_done while waiting')).toBeTruthy();
+    expect(screen.getByText('Then, at 9:00 AM their time on a weekday')).toBeTruthy();
+    expect(screen.getByText('Stops when they reply or pay')).toBeTruthy();
+    expect(screen.getByText('Stop when…')).toBeTruthy();
+    expect(
+      screen.getByText('A change reaches the people in it from their next step.'),
+    ).toBeTruthy();
+  });
+
+  it('changes when it stops while it runs, each change at once', async () => {
+    see(onboarding('on'));
+    const { default: Flow } = await open();
+    show(<Flow />);
+    const stops = (body: object) => ['set_flow_stops', { params: { id: 'f-onb' }, body }];
+    fireEvent.click(screen.getByRole('switch', { name: 'They reply' }));
+    expect(sdk.calls.at(-1)).toEqual(stops({ reply: false, events: ['order_paid'] }));
+    // Her product's last events, each once, never a test, and none already there.
+    tap('Add an event');
+    expect(screen.queryByText('test_event')).toBeNull();
+    tap('setup_done');
+    expect(sdk.calls.at(-1)).toEqual(stops({ reply: false, events: ['order_paid', 'setup_done'] }));
+    // Still open, with nothing left to add.
+    expect(screen.getByText('Every event your product sent is already here.')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Remove order_paid' }));
+    expect(sdk.calls.at(-1)).toEqual(stops({ reply: false, events: ['setup_done'] }));
+  });
+
+  it('sets a wait to a time of day, and a Decide on it checks the last email instead', async () => {
+    see(onboarding('paused'));
+    const { default: Flow } = await open();
+    show(<Flow />);
+    pencil('Then, wait up to 5 days for setup_done');
+    expect(screen.getByLabelText('Give up after')).toBeTruthy();
+    tap('Until a time, their time');
+    expect(stepsSaved().slice(0, 2)).toEqual([
+      { kind: 'wait', settings: { at: '09:00', weekdays: false } },
+      // No wait for something before it any more: it checks the last email.
+      { kind: 'decide', settings: { when: { unopened: true }, ifMatch: 'end', otherwise: 'go' } },
+    ]);
+    tap('Done');
+    pencil('Then, at 9:00 AM their time on a weekday');
+    expect(
+      screen.getByText('Their own time zone, else their phone’s, else yours (Eastern Time).'),
+    ).toBeTruthy();
+    tap('5:00 PM');
+    expect(stepsSaved()[2]).toEqual({ kind: 'wait', settings: { at: '17:00', weekdays: true } });
+    tap('A while');
+    expect(stepsSaved()[2]).toEqual({ kind: 'wait', settings: { minutes: 1440 } });
+  });
+
+  it('keeps a length that fits, and holds one past a year or empty until it does', async () => {
+    see({ ...trial, state: 'paused' });
+    const { default: Flow } = await open();
+    show(<Flow />);
+    pencil('Then, 2 days later');
+    const saves = sdk.calls.length;
+    fireEvent.change(screen.getByLabelText('How long'), { target: { value: '400' } });
+    expect(screen.getByText('That’s more than a year. Make it 365 days or less.')).toBeTruthy();
+    // The sheet heads with her draft read back, while the row keeps the wait that fit (C-144).
+    expect(screen.getByText('Then, 400 days later')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Edit Then, 2 days later' })).toBeTruthy();
+    fireEvent.change(screen.getByLabelText('How long'), { target: { value: '' } });
+    expect(screen.getByText('Say how long, as a whole number.')).toBeTruthy();
+    expect(screen.getByText('This wait can’t be kept yet')).toBeTruthy();
+    tap('Hours');
+    expect(sdk.calls).toHaveLength(saves);
+    fireEvent.change(screen.getByLabelText('How long'), { target: { value: '3' } });
+    expect(stepsSaved()[0]).toEqual({ kind: 'wait', settings: { minutes: 180 } });
+  });
+
+  it('waits for something her product says, and Decide ends it or goes on', async () => {
+    see(onboarding('paused'));
+    const { default: Flow } = await open();
+    show(<Flow />);
+    tap('Go on');
+    expect(stepsSaved()[1]).toEqual({
+      kind: 'decide',
+      settings: { when: { waited: true }, ifMatch: 'go', otherwise: 'go' },
+    });
+    pencil('If they did setup_done while waiting');
+    tap('They didn’t open the last email');
+    expect(stepsSaved()[1]).toMatchObject({ settings: { when: { unopened: true } } });
+    tap('Done');
+    pencil('Then, at 9:00 AM their time on a weekday');
+    tap('Until they do something');
+    // A wait for something names her product's newest event until she picks another.
+    expect(stepsSaved()[2]).toEqual({
+      kind: 'wait',
+      settings: { event: 'setup_done', withinMinutes: 1440 },
+    });
+    tap('Done');
+    pencil('Then, wait up to 5 days for setup_done');
+    // "Stop when…" names order_paid too; the sheet's choice is the last one drawn.
+    fireEvent.click(screen.getAllByText('order_paid').at(-1) as HTMLElement);
+    expect(stepsSaved()[0]).toEqual({
+      kind: 'wait',
+      settings: { event: 'order_paid', withinMinutes: 7200 },
+    });
   });
 });

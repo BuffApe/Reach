@@ -1,4 +1,5 @@
 import { route, zId } from '@buffcore/contracts';
+import { defaultRules } from '@buffcore/modules/rules';
 import { defineExtension, handle } from '@buffcore/server';
 import { z } from 'zod';
 
@@ -12,12 +13,15 @@ export const nudgeConversations = defineExtension({
   reads: ['content', 'contact'],
   hosts: [],
   offers: ['conversations.playbook_replies', 'conversations.alert'],
+  // As `conversations` does (C-135): a flow her product started may tell the team.
+  contributes: [defaultRules.add({ action: 'conversations.alert', who: ['machines'], do: 'run' })],
   routes: [
     handle(
       route({
         method: 'GET',
         path: '/v1/ext/conversations/playbook-replies',
         name: 'playbook_replies',
+        flow: true,
         description: 'Return the fixture replies for the requested outbound email identifiers.',
         closedBecause: 'This inbox exists only in hermetic tests.',
         query: z.object({ ids: z.string() }),
@@ -43,6 +47,7 @@ export const nudgeConversations = defineExtension({
         method: 'POST',
         path: '/v1/ext/conversations/alert',
         name: 'alert',
+        flow: true,
         description: 'Keep a fixture alert with its contact and intended workspace member.',
         closedBecause: 'This inbox exists only in hermetic tests.',
         action: { risk: 'low' },

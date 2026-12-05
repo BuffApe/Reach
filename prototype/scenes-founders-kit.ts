@@ -13,6 +13,7 @@ import { perEmail } from './data/facts.ts';
 import { OFFERS_ASKABLE, type PlaybookRec } from './data/playbooks.ts';
 import { playbookById } from './data/playbooks-own.ts';
 import { inItNow } from './flow-now.ts';
+import { playbookStops, readWaits } from './flows-timing-steps.ts';
 import { nudgeOf } from './nudges-props.ts';
 import { onceProps } from './once-props.ts';
 import { needsOf, reachOf } from './playbooks-flow.ts';
@@ -82,7 +83,7 @@ export function frameProps(page: Page, frame: Frame = 'phone', net?: Net): Playb
     ...detail(p),
     ...shellOf(page, net),
     status,
-    steps,
+    steps: readWaits(p.id, steps, c),
     // Who it reaches by her pick, as the app's line says it.
     summary: [
       reach.short,
@@ -110,6 +111,7 @@ export function frameProps(page: Page, frame: Frame = 'phone', net?: Net): Playb
     ...waitlistOf(page, p, c, tap),
     ...nudgeOf(page, p, c, tap),
     ...betaOf(page, p, c, tap),
+    ...playbookStops(page, p.id, tap),
   } as PlaybookViewProps;
 }
 

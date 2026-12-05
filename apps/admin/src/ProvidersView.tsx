@@ -3,6 +3,7 @@ import { STATUS_WINDOW_MINUTES } from '@buffcore/contracts/ops';
 import { useLocale, useT } from '@buffcore/i18n/react';
 import type { CSSProperties } from 'react';
 import { ago } from './ago.ts';
+import { MailSettings, type MailSettingsProps } from './MailSettings.tsx';
 import type { Heard, LineStatus, ProviderInput } from './provider-lines.ts';
 
 /** What Reach depends on: mail out (C-096), mail in (C-098), payments (C-094), and the AI. */
@@ -31,6 +32,13 @@ export interface ProvidersViewProps {
   onOpenErrors: () => void;
   /** A row opens Operations › Status. */
   onOpenStatus: () => void;
+  /** The server's shared domain and footer, read only, under the services (C-139). */
+  mail?: MailSettingsProps;
+  /**
+   * A server with no balances by design (a self-hosted Reach, Q16): payments off is how it runs,
+   * said as a fact, never as founders unable to add money (C-144).
+   */
+  noBalances?: boolean;
 }
 
 /** In line with the row's words, whatever the glyph's or the chip's height. */
@@ -48,9 +56,14 @@ export function useStatusWord() {
     s === 'off' ? t('admin.reach.providers.state.off') : t(`admin.status.${s}`);
 }
 
-/** Healthy and Unknown are words with a glyph; only what needs staff gets a chip. */
-function State({ status }: { status: LineStatus }) {
+/**
+ * Healthy and Unknown are words with a glyph; only what needs staff gets a chip. Payments off on a
+ * server with no balances is how it runs: a plain word, no chip (C-144).
+ */
+function State({ status, unused }: { status: LineStatus; unused?: boolean }) {
+  const t = useT();
   const word = useStatusWord()(status);
+  if (unused) return <span>{t('admin.reach.providers.state.unused')}</span>;
   if (status === 'healthy' || status === 'unknown')
     return (
       <span style={inline}>
@@ -82,7 +95,8 @@ function Exception({
   rows,
   onOpenErrors,
   now,
-}: Pick<ProvidersViewProps, 'rows' | 'onOpenErrors' | 'now'>) {
+  noBalances,
+}: Pick<ProvidersViewProps, 'rows' | 'onOpenErrors' | 'now' | 'noBalances'>) {
   const t = useT();
   const { locale } = useLocale();
   const failing =
@@ -110,7 +124,9 @@ function Exception({
   if (off)
     return (
       <Banner tone="neutral" icon="power">
-        {t(`admin.reach.providers.off.${off.kind}`)}
+        {off.kind === 'payments' && noBalances
+          ? t('admin.reach.providers.off.payments.none')
+          : t(`admin.reach.providers.off.${off.kind}`)}
       </Banner>
     );
   // One in test among live ones: money or mail that looks real isn't. Email in is never in test.
@@ -158,7 +174,12 @@ export function ProvidersView(p: ProvidersViewProps) {
   const when = (at: string) => ago(locale, at, p.now);
   return (
     <div style={{ display: 'grid', gap: 'var(--space-3)' }}>
-      <Exception rows={p.rows} onOpenErrors={p.onOpenErrors} now={p.now} />
+      <Exception
+        rows={p.rows}
+        onOpenErrors={p.onOpenErrors}
+        now={p.now}
+        noBalances={p.noBalances}
+      />
       <DataList
         label={t('admin.reach.providers.title')}
         cols={[
@@ -174,7 +195,15 @@ export function ProvidersView(p: ProvidersViewProps) {
           cells: [
             { v: t(`admin.reach.providers.kind.${r.kind}`) },
             { v: r.provider ?? none },
-            { v: r.status, el: <State status={r.status} /> },
+            {
+              v: r.status,
+              el: (
+                <State
+                  status={r.status}
+                  unused={p.noBalances && r.kind === 'payments' && r.status === 'off'}
+                />
+              ),
+            },
             { v: r.mode ? t(`admin.reach.providers.mode.${r.mode}`) : none },
             {
               v: r.lastSuccess
@@ -187,8 +216,11 @@ export function ProvidersView(p: ProvidersViewProps) {
       />
       <p style={caption}>
         {t('admin.reach.providers.checked', { ago: when(p.checkedAt) })}{' '}
-        {t('admin.reach.providers.counts')}
+        {t(
+          p.noBalances ? 'admin.reach.providers.counts.noPayments' : 'admin.reach.providers.counts',
+        )}
       </p>
+      {p.mail ? <MailSettings {...p.mail} /> : null}
     </div>
   );
 }

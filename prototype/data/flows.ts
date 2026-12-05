@@ -52,20 +52,21 @@ const wait = (text: string, time: string): StepRec => ({
   text,
   wait: time,
 });
-const tell = (text: string): StepRec => ({
+const tell = (text: string, reply = false): StepRec => ({
   id: 'tell',
   kind: 'do',
   act: 'tell',
   text,
   who: 'maya',
   how: 'push',
+  ...(reply ? { reply } : {}),
 });
 
 export const recipes = {
   welcome: [
     when('Someone joins your list'),
     send('Send the Welcome email', 'welcome', 'hello@lumennotes.example'),
-    tell('Tell me if they reply'),
+    tell('Tell me if they reply', true),
   ],
   receipt: [
     when('Your product says an order was paid', 'Your product tells us'),
@@ -79,7 +80,7 @@ export const recipes = {
     when('A trial ends without paying'),
     wait('Wait two days', '2d'),
     send('Send the Trial ended email', 'trial-nudge', 'hello@lumennotes.example'),
-    tell('Tell me when they reply'),
+    tell('Tell me when they reply', true),
   ],
   dark: [
     when('Someone has used your app for a week'),

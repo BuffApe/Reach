@@ -1,10 +1,10 @@
 import { useShell } from '@buffcore/app-shell';
 import { useLocale, useT } from '@buffcore/i18n/react';
 import { useAction, useRoute } from '@buffcore/sdk/react';
+import { getEvents } from 'contacts-extension/contract';
 import {
   createFlow,
   getFlow,
-  getRecipeChoices,
   listFlows,
   makeRecipe,
   type Starter,
@@ -13,10 +13,19 @@ import {
 import { type Step, sameStart, stepsOf, type Trigger } from 'flows-extension/recipe-page';
 import { useState } from 'react';
 import type { FlowNewViewProps } from './FlowNewView.tsx';
+import { useChoices } from './flow-choices.ts';
 import { useRecipeEditor } from './flow-editor.ts';
-import { type Choices, stepTitle } from './flow-rows.ts';
+import { stepTitle } from './flow-rows.ts';
+import {
+  businessZone,
+  EVENTS_READ,
+  recentEvents,
+  STARTING_STOPS,
+  type StopRules,
+  useStops,
+} from './flow-stops.ts';
+import { useStripeStarts } from './use-stripe-starts.ts';
 
-const NO_CHOICES: Choices = { events: [], messages: [] };
 const paths = [getFlow.path, listFlows.path];
 
 /** A recipe being made: from a starting point or a sentence, shown back, and nothing made until she confirms. */
@@ -35,7 +44,7 @@ export function useNewFlow(opened: (id: string) => void): Omit<FlowNewViewProps,
   const t = useT();
   const { locale } = useLocale();
   const { api } = useShell();
-  const choices = useRoute(api, getRecipeChoices, {});
+  const choices = useChoices();
   const list = useRoute(api, listFlows, {});
   const make = useAction(api, makeRecipe, []);
   const create = useAction(api, createFlow, paths);
@@ -45,7 +54,13 @@ export function useNewFlow(opened: (id: string) => void): Omit<FlowNewViewProps,
   const [template, setTemplate] = useState<string | null>(null);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [stopped, setStopped] = useState('');
-  const c = choices.data ?? NO_CHOICES;
+  const c = choices.choices;
+  // Her product's last events and her zone for the wait's sheet, and the stop rules she sets before
+  // it is made, which it keeps (C-138).
+  const events = useRoute(api, getEvents, { query: { limit: EVENTS_READ } });
+  const recent = recentEvents(events.data);
+  const [rules, setRules] = useState<StopRules>(STARTING_STOPS);
+  const stops = useStops(rules, recent, setRules);
 
   const shown = (
     recipe: { name: string; trigger: Trigger; steps: readonly unknown[] } | null,
@@ -79,6 +94,9 @@ export function useNewFlow(opened: (id: string) => void): Omit<FlowNewViewProps,
       };
       setDraft({ ...base, ...change });
     },
+    events: recent,
+    zone: businessZone(events.data, locale),
+    stripe: useStripeStarts(),
   });
 
   const duplicate = draft
@@ -98,6 +116,7 @@ export function useNewFlow(opened: (id: string) => void): Omit<FlowNewViewProps,
     sentence,
     origin,
     steps: draft ? editor.rows : [],
+    stops: draft ? stops : undefined,
     editing: editor.open || undefined,
     duplicate: duplicate
       ? {
@@ -149,12 +168,14 @@ export function useNewFlow(opened: (id: string) => void): Omit<FlowNewViewProps,
     onCloseStep: editor.onCloseStep,
     onMove: editor.onMove,
     onRemove: editor.onRemove,
+    onChoose: editor.onChoose,
     onUndo: editor.onUndo,
     onDismissRemoved: editor.onDismissRemoved,
     onAdd: editor.onAdd,
+    add: editor.add,
     onConfirm: () => {
       if (!draft || draft.steps.length === 0 || create.isPending) return;
-      create.mutate({ body: draft }, { onSuccess: (r) => opened(r.flow.id) });
+      create.mutate({ body: { ...draft, stops: rules } }, { onSuccess: (r) => opened(r.flow.id) });
     },
   };
 }

@@ -28,6 +28,7 @@ import type { Common, Dispatch } from './screen-common.ts';
 import type { Page } from './store.ts';
 import { waitlistPageProps } from './waitlist-page-props.ts';
 import { confirmedOf, letCount, waitingOf } from './waitlist-store.ts';
+import { welcomeOf } from './waitlist-welcome-props.ts';
 
 const DAY_MS = 24 * 3600_000;
 
@@ -155,6 +156,7 @@ function previewOf(page: Page, c: Common, dispatch: Dispatch): WaitlistPartsProp
       pitch: v.pitch,
       reward: v.reward,
       moves: v.moves,
+      welcomes: v.welcomes,
     },
     open: page.reaches.waitlist.previewing,
     onOpen: () => dispatch({ type: 'waitlist-preview' }),
@@ -208,6 +210,7 @@ function partsOf(page: Page, c: Common, dispatch: Dispatch, owner: boolean): Wai
     },
     line: lineOf(page, c),
     preview: previewOf(page, c, dispatch),
+    welcome: welcomeOf(page, c, dispatch),
     letIn:
       w.letIn > 0
         ? c.t('app.waitlist.letDone', { n: c.fmt(w.letIn), day: dayOf(c, until) })

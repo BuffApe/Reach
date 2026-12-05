@@ -28,6 +28,11 @@ export default {
     'Not sent: the email provider stayed down for a day, so Reach stopped trying.',
   'flows.run.reason.suppressed':
     'Not sent: an email to this address bounced or was marked as spam, so Reach stopped emailing it.',
+  'flows.run.reason.stopReply': 'Stopped: they replied, and this flow stops when someone replies.',
+  'flows.run.reason.stopEvent':
+    'Stopped: your product said they did {event}, and this flow stops when they do.',
   'flows.run.reason.noAccess':
     'Skipped: this run started from an event, with no one signed in for it, so it could not look up the person or send.',
+  'flows.run.reason.refused':
+    'Not sent: {refusal, select, ownAddress {it goes from someone’s own address, and only they can send from it. Choose a shared address for this email.} other {the email was refused, so it couldn’t be sent.}}',
 };

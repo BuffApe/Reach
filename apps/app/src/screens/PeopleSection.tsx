@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { ScrollView, View } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
 import { Card } from '../../../../design/components/Card.tsx';
-import { ListDetail } from '../../../../design/components/ListDetail.tsx';
+import { ListDetail, READING } from '../../../../design/components/ListDetail.tsx';
 import { LoadState } from './LoadState.tsx';
 import { NetLine } from './NetBanner.tsx';
 import type { Load } from './PageFrame.tsx';
@@ -35,6 +35,8 @@ export const useDesk = () => useSize() !== 'phone';
 /**
  * A screen inside one of the desk's panes: its fixed head, then what scrolls, on the pane itself
  * (never a page painted inside it). While it loads or after it failed, it says so, as a page does.
+ * A detail (padded) keeps its head and words to the reading width from its start edge (C-145); the
+ * scroll stays the pane's, so its bar is at the pane's edge.
  */
 export function PaneBody(p: {
   head?: ReactNode;
@@ -48,10 +50,14 @@ export function PaneBody(p: {
   children: ReactNode;
 }) {
   const load = p.load ?? 'ready';
+  const padded = Boolean(p.padded);
   return (
     <View style={styles.fill}>
-      {p.head}
-      <ScrollView style={styles.fill} contentContainerStyle={styles.body(Boolean(p.padded))}>
+      {p.head ? <View style={padded ? styles.reading : undefined}>{p.head}</View> : null}
+      <ScrollView
+        style={styles.fill}
+        contentContainerStyle={[styles.body(padded), padded ? styles.reading : undefined]}
+      >
         {p.offline ? (
           <View style={styles.state(Boolean(p.padded))}>
             <NetLine offline />
@@ -116,6 +122,7 @@ export function Section({
 
 const styles = StyleSheet.create((theme) => ({
   fill: { flex: 1, minWidth: 0 },
+  reading: { width: '100%', maxWidth: READING + 2 * theme.space['space-6'] },
   body: (padded: boolean) => ({
     gap: theme.space[padded ? 'space-6' : 'space-3'],
     padding: padded ? theme.space['space-6'] : 0,

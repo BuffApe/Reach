@@ -44,7 +44,7 @@ const WORD_OF: Record<ResultKind, string> = {
 export const kindOf = (word: string | undefined): ResultKind | undefined =>
   Object.values(KIND_OF).find((one) => one === word);
 
-/** Her marketing flows that wait while sending is paused, by name, in a sentence: 'your flows "A" and "B"'. */
+/** Her marketing flows that wait while sending is paused, by name, in a sentence: 'your flows “A” and “B”'. */
 export function waitText(t: T, locale: string, names: readonly string[]): string {
   const quoted = names.map((name) => t('app.flows.quoted', { name }));
   const list = new Intl.ListFormat(locale, { style: 'long', type: 'conjunction' }).format(quoted);

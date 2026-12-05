@@ -12,8 +12,8 @@ import {
   FakeRecordSource,
   fromSes,
   type RecordSource,
-  recordSourceInUse,
   type ServiceRecord,
+  serverSource,
   setRecordSource,
   smtpSource,
 } from './record-source.ts';
@@ -60,6 +60,15 @@ describe('a domain’s records from the email service (C-097)', () => {
     await t.app.orm.em.fork().nativeUpdate(DomainEntity, { id: domain.id }, { createdAt: NAMED });
     return domain;
   }
+  /** The account's domains as the list says them, with the service in use now (C-139). */
+  const listDomains = async () =>
+    (
+      await t.server.inject({
+        method: 'GET',
+        url: '/v1/ext/channels/domains',
+        headers: actAs(member),
+      })
+    ).json().items;
   /** Check it at a time of the test's own choosing. */
   const lookAt = (id: string, now: Date) => checkDomain(t.app.ctx(), account, id, now);
   const states = (d: { records: { state: string }[] }) => d.records.map((r) => r.state);
@@ -205,14 +214,42 @@ describe('a domain’s records from the email service (C-097)', () => {
       expect(states(answer)).toEqual(['ready', 'wrong', 'ready', 'ready', 'ready', 'ready']);
     });
 
-    it('does not ask a service that did not give the records', async () => {
+    it('takes the new service’s records when it changes, and asks it once they are its own (C-139)', async () => {
       setRecordSource(smtpSource);
       const domain = await named('ses-then-smtp.example');
-      // The records came from the mail server: the SES fake is plugged in later and is not asked.
+      // The records came from the mail server; the server moves to SES, so its six are asked for.
       setRecordSource(ses);
-      ses.verdict = { status: 'failed', missing: ['dkim'] };
-      expect((await lookAt(domain.id, minutesAfter(1))).status).toBe('ready');
+      const listed = (await listDomains()).find((d: { id: string }) => d.id === domain.id);
+      expect(listed).toMatchObject({ service: 'smtp', again: true, server: null });
+      ses.verdict = { status: 'pending', missing: ['dkim'] };
+      const moved = await lookAt(domain.id, minutesAfter(1));
+      expect(moved).toMatchObject({ service: 'ses', status: 'pending' });
+      expect(moved.records).toHaveLength(6);
+      ses.verdict = { status: 'verified', missing: [] };
+      expect((await lookAt(domain.id, minutesAfter(2))).status).toBe('ready');
     });
+  });
+
+  it('says what the server sends from before any domain is named, and nothing with SES (C-144)', async () => {
+    const sendingFrom = async () =>
+      (
+        await t.server.inject({
+          method: 'GET',
+          url: '/v1/ext/channels/sending-from',
+          headers: actAs(member),
+        })
+      ).json();
+    setRecordSource(serverSource('resend', { name: 'Resend', address: 'reach@resend.example' }));
+    expect(await sendingFrom()).toEqual({
+      server: { name: 'Resend', address: 'reach@resend.example' },
+    });
+    setRecordSource(ses);
+    expect(await sendingFrom()).toEqual({ server: null });
+    const signedOut = await t.server.inject({
+      method: 'GET',
+      url: '/v1/ext/channels/sending-from',
+    });
+    expect(signedOut.statusCode).toBe(401);
   });
 
   it('leaves nothing behind when the service refuses, and says why', async () => {
@@ -256,7 +293,6 @@ describe('a domain’s records from the email service (C-097)', () => {
     expect(answer.statusCode).toBe(409);
     expect(answer.json().messageKey).toBe('channels.errors.domainTaken');
     expect(asked).toBe(0);
-    expect(recordSourceInUse().service).toBe('ses');
   });
 
   it('asks the service again for a domain that has no records, when naming it and when checking it', async () => {

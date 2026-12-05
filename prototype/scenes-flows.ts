@@ -11,8 +11,9 @@ import {
   sendLines,
   sendOpen,
   step,
+  stopsFor,
   trialSteps,
-  waitOpen,
+  waitSheet,
   welcomeSteps,
   withOpen,
 } from './scenes-flow-parts.ts';
@@ -25,7 +26,7 @@ const row = (id: string, name: string, recipe: string, state: string) => ({
   state,
   end: sentBy(id) > 0 ? `${sentBy(id)} sent` : undefined,
 });
-const rows = [
+export const rows = [
   row(
     'welcome',
     'Welcome new people',
@@ -99,6 +100,7 @@ const flow = {
   audience: audienceFor('welcome'),
   offNote: offNote(inItNow(welcome)),
   steps: welcomeSteps,
+  stops: stopsFor(),
 };
 const trial = {
   ...flow,
@@ -115,6 +117,7 @@ const trial = {
   hold: 'Held for Priya, Theo and Leo: no “plan name” for them yet, so nothing goes out with a gap.',
   onFix: tap,
   steps: trialSteps,
+  stops: stopsFor(['order_paid']),
 };
 
 const framed = (f: 'tablet' | 'desktop', key: string, title: string): Scene =>
@@ -194,7 +197,7 @@ export const flowsScenes: Scene[] = [
     onFix: undefined,
     state: 'off',
     editing: 'wait',
-    steps: withOpen(trialSteps, 'wait', { settings: waitOpen }),
+    steps: withOpen(trialSteps, 'wait', { wait: waitSheet }),
   }),
   one('flow-step-removed', 'One flow · a step removed, Undo in a toast', 'ShellFlowView', {
     ...flow,

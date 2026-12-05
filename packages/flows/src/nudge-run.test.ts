@@ -45,7 +45,7 @@ describe('stopping nudges on the worker', () => {
     fake.find.mockResolvedValue([]);
   });
 
-  it('uses the workspace owner only for an active, managed nudge', async () => {
+  it('goes on only for an active, managed nudge, without borrowing the owner', async () => {
     expect(nudgeRun(run)).toBe(true);
     expect(nudgeRun({ ...run, data: {} })).toBe(false);
     fake.findOne.mockResolvedValue({ playbook: 'trial-ending', state: 'paused' });
@@ -53,34 +53,19 @@ describe('stopping nudges on the worker', () => {
     fake.findOne.mockResolvedValue({ playbook: null, state: 'on' });
     expect(await nudgeContext(ctx, run)).toBeNull();
     fake.findOne.mockResolvedValue({ playbook: 'trial-ending', state: 'on' });
-    fake.owner.mockResolvedValue(ctx);
     expect(await nudgeContext(ctx, run)).toBe(ctx);
-    expect(fake.owner).toHaveBeenCalledExactlyOnceWith(ctx, 'workspace');
+    expect(fake.owner).not.toHaveBeenCalled();
   });
 
-  it('waits when event facts cannot be checked and stops for a payment or first note', async () => {
-    expect(await nudgeStop(given('wait'))).toBeUndefined();
+  it('leaves a payment, a first note and a reply to the stop rules (C-138: run-stop.test.ts)', async () => {
+    for (const kind of ['wait', 'send', 'decide'])
+      expect(await nudgeStop(given(kind))).toBeUndefined();
     expect(fake.events).not.toHaveBeenCalled();
-    fake.events.mockResolvedValueOnce(null).mockResolvedValue(new Set(['person']));
-    expect(await nudgeStop(given('send'))).toEqual({
-      do: 'wait',
-      until: new Date('2026-11-28T14:01:00Z'),
-    });
-    expect(await nudgeStop(given('decide'))).toEqual({ do: 'end', reason: 'decideEnd' });
-    expect(fake.events).toHaveBeenLastCalledWith(ctx, 'order_paid', ['person']);
-    expect(await nudgeStop(given('send', { ...run, data: { nudge: 'onboarding' } }))).toEqual({
-      do: 'end',
-      reason: 'decideEnd',
-    });
-    expect(fake.events).toHaveBeenLastCalledWith(ctx, 'note_created', ['person']);
     expect(fake.replies).not.toHaveBeenCalled();
   });
 
-  it('checks replies to prior sends and only alerts after both emails went', async () => {
+  it('only alerts after both emails went', async () => {
     fake.find.mockResolvedValue([{ detail: { playbookStep: 'mail', message: 'message' } }]);
-    fake.replies.mockResolvedValueOnce([{ answeredId: 'message' }]);
-    expect(await nudgeStop(given('send'))).toEqual({ do: 'end', reason: 'decideEnd' });
-    expect(fake.replies).toHaveBeenCalledWith(ctx, ['message']);
     expect(await nudgeStop(given('alert'))).toEqual({
       do: 'next',
       result: 'skipped',

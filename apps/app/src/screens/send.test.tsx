@@ -64,16 +64,60 @@ describe('SendView (C-013)', () => {
     expect(screen.getByText('Sent')).toBeTruthy();
   });
 
-  it('is one quiet field with no label, a pill until her words wrap', () => {
+  it('is one quiet field with no label, three lines from the start, and Return never drafts', () => {
     const onIntent = vi.fn();
-    show(<SendView {...entry} intent="" onIntent={onIntent} />);
+    const onDraft = vi.fn();
+    show(<SendView {...entry} intent="" onIntent={onIntent} onDraft={onDraft} />);
     const field = screen.getByPlaceholderText('What do you want to tell people?');
+    expect(field.tagName).toBe('TEXTAREA');
+    expect(field.getAttribute('rows')).toBe('3');
     fireEvent.change(field, { target: { value: 'Hello' } });
     expect(onIntent).toHaveBeenCalledWith('Hello');
+    fireEvent.keyDown(field, { key: 'Enter', code: 'Enter', keyCode: 13 });
+    expect(onDraft).not.toHaveBeenCalled();
     expect(screen.queryByText('What do you want to tell people?')).toBeNull();
     cleanup();
-    show(<SendView {...entry} intent={'Tell my beta users the CSV export is live. '.repeat(3)} />);
-    expect(screen.getByPlaceholderText('What do you want to tell people?')).toBeTruthy();
+    show(<SendView {...entry} intent={'Tell my beta users the CSV export is live.\n'.repeat(5)} />);
+    // Six lines (the last one empty after Return), and one empty line under them.
+    expect(
+      screen.getByPlaceholderText('What do you want to tell people?').getAttribute('rows'),
+    ).toBe('7');
+  });
+
+  it('drafts with ⌘↵ or Ctrl+Enter on a computer, as Draft it says beside it', () => {
+    const onDraft = vi.fn();
+    const desk = render(
+      <I18nProvider translator={createI18n({ catalogs: [{ en, es }], locale: 'en' })}>
+        <SizeProvider size="desktop">
+          <SendView {...entry} onDraft={onDraft} note="CSV export is live." onNote={noop} />
+        </SizeProvider>
+      </I18nProvider>,
+    );
+    expect(screen.getByText('⌘↵')).toBeTruthy();
+    const field = screen.getByPlaceholderText('What do you want to tell people?');
+    fireEvent.keyDown(field, { key: 'Enter', metaKey: true });
+    expect(onDraft).toHaveBeenCalledOnce();
+    // From the release note too.
+    fireEvent.keyDown(screen.getByDisplayValue('CSV export is live.'), {
+      key: 'Enter',
+      ctrlKey: true,
+    });
+    expect(onDraft).toHaveBeenCalledTimes(2);
+    desk.unmount();
+    // Nothing to draft, or offline: the keys wait as Draft it does. A phone shows no key.
+    show(<SendView {...entry} intent="" onDraft={onDraft} />);
+    expect(screen.queryByText('⌘↵')).toBeNull();
+    fireEvent.keyDown(screen.getByPlaceholderText('What do you want to tell people?'), {
+      key: 'Enter',
+      metaKey: true,
+    });
+    cleanup();
+    show(<SendView {...entry} offline onDraft={onDraft} />);
+    fireEvent.keyDown(screen.getByPlaceholderText('What do you want to tell people?'), {
+      key: 'Enter',
+      metaKey: true,
+    });
+    expect(onDraft).toHaveBeenCalledTimes(2);
   });
 
   it('shows what runs on its own as rows that open, under the box', () => {
@@ -144,9 +188,22 @@ describe('SendView (C-013)', () => {
     });
     expect(onNote).toHaveBeenCalledWith('x');
     cleanup();
-    // A note she already pasted stays open.
+    // A note she already pasted stays open, named once its hint is gone (the field's own label
+    // is read aloud only).
+    const drawn = (name: string) =>
+      screen.queryAllByText(name).filter((n) => n.tagName !== 'LABEL').length;
     show(<SendView {...entry} note="CSV export is live." onNote={onNote} />);
     expect(screen.getByDisplayValue('CSV export is live.')).toBeTruthy();
+    expect(screen.getByLabelText('Release note')).toBeTruthy();
+    expect(drawn('Release note')).toBe(1);
+    cleanup();
+    show(<SendView {...entry} note="CSV export is live." onNote={onNote} />, 'es');
+    expect(drawn('Nota de versión')).toBe(1);
+    cleanup();
+    // Open and empty, its hint says what it is.
+    show(<SendView {...entry} note="" onNote={onNote} />);
+    tap('Add a release note');
+    expect(drawn('Release note')).toBe(0);
   });
 
   it('says there is nothing yet, in Spanish too, and shows in the shell', () => {
@@ -1077,5 +1134,32 @@ describe('telling her beta users, in the prototype', () => {
     // Skipped, it still sends only to her: her own address stays next (START-19).
     const skipped = { ...home, domain: { ...base.domain, status: 'skipped' as const } };
     expect(play(skipped, { type: 'next' }).screen).toBe('domain');
+  });
+
+  it('on a server that sends from its own address, says where mail goes from, never "only to you" (C-144)', () => {
+    const home = (next: 'domain-server' | 'update') => (
+      <HomeView
+        name="Maya"
+        today="Wednesday, November 18"
+        balance="$1.99"
+        peopleCount={300}
+        domain="server"
+        onPeople={noop}
+        siteRead
+        emailSent
+        next={next}
+        onBalance={noop}
+        onNext={noop}
+      />
+    );
+    show(home('domain-server'));
+    expect(screen.getByText('Next: see where your mail goes from')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'See where it goes from' })).toBeTruthy();
+    expect(screen.queryByText(/sends only to you/)).toBeNull();
+    expect(screen.queryByText(/your own address connected/)).toBeNull();
+    cleanup();
+    show(home('update'));
+    expect(screen.getByText('Next: tell your beta users something')).toBeTruthy();
+    expect(screen.queryByText(/sends only to you/)).toBeNull();
   });
 });

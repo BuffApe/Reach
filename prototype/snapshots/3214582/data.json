@@ -550,16 +550,24 @@
           "type": "text",
           "required": true,
           "example": "buffape.example"
+        },
+        {
+          "name": "service",
+          "type": "text",
+          "required": true,
+          "example": "ses"
         }
       ],
       "rows": [
         {
           "id": "bx-company",
-          "name": "buffape.example"
+          "name": "buffape.example",
+          "service": "ses"
         },
         {
           "id": "bx-product",
-          "name": "buffapereach.example"
+          "name": "buffapereach.example",
+          "service": "ses"
         }
       ]
     },
@@ -5625,57 +5633,6 @@
           "type": "TXT",
           "name": "mail.lumennotes.example",
           "value": "v=spf1 include:amazonses.com ~all"
-        },
-        {
-          "id": "dmarc",
-          "purpose": "policy",
-          "type": "TXT",
-          "name": "_dmarc.lumennotes.example",
-          "value": "v=DMARC1; p=none;"
-        }
-      ]
-    },
-    {
-      "name": "smtpChecks",
-      "file": "prototype/data/domain-records.ts",
-      "fields": [
-        {
-          "name": "id",
-          "type": "text",
-          "required": true,
-          "example": "spf"
-        },
-        {
-          "name": "purpose",
-          "type": "text",
-          "required": true,
-          "example": "allowed"
-        },
-        {
-          "name": "type",
-          "type": "text",
-          "required": true,
-          "example": "TXT"
-        },
-        {
-          "name": "name",
-          "type": "text",
-          "required": true,
-          "example": "lumennotes.example"
-        },
-        {
-          "name": "value",
-          "type": "text",
-          "required": false,
-          "example": "v=DMARC1; p=none;"
-        }
-      ],
-      "rows": [
-        {
-          "id": "spf",
-          "purpose": "allowed",
-          "type": "TXT",
-          "name": "lumennotes.example"
         },
         {
           "id": "dmarc",
@@ -42335,7 +42292,8 @@
                 "act": "tell",
                 "text": "Tell me if they reply",
                 "who": "maya",
-                "how": "push"
+                "how": "push",
+                "reply": true
               }
             ],
             "entry": "Anyone tagged beta user from now on",
@@ -42536,7 +42494,8 @@
                 "act": "tell",
                 "text": "Tell me if they reply",
                 "who": "maya",
-                "how": "push"
+                "how": "push",
+                "reply": true
               }
             ],
             "entry": "Anyone tagged beta user from now on",
@@ -42574,11 +42533,6 @@
               "id": "wait",
               "kind": "do",
               "title": "Wait two days"
-            },
-            {
-              "id": "paid",
-              "kind": "decide",
-              "title": "Paid or replied since? They stop here"
             },
             {
               "id": "offer",
@@ -42652,11 +42606,6 @@
                 "wait": "2d"
               },
               {
-                "id": "paid",
-                "kind": "decide",
-                "text": "Paid or replied since? They stop here"
-              },
-              {
                 "id": "offer",
                 "kind": "decide",
                 "text": "What the second email offers"
@@ -42711,11 +42660,6 @@
               "title": "Wait one day"
             },
             {
-              "id": "first",
-              "kind": "decide",
-              "title": "Made a first note? They stop here"
-            },
-            {
               "id": "mail",
               "kind": "do",
               "title": "Send “Your first note takes ten seconds”",
@@ -42768,11 +42712,6 @@
                 "act": "wait",
                 "text": "Wait one day",
                 "wait": "1d"
-              },
-              {
-                "id": "first",
-                "kind": "decide",
-                "text": "Made a first note? They stop here"
               },
               {
                 "id": "mail",
@@ -42912,7 +42851,8 @@
                 "act": "tell",
                 "text": "Tell me if they reply",
                 "who": "maya",
-                "how": "push"
+                "how": "push",
+                "reply": true
               }
             ],
             "entry": "Anyone tagged beta user from now on",
@@ -43024,7 +42964,8 @@
                 "act": "tell",
                 "text": "Tell me if they reply",
                 "who": "maya",
-                "how": "push"
+                "how": "push",
+                "reply": true
               }
             ],
             "entry": "Anyone tagged beta user from now on",
@@ -43099,6 +43040,14 @@
           ]
         },
         {
+          "name": "waits",
+          "type": "object",
+          "required": false,
+          "example": {
+            "wait": "3d"
+          }
+        },
+        {
           "name": "reach",
           "type": "object",
           "required": true,
@@ -43145,6 +43094,9 @@
               "detail": "From hello@lumennotes.example"
             }
           ],
+          "waits": {
+            "wait": "3d"
+          },
           "reach": {
             "who": "Paying customers who agreed to product updates.",
             "short": "Who pays from now on"
@@ -43254,11 +43206,6 @@
               "title": "Wait two days"
             },
             {
-              "id": "paid",
-              "kind": "decide",
-              "title": "Paid or replied since? They stop here"
-            },
-            {
               "id": "offer",
               "kind": "decide",
               "title": "What the second email offers",
@@ -43355,11 +43302,6 @@
                 "wait": "2d"
               },
               {
-                "id": "paid",
-                "kind": "decide",
-                "text": "Paid or replied since? They stop here"
-              },
-              {
                 "id": "offer",
                 "kind": "decide",
                 "text": "What the second email offers"
@@ -43430,11 +43372,6 @@
               "id": "wait",
               "kind": "do",
               "title": "Wait two days"
-            },
-            {
-              "id": "paid",
-              "kind": "decide",
-              "title": "Paid or replied since? They stop here"
             },
             {
               "id": "offer",
@@ -43508,11 +43445,6 @@
                 "wait": "2d"
               },
               {
-                "id": "paid",
-                "kind": "decide",
-                "text": "Paid or replied since? They stop here"
-              },
-              {
                 "id": "offer",
                 "kind": "decide",
                 "text": "What the second email offers"
@@ -43567,11 +43499,6 @@
               "title": "Wait one day"
             },
             {
-              "id": "first",
-              "kind": "decide",
-              "title": "Made a first note? They stop here"
-            },
-            {
               "id": "mail",
               "kind": "do",
               "title": "Send “Your first note takes ten seconds”",
@@ -43624,11 +43551,6 @@
                 "act": "wait",
                 "text": "Wait one day",
                 "wait": "1d"
-              },
-              {
-                "id": "first",
-                "kind": "decide",
-                "text": "Made a first note? They stop here"
               },
               {
                 "id": "mail",
@@ -43809,7 +43731,8 @@
                 "id": "wait-2",
                 "kind": "do",
                 "act": "wait",
-                "text": "Wait five days"
+                "text": "Wait five days",
+                "wait": "5d"
               },
               {
                 "id": "mail-3",
@@ -43824,12 +43747,15 @@
                 "act": "tell",
                 "text": "Tell me if they reply",
                 "who": "maya",
-                "how": "push"
+                "how": "push",
+                "reply": true
               }
             ],
             "entry": "Anyone who signs up in Lumen Notes from now on",
-            "exit": "Stops after the third email, or for anyone who hasn’t opened the last one",
-            "stopsFor": [],
+            "exit": "Stops after the third email, when they reply, or for anyone who hasn’t opened the last one",
+            "stopsFor": [
+              "replies"
+            ],
             "source": {
               "kind": "event",
               "event": "signed_up",
@@ -43862,6 +43788,14 @@
           "type": "boolean",
           "required": false,
           "example": true
+        },
+        {
+          "name": "waits",
+          "type": "object",
+          "required": false,
+          "example": {
+            "wait": "3d"
+          }
         },
         {
           "name": "channel",
@@ -44045,7 +43979,8 @@
                 "id": "wait-2",
                 "kind": "do",
                 "act": "wait",
-                "text": "Wait five days"
+                "text": "Wait five days",
+                "wait": "5d"
               },
               {
                 "id": "mail-3",
@@ -44060,12 +43995,15 @@
                 "act": "tell",
                 "text": "Tell me if they reply",
                 "who": "maya",
-                "how": "push"
+                "how": "push",
+                "reply": true
               }
             ],
             "entry": "Anyone who signs up in Lumen Notes from now on",
-            "exit": "Stops after the third email, or for anyone who hasn’t opened the last one",
-            "stopsFor": [],
+            "exit": "Stops after the third email, when they reply, or for anyone who hasn’t opened the last one",
+            "stopsFor": [
+              "replies"
+            ],
             "source": {
               "kind": "event",
               "event": "signed_up",
@@ -44239,7 +44177,8 @@
                 "act": "tell",
                 "text": "Tell me if they reply",
                 "who": "maya",
-                "how": "push"
+                "how": "push",
+                "reply": true
               }
             ],
             "entry": "Anyone tagged beta user from now on",
@@ -44277,11 +44216,6 @@
               "id": "wait",
               "kind": "do",
               "title": "Wait two days"
-            },
-            {
-              "id": "paid",
-              "kind": "decide",
-              "title": "Paid or replied since? They stop here"
             },
             {
               "id": "offer",
@@ -44355,11 +44289,6 @@
                 "wait": "2d"
               },
               {
-                "id": "paid",
-                "kind": "decide",
-                "text": "Paid or replied since? They stop here"
-              },
-              {
                 "id": "offer",
                 "kind": "decide",
                 "text": "What the second email offers"
@@ -44414,11 +44343,6 @@
               "title": "Wait one day"
             },
             {
-              "id": "first",
-              "kind": "decide",
-              "title": "Made a first note? They stop here"
-            },
-            {
               "id": "mail",
               "kind": "do",
               "title": "Send “Your first note takes ten seconds”",
@@ -44471,11 +44395,6 @@
                 "act": "wait",
                 "text": "Wait one day",
                 "wait": "1d"
-              },
-              {
-                "id": "first",
-                "kind": "decide",
-                "text": "Made a first note? They stop here"
               },
               {
                 "id": "mail",
@@ -44544,6 +44463,9 @@
               "detail": "From hello@lumennotes.example"
             }
           ],
+          "waits": {
+            "wait": "3d"
+          },
           "reach": {
             "who": "Paying customers who agreed to product updates.",
             "short": "Who pays from now on"
@@ -44676,7 +44598,8 @@
                 "act": "tell",
                 "text": "Tell me if they reply",
                 "who": "maya",
-                "how": "push"
+                "how": "push",
+                "reply": true
               }
             ],
             "entry": "Anyone who cancels in Stripe from now on"
@@ -44759,7 +44682,8 @@
                 "act": "tell",
                 "text": "Tell me if they reply",
                 "who": "maya",
-                "how": "push"
+                "how": "push",
+                "reply": true
               }
             ],
             "entry": "Anyone who pays you in Stripe from now on"
@@ -44963,7 +44887,8 @@
                 "id": "wait-2",
                 "kind": "do",
                 "act": "wait",
-                "text": "Wait five days"
+                "text": "Wait five days",
+                "wait": "5d"
               },
               {
                 "id": "mail-3",
@@ -44978,12 +44903,15 @@
                 "act": "tell",
                 "text": "Tell me if they reply",
                 "who": "maya",
-                "how": "push"
+                "how": "push",
+                "reply": true
               }
             ],
             "entry": "Anyone who signs up in Lumen Notes from now on",
-            "exit": "Stops after the third email, or for anyone who hasn’t opened the last one",
-            "stopsFor": [],
+            "exit": "Stops after the third email, when they reply, or for anyone who hasn’t opened the last one",
+            "stopsFor": [
+              "replies"
+            ],
             "source": {
               "kind": "event",
               "event": "signed_up",
@@ -45187,7 +45115,8 @@
                 "id": "wait-2",
                 "kind": "do",
                 "act": "wait",
-                "text": "Wait five days"
+                "text": "Wait five days",
+                "wait": "5d"
               },
               {
                 "id": "mail-3",
@@ -45202,12 +45131,15 @@
                 "act": "tell",
                 "text": "Tell me if they reply",
                 "who": "maya",
-                "how": "push"
+                "how": "push",
+                "reply": true
               }
             ],
             "entry": "Anyone who signs up in Lumen Notes from now on",
-            "exit": "Stops after the third email, or for anyone who hasn’t opened the last one",
-            "stopsFor": [],
+            "exit": "Stops after the third email, when they reply, or for anyone who hasn’t opened the last one",
+            "stopsFor": [
+              "replies"
+            ],
             "source": {
               "kind": "event",
               "event": "signed_up",
@@ -45381,7 +45313,8 @@
                 "act": "tell",
                 "text": "Tell me if they reply",
                 "who": "maya",
-                "how": "push"
+                "how": "push",
+                "reply": true
               }
             ],
             "entry": "Anyone tagged beta user from now on",
@@ -45419,11 +45352,6 @@
               "id": "wait",
               "kind": "do",
               "title": "Wait two days"
-            },
-            {
-              "id": "paid",
-              "kind": "decide",
-              "title": "Paid or replied since? They stop here"
             },
             {
               "id": "offer",
@@ -45497,11 +45425,6 @@
                 "wait": "2d"
               },
               {
-                "id": "paid",
-                "kind": "decide",
-                "text": "Paid or replied since? They stop here"
-              },
-              {
                 "id": "offer",
                 "kind": "decide",
                 "text": "What the second email offers"
@@ -45556,11 +45479,6 @@
               "title": "Wait one day"
             },
             {
-              "id": "first",
-              "kind": "decide",
-              "title": "Made a first note? They stop here"
-            },
-            {
               "id": "mail",
               "kind": "do",
               "title": "Send “Your first note takes ten seconds”",
@@ -45613,11 +45531,6 @@
                 "act": "wait",
                 "text": "Wait one day",
                 "wait": "1d"
-              },
-              {
-                "id": "first",
-                "kind": "decide",
-                "text": "Made a first note? They stop here"
               },
               {
                 "id": "mail",
@@ -45705,6 +45618,531 @@
           "personId": "01928c6e-7000-7000-8000-000000000106",
           "text": "Her portfolio is mostly onboarding work.",
           "source": "conversation-lena-portfolio"
+        }
+      ]
+    },
+    {
+      "name": "lastEvents",
+      "file": "prototype/data/product-data.ts",
+      "fields": [
+        {
+          "name": "id",
+          "type": "text",
+          "required": true,
+          "example": "01928c6e-7000-7000-8000-000000000301"
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "required": true,
+          "example": "upgraded"
+        },
+        {
+          "name": "who",
+          "type": "text",
+          "required": true,
+          "example": "Priya Nair"
+        },
+        {
+          "name": "at",
+          "type": "datetime",
+          "required": true,
+          "example": "2026-11-18T09:16:00Z"
+        },
+        {
+          "name": "properties",
+          "type": "object",
+          "required": true,
+          "example": {
+            "plan": "Pro",
+            "order_total": "$24.00",
+            "link": "https://lumennotes.example/account"
+          }
+        },
+        {
+          "name": "consent",
+          "type": "text",
+          "required": false,
+          "example": "email: stopped"
+        }
+      ],
+      "rows": [
+        {
+          "id": "01928c6e-7000-7000-8000-000000000301",
+          "name": "upgraded",
+          "who": "Priya Nair",
+          "at": "2026-11-18T09:16:00Z",
+          "properties": {
+            "plan": "Pro",
+            "order_total": "$24.00",
+            "link": "https://lumennotes.example/account"
+          }
+        },
+        {
+          "id": "01928c6e-7000-7000-8000-000000000205",
+          "name": "order_paid",
+          "who": "Dana Kim",
+          "at": "2026-11-18T09:12:00Z",
+          "properties": {
+            "order_total": "$24.00",
+            "order": "A-1042"
+          }
+        },
+        {
+          "id": "01928c6e-7000-7000-8000-000000000302",
+          "name": "upgraded",
+          "who": "Theo Park",
+          "at": "2026-11-18T08:52:00Z",
+          "properties": {
+            "plan": "Team",
+            "order_total": "$96.00",
+            "seats": 4,
+            "link": "https://lumennotes.example/account"
+          }
+        },
+        {
+          "id": "01928c6e-7000-7000-8000-000000000206",
+          "name": "trial_ended",
+          "who": "Ana Ruiz",
+          "at": "2026-11-18T07:18:00Z",
+          "properties": {
+            "trial_days": 14
+          }
+        },
+        {
+          "id": "01928c6e-7000-7000-8000-000000000207",
+          "name": "email_off",
+          "who": "Hana Okafor",
+          "at": "2026-11-14T18:30:00Z",
+          "consent": "email: stopped",
+          "properties": {}
+        },
+        {
+          "id": "01928c6e-7000-7000-8000-000000000201",
+          "name": "signed_up",
+          "who": "Wen Zhao",
+          "at": "2026-11-14T15:05:00Z",
+          "consent": "email: agreed",
+          "properties": {}
+        },
+        {
+          "id": "01928c6e-7000-7000-8000-000000000202",
+          "name": "signed_up",
+          "who": "Hana Okafor",
+          "at": "2026-11-14T14:12:00Z",
+          "consent": "email: unknown",
+          "properties": {}
+        }
+      ]
+    },
+    {
+      "name": "lastEventsHeld",
+      "file": "prototype/data/product-data.ts",
+      "fields": [
+        {
+          "name": "id",
+          "type": "text",
+          "required": true,
+          "example": "01928c6e-7000-7000-8000-000000000303"
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "required": true,
+          "example": "upgraded"
+        },
+        {
+          "name": "who",
+          "type": "text",
+          "required": true,
+          "example": "Wen Zhao"
+        },
+        {
+          "name": "at",
+          "type": "datetime",
+          "required": true,
+          "example": "2026-11-18T09:18:00Z"
+        },
+        {
+          "name": "properties",
+          "type": "object",
+          "required": true,
+          "example": {
+            "order_total": "$24.00",
+            "link": "https://lumennotes.example/account"
+          }
+        },
+        {
+          "name": "consent",
+          "type": "text",
+          "required": false,
+          "example": "email: stopped"
+        }
+      ],
+      "rows": [
+        {
+          "id": "01928c6e-7000-7000-8000-000000000303",
+          "name": "upgraded",
+          "who": "Wen Zhao",
+          "at": "2026-11-18T09:18:00Z",
+          "properties": {
+            "order_total": "$24.00",
+            "link": "https://lumennotes.example/account"
+          }
+        },
+        {
+          "id": "01928c6e-7000-7000-8000-000000000301",
+          "name": "upgraded",
+          "who": "Priya Nair",
+          "at": "2026-11-18T09:16:00Z",
+          "properties": {
+            "plan": "Pro",
+            "order_total": "$24.00",
+            "link": "https://lumennotes.example/account"
+          }
+        },
+        {
+          "id": "01928c6e-7000-7000-8000-000000000205",
+          "name": "order_paid",
+          "who": "Dana Kim",
+          "at": "2026-11-18T09:12:00Z",
+          "properties": {
+            "order_total": "$24.00",
+            "order": "A-1042"
+          }
+        },
+        {
+          "id": "01928c6e-7000-7000-8000-000000000302",
+          "name": "upgraded",
+          "who": "Theo Park",
+          "at": "2026-11-18T08:52:00Z",
+          "properties": {
+            "plan": "Team",
+            "order_total": "$96.00",
+            "seats": 4,
+            "link": "https://lumennotes.example/account"
+          }
+        },
+        {
+          "id": "01928c6e-7000-7000-8000-000000000206",
+          "name": "trial_ended",
+          "who": "Ana Ruiz",
+          "at": "2026-11-18T07:18:00Z",
+          "properties": {
+            "trial_days": 14
+          }
+        },
+        {
+          "id": "01928c6e-7000-7000-8000-000000000207",
+          "name": "email_off",
+          "who": "Hana Okafor",
+          "at": "2026-11-14T18:30:00Z",
+          "consent": "email: stopped",
+          "properties": {}
+        },
+        {
+          "id": "01928c6e-7000-7000-8000-000000000201",
+          "name": "signed_up",
+          "who": "Wen Zhao",
+          "at": "2026-11-14T15:05:00Z",
+          "consent": "email: agreed",
+          "properties": {}
+        },
+        {
+          "id": "01928c6e-7000-7000-8000-000000000202",
+          "name": "signed_up",
+          "who": "Hana Okafor",
+          "at": "2026-11-14T14:12:00Z",
+          "consent": "email: unknown",
+          "properties": {}
+        }
+      ]
+    },
+    {
+      "name": "upgrades",
+      "file": "prototype/data/product-data.ts",
+      "fields": [
+        {
+          "name": "id",
+          "type": "text",
+          "required": true,
+          "example": "01928c6e-7000-7000-8000-000000000301"
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "required": true,
+          "example": "upgraded"
+        },
+        {
+          "name": "who",
+          "type": "text",
+          "required": true,
+          "example": "Priya Nair"
+        },
+        {
+          "name": "at",
+          "type": "datetime",
+          "required": true,
+          "example": "2026-11-18T09:16:00Z"
+        },
+        {
+          "name": "properties",
+          "type": "object",
+          "required": true,
+          "example": {
+            "plan": "Pro",
+            "order_total": "$24.00",
+            "link": "https://lumennotes.example/account"
+          }
+        }
+      ],
+      "rows": [
+        {
+          "id": "01928c6e-7000-7000-8000-000000000301",
+          "name": "upgraded",
+          "who": "Priya Nair",
+          "at": "2026-11-18T09:16:00Z",
+          "properties": {
+            "plan": "Pro",
+            "order_total": "$24.00",
+            "link": "https://lumennotes.example/account"
+          }
+        },
+        {
+          "id": "01928c6e-7000-7000-8000-000000000302",
+          "name": "upgraded",
+          "who": "Theo Park",
+          "at": "2026-11-18T08:52:00Z",
+          "properties": {
+            "plan": "Team",
+            "order_total": "$96.00",
+            "seats": 4,
+            "link": "https://lumennotes.example/account"
+          }
+        }
+      ]
+    },
+    {
+      "name": "productSends",
+      "file": "prototype/data/product-sends.ts",
+      "fields": [
+        {
+          "name": "id",
+          "type": "text",
+          "required": true,
+          "example": "01928c6e-7000-7000-8000-000000000501"
+        },
+        {
+          "name": "template",
+          "type": "text",
+          "required": true,
+          "example": "reset"
+        },
+        {
+          "name": "to",
+          "type": "object",
+          "required": true,
+          "example": {
+            "email": "marcus.bell@example.com",
+            "name": "Marcus Bell"
+          }
+        },
+        {
+          "name": "data",
+          "type": "object",
+          "required": true,
+          "example": {
+            "reset_link": "https://lumennotes.example/reset/45up"
+          }
+        },
+        {
+          "name": "idempotencyKey",
+          "type": "text",
+          "required": true,
+          "example": "reset-45up"
+        },
+        {
+          "name": "at",
+          "type": "datetime",
+          "required": true,
+          "example": "2026-11-16T14:05:00.000Z"
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "required": true,
+          "example": "sent"
+        }
+      ],
+      "rows": [
+        {
+          "id": "01928c6e-7000-7000-8000-000000000501",
+          "template": "reset",
+          "to": {
+            "email": "marcus.bell@example.com",
+            "name": "Marcus Bell"
+          },
+          "data": {
+            "reset_link": "https://lumennotes.example/reset/45up"
+          },
+          "idempotencyKey": "reset-45up",
+          "at": "2026-11-16T14:05:00.000Z",
+          "status": "sent"
+        },
+        {
+          "id": "01928c6e-7000-7000-8000-000000000502",
+          "template": "reset",
+          "to": {
+            "email": "omar.haddad@example.com",
+            "name": "Omar Haddad"
+          },
+          "data": {
+            "reset_link": "https://lumennotes.example/reset/4byo"
+          },
+          "idempotencyKey": "reset-4byo",
+          "at": "2026-11-16T17:35:00.000Z",
+          "status": "sent"
+        },
+        {
+          "id": "01928c6e-7000-7000-8000-000000000503",
+          "template": "reset",
+          "to": {
+            "email": "ana.ruiz@example.com",
+            "name": "Ana Ruiz"
+          },
+          "data": {
+            "reset_link": "https://lumennotes.example/reset/4i2n"
+          },
+          "idempotencyKey": "reset-4i2n",
+          "at": "2026-11-16T21:05:00.000Z",
+          "status": "sent"
+        },
+        {
+          "id": "01928c6e-7000-7000-8000-000000000504",
+          "template": "reset",
+          "to": {
+            "email": "dana.kim@example.com",
+            "name": "Dana Kim"
+          },
+          "data": {
+            "reset_link": "https://lumennotes.example/reset/4o6m"
+          },
+          "idempotencyKey": "reset-4o6m",
+          "at": "2026-11-17T00:35:00.000Z",
+          "status": "sent"
+        },
+        {
+          "id": "01928c6e-7000-7000-8000-000000000505",
+          "template": "reset",
+          "to": {
+            "email": "jamal.reid@example.com",
+            "name": "Jamal Reid"
+          },
+          "data": {
+            "reset_link": "https://lumennotes.example/reset/4ual"
+          },
+          "idempotencyKey": "reset-4ual",
+          "at": "2026-11-17T04:05:00.000Z",
+          "status": "sent"
+        },
+        {
+          "id": "01928c6e-7000-7000-8000-000000000506",
+          "template": "reset",
+          "to": {
+            "email": "alex.abbott@example.com",
+            "name": "Alex Abbott"
+          },
+          "data": {
+            "reset_link": "https://lumennotes.example/reset/50ek"
+          },
+          "idempotencyKey": "reset-50ek",
+          "at": "2026-11-17T07:35:00.000Z",
+          "status": "sent"
+        },
+        {
+          "id": "01928c6e-7000-7000-8000-000000000507",
+          "template": "reset",
+          "to": {
+            "email": "bea.hughes@example.com",
+            "name": "Bea Hughes"
+          },
+          "data": {
+            "reset_link": "https://lumennotes.example/reset/56ij"
+          },
+          "idempotencyKey": "reset-56ij",
+          "at": "2026-11-17T11:05:00.000Z",
+          "status": "sent"
+        },
+        {
+          "id": "01928c6e-7000-7000-8000-000000000508",
+          "template": "reset",
+          "to": {
+            "email": "carlos.ortiz@example.com",
+            "name": "Carlos Ortiz"
+          },
+          "data": {
+            "reset_link": "https://lumennotes.example/reset/5cmi"
+          },
+          "idempotencyKey": "reset-5cmi",
+          "at": "2026-11-17T14:35:00.000Z",
+          "status": "sent"
+        },
+        {
+          "id": "01928c6e-7000-7000-8000-000000000509",
+          "template": "reset",
+          "to": {
+            "email": "dina.brooks@example.com",
+            "name": "Dina Brooks"
+          },
+          "data": {
+            "reset_link": "https://lumennotes.example/reset/5iqh"
+          },
+          "idempotencyKey": "reset-5iqh",
+          "at": "2026-11-17T18:05:00.000Z",
+          "status": "sent"
+        },
+        {
+          "id": "01928c6e-7000-7000-8000-000000000510",
+          "template": "reset",
+          "to": {
+            "email": "eli.ito@example.com",
+            "name": "Eli Ito"
+          },
+          "data": {
+            "reset_link": "https://lumennotes.example/reset/5oug"
+          },
+          "idempotencyKey": "reset-5oug",
+          "at": "2026-11-17T21:35:00.000Z",
+          "status": "sent"
+        },
+        {
+          "id": "01928c6e-7000-7000-8000-000000000511",
+          "template": "reset",
+          "to": {
+            "email": "fatima.patel@example.com",
+            "name": "Fatima Patel"
+          },
+          "data": {
+            "reset_link": "https://lumennotes.example/reset/5uyf"
+          },
+          "idempotencyKey": "reset-5uyf",
+          "at": "2026-11-18T01:05:00.000Z",
+          "status": "sent"
+        },
+        {
+          "id": "01928c6e-7000-7000-8000-000000000512",
+          "template": "reset",
+          "to": {
+            "email": "tomas.rivera@example.com",
+            "name": "Tomas Rivera"
+          },
+          "data": {
+            "reset_link": "https://lumennotes.example/reset/t9rw4q"
+          },
+          "idempotencyKey": "reset-t9rw4q",
+          "at": "2026-11-18T09:19:00Z",
+          "status": "sent"
         }
       ]
     },
@@ -56756,6 +57194,12 @@
           "example": "lumenco.example"
         },
         {
+          "name": "service",
+          "type": "text",
+          "required": true,
+          "example": "ses"
+        },
+        {
           "name": "today",
           "type": "object",
           "required": true,
@@ -56770,6 +57214,7 @@
         {
           "id": "microsoft",
           "name": "lumenco.example",
+          "service": "ses",
           "today": {
             "provider": "Microsoft 365",
             "value": "lumenco-example.mail.protection.outlook.com",
@@ -56779,6 +57224,7 @@
         {
           "id": "zoho",
           "name": "lumenmail.example",
+          "service": "ses",
           "today": {
             "provider": "Zoho Mail",
             "value": "mx.zoho.com",
@@ -56928,6 +57374,100 @@
       ]
     },
     {
+      "name": "STARTS",
+      "file": "prototype/data/start-flows.ts",
+      "fields": [
+        {
+          "name": "id",
+          "type": "text",
+          "required": true,
+          "example": "list"
+        },
+        {
+          "name": "from",
+          "type": "text",
+          "required": true,
+          "example": "people"
+        },
+        {
+          "name": "brings",
+          "type": "list",
+          "required": true,
+          "example": []
+        },
+        {
+          "name": "entry",
+          "type": "text",
+          "required": true,
+          "example": "Anyone who joins your list from now on"
+        },
+        {
+          "name": "step",
+          "type": "text",
+          "required": true,
+          "example": "Someone joins your list"
+        },
+        {
+          "name": "event",
+          "type": "text",
+          "required": false,
+          "example": "waitlist_joined"
+        }
+      ],
+      "rows": [
+        {
+          "id": "list",
+          "from": "people",
+          "brings": [],
+          "entry": "Anyone who joins your list from now on",
+          "step": "Someone joins your list"
+        },
+        {
+          "id": "waitlist_joined",
+          "from": "waitlist",
+          "event": "waitlist_joined",
+          "brings": [
+            "position",
+            "waitlist",
+            "referred_by"
+          ],
+          "entry": "Anyone who joins your waitlist from now on",
+          "step": "Someone joins your waitlist"
+        },
+        {
+          "id": "stripe:order_paid",
+          "from": "stripe",
+          "event": "order_paid",
+          "brings": [
+            "plan",
+            "order_total"
+          ],
+          "entry": "Anyone who pays you in Stripe",
+          "step": "Stripe says they paid"
+        },
+        {
+          "id": "stripe:trial_ended",
+          "from": "stripe",
+          "event": "trial_ended",
+          "brings": [
+            "plan"
+          ],
+          "entry": "Anyone whose trial ends in Stripe",
+          "step": "A trial ends in Stripe"
+        },
+        {
+          "id": "stripe:subscription_ended",
+          "from": "stripe",
+          "event": "subscription_ended",
+          "brings": [
+            "plan"
+          ],
+          "entry": "Anyone whose subscription ends in Stripe",
+          "step": "A subscription ends in Stripe"
+        }
+      ]
+    },
+    {
       "name": "stripeConnections",
       "file": "prototype/data/stripe.ts",
       "fields": [
@@ -56960,6 +57500,18 @@
           "type": "datetime",
           "required": true,
           "example": "2026-11-15T15:40:00Z"
+        },
+        {
+          "name": "lastEvent",
+          "type": "text",
+          "required": true,
+          "example": "evt_test_1QpZ7mLumen0000Paid"
+        },
+        {
+          "name": "lastEventAt",
+          "type": "datetime",
+          "required": true,
+          "example": "2026-11-18T09:17:00Z"
         }
       ],
       "rows": [
@@ -56968,7 +57520,9 @@
           "account": "acct_sample_lumen_notes",
           "name": "Lumen Notes",
           "connectedAt": "2026-11-15T15:40:00Z",
-          "readAt": "2026-11-15T15:40:00Z"
+          "readAt": "2026-11-15T15:40:00Z",
+          "lastEvent": "evt_test_1QpZ7mLumen0000Paid",
+          "lastEventAt": "2026-11-18T09:17:00Z"
         }
       ]
     },
@@ -57138,7 +57692,7 @@
           "line": "support@lumennotes.example",
           "trigger": "api",
           "link": {
-            "connected": false
+            "connected": true
           },
           "versions": [
             {
@@ -57277,6 +57831,18 @@
           "example": "free.stuff@tempinbox.example"
         },
         {
+          "name": "first",
+          "type": "text",
+          "required": true,
+          "example": ""
+        },
+        {
+          "name": "personId",
+          "type": "text",
+          "required": true,
+          "example": "p-wl-301"
+        },
+        {
           "name": "friends",
           "type": "number",
           "required": true,
@@ -57293,18 +57859,24 @@
         {
           "id": "wl-301",
           "email": "free.stuff@tempinbox.example",
+          "first": "",
+          "personId": "p-wl-301",
           "friends": 0,
           "why": "throwaway"
         },
         {
           "id": "wl-302",
           "email": "nadia.r2@example.com",
+          "first": "Nadia",
+          "personId": "p-wl-302",
           "friends": 0,
           "why": "device"
         },
         {
           "id": "wl-303",
           "email": "a1b2c3@example.net",
+          "first": "",
+          "personId": "p-wl-303",
           "friends": 0,
           "why": "burst"
         }
@@ -57327,6 +57899,18 @@
           "example": "nadia.rahman@example.com"
         },
         {
+          "name": "first",
+          "type": "text",
+          "required": true,
+          "example": "Nadia"
+        },
+        {
+          "name": "personId",
+          "type": "text",
+          "required": true,
+          "example": "p-wl-1"
+        },
+        {
           "name": "friends",
           "type": "number",
           "required": true,
@@ -57337,26 +57921,36 @@
         {
           "id": "wl-1",
           "email": "nadia.rahman@example.com",
+          "first": "Nadia",
+          "personId": "p-wl-1",
           "friends": 9
         },
         {
           "id": "wl-2",
           "email": "owen.clarke@example.com",
+          "first": "Owen",
+          "personId": "p-wl-2",
           "friends": 6
         },
         {
           "id": "wl-3",
           "email": "lucia.ferraro@example.com",
+          "first": "",
+          "personId": "p-wl-3",
           "friends": 5
         },
         {
           "id": "wl-4",
           "email": "kenji.watanabe@example.com",
+          "first": "Kenji",
+          "personId": "p-wl-4",
           "friends": 4
         },
         {
           "id": "wl-5",
           "email": "grace.liu@example.com",
+          "first": "",
+          "personId": "p-wl-5",
           "friends": 3
         }
       ]
@@ -57432,6 +58026,20 @@
       "to": "person",
       "many": false,
       "words": "Each row in memories belongs to one person (personId). The prototype has no sample person rows."
+    },
+    {
+      "from": "lineBack",
+      "field": "personId",
+      "to": "person",
+      "many": false,
+      "words": "Each row in lineBack belongs to one person (personId). The prototype has no sample person rows."
+    },
+    {
+      "from": "lineTop",
+      "field": "personId",
+      "to": "person",
+      "many": false,
+      "words": "Each row in lineTop belongs to one person (personId). The prototype has no sample person rows."
     }
   ]
 }

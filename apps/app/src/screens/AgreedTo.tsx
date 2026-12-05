@@ -35,6 +35,8 @@ export interface ConsentWordProps {
   oneLine?: boolean;
   /** A quiet "Ask" under it, on an email nobody has answered. */
   ask?: { label: string; onPress: () => void };
+  /** Its when and where start under the word, past the glyph (the person panel's one text edge, C-145). */
+  hang?: boolean;
 }
 
 interface PressState {
@@ -60,9 +62,11 @@ export function ConsentWord(p: ConsentWordProps) {
         </View>
       </View>
       {p.source ? (
-        <Text variant="caption" color="text-muted" numberOfLines={p.oneLine ? 2 : undefined}>
-          {p.source}
-        </Text>
+        <View style={p.hang ? styles.hang : undefined}>
+          <Text variant="caption" color="text-muted" numberOfLines={p.oneLine ? 2 : undefined}>
+            {p.source}
+          </Text>
+        </View>
       ) : null}
       {p.ask ? (
         <Pressable
@@ -196,6 +200,7 @@ const TOPIC = 88;
 const styles = StyleSheet.create((theme) => ({
   answer: { gap: theme.space['space-1'] },
   word: { flexDirection: 'row', alignItems: 'center', gap: theme.space['space-2'] },
+  hang: { paddingStart: theme.size['icon-sm'] + theme.space['space-2'] },
   fill: { flex: 1, minWidth: 0 },
   focus: (focused?: boolean) => focusRing(theme, focused),
   /** A 44 px tap area round the quiet word, drawn into the space around it. */

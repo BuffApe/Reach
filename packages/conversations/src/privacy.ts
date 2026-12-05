@@ -11,10 +11,11 @@ import { AlertPreferenceEntity } from './alert-entity.ts';
 import { DraftEntity } from './draft-entity.ts';
 import { HolderEntity, ItemEntity, NoteEntity, ReplyLinkEntity, ThreadEntity } from './entity.ts';
 import { ReminderEntity } from './reminder-entity.ts';
+import { SentViewEntity } from './sent-view.ts';
 
 /** The account's data export holds its conversations, every item and private note in them, who holds what, and what each reply answered. */
 export async function exportConversations(ctx: Ctx, { accountId }: AccountPeople) {
-  const [threads, items, holders, notes, replies, alerts, drafts, reminders, ai] =
+  const [threads, items, holders, notes, replies, alerts, drafts, reminders, ai, sentViews] =
     await Promise.all([
       ctx.em.find(ThreadEntity, { accountId }),
       ctx.em.find(ItemEntity, { accountId }),
@@ -25,6 +26,7 @@ export async function exportConversations(ctx: Ctx, { accountId }: AccountPeople
       ctx.em.find(DraftEntity, { accountId }),
       ctx.em.find(ReminderEntity, { accountId }),
       exportAi(ctx, accountId),
+      ctx.em.find(SentViewEntity, { accountId }),
     ]);
   return {
     json: {
@@ -114,6 +116,11 @@ export async function exportConversations(ctx: Ctx, { accountId }: AccountPeople
         kind: row.kind,
         on: row.on,
       })),
+      // How Sent opens, for each member who made it her default (C-144).
+      'conversations/sent-views.json': sentViews.map((row) => ({
+        memberId: row.memberId,
+        opensOn: row.opensOn,
+      })),
     },
   };
 }
@@ -127,6 +134,7 @@ export async function deleteConversations(ctx: Ctx, { accountId }: AccountDeleti
   await ctx.em.nativeDelete(DraftEntity, { accountId });
   await ctx.em.nativeDelete(ReplyLinkEntity, { accountId });
   await ctx.em.nativeDelete(AlertPreferenceEntity, { accountId });
+  await ctx.em.nativeDelete(SentViewEntity, { accountId });
   await ctx.em.nativeDelete(NoteEntity, { accountId });
   await ctx.em.nativeDelete(HolderEntity, { accountId });
   await ctx.em.nativeDelete(ItemEntity, { accountId });

@@ -13,6 +13,8 @@ export type Forwarding = { name: string; day: string; files: number };
 export interface ThreadGoes {
   onForward: (work: Work, forwarding: Forwarding) => void;
   onOpen: (id: string) => void;
+  /** "See all" beside the thread (C-145): the person's own page. */
+  onPerson?: (personId: string) => void;
   /** "Teach it": what Reach knows, where the AI learns. */
   onTeach?: () => void;
   /** "See the dial" (C-075): the dial of the kind this mail follows, on More › The AI. */

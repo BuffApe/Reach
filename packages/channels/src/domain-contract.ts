@@ -43,6 +43,9 @@ const receiving = z.object({
   provider: z.string().nullable(),
 });
 
+/** What a service that sends only from its own address sends from (C-139): its name and that address, when known. */
+const serverSender = z.object({ name: z.string().nullable(), address: z.string().nullable() });
+
 export const domain = z.object({
   id: zId,
   name: z.string(),
@@ -56,6 +59,16 @@ export const domain = z.object({
   checkedAt: z.iso.datetime().nullable(),
   /** When the sending records last passed; null when the domain has never passed. */
   lastReadyAt: z.iso.datetime().nullable(),
+  /**
+   * The email service changed (C-139), so its records are asked for again: a Check takes the new
+   * ones. Until they are found her addresses on it hold, as a domain that stopped passing does.
+   */
+  again: z.boolean(),
+  /**
+   * The service in use sends only from its own address (Resend, or a mail server), never hers: its
+   * name and that address, when known. Null with Amazon SES, which sends as her domain once ready.
+   */
+  server: serverSender.nullable(),
   /** The records for sending, in the order the service gave them. */
   records: z.array(record),
   /** Mail coming in (C-101); null until it is asked for, and always for a mail server that keeps its own mail. */
@@ -82,8 +95,19 @@ export const listDomains = route({
   query: cursorQuery,
   response: page(domain),
   name: 'list_domains',
+  flow: true,
   description:
     "List the account's domains, newest first, a page at a time with a cursor, each with its records and where it stands: not seen yet, ready or one record wrong. Use it to show a domain's progress or to know whether the business can send from its own address.",
+  closedBecause: CLOSED,
+});
+
+export const sendingFrom = route({
+  method: 'GET',
+  path: '/v1/ext/channels/sending-from',
+  response: z.object({ server: serverSender.nullable() }),
+  name: 'sending_from',
+  description:
+    "Say whether the email service in use sends only from its own address (Resend, or a mail server), with its name and that address when known, or null with Amazon SES, which sends from the business's own domain once it is ready. Use it to know, before any domain is named, whether her own address can be connected on this server.",
   closedBecause: CLOSED,
 });
 

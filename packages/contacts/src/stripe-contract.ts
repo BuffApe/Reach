@@ -9,6 +9,25 @@ export const stripeConnection = z.object({
   readAt: z.iso.datetime().nullable(),
 });
 
+/**
+ * How her payments start flows (C-136), once she is connected: read every 5 minutes, or a connection
+ * Stripe won't list events for; the last payment read (its amount in its currency's smallest unit) and
+ * when Reach last read her events.
+ */
+export const stripePayments = z.object({
+  state: z.enum(['reading', 'unreadable']),
+  last: z
+    .object({
+      plan: z.string(),
+      amount: z.number().int(),
+      currency: z.string(),
+      who: z.string(),
+      at: z.iso.datetime(),
+    })
+    .nullable(),
+  readAt: z.iso.datetime().nullable(),
+});
+
 export const getStripe = route({
   method: 'GET',
   path: '/v1/ext/contacts/stripe',
@@ -16,10 +35,13 @@ export const getStripe = route({
     /** Whether Stripe can be connected here at all. */
     available: z.boolean(),
     connection: stripeConnection.nullable(),
+    payments: stripePayments.nullable(),
   }),
   name: 'get_stripe',
+  audit: 'sensitive-read',
+  carries: ['contact'],
   description:
-    "Read where her Stripe account stands: whether Stripe can be connected here, and, once it is, her account's name and when Reach connected it and last read her customers. Never the token. Use it for the Stripe screen.",
+    "Read where her Stripe account stands: whether Stripe can be connected here, and, once it is, her account's name and when Reach connected it and last read her customers, and how her payments start flows (C-136): read every 5 minutes or unreadable (she connects again), the last payment read with its plan, amount, currency and who paid, and when Reach last read her events. Never the token. Use it for the Stripe screen.",
   closedBecause: CLOSED,
 });
 

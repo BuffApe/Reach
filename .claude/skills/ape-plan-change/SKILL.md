@@ -7,7 +7,11 @@ description: "Plan a product change by change from the brief, journeys and app s
 
 A product is built change by change. The plan lives in the repository: `plan/brief.md` (the idea and the jobs), `plan/journeys.md` (the paths and states), `plan/structure.md` (the sections), `plan/roadmap.md` and one file per change in `plan/changes/`. Status is never written in them: it follows from git and the checks.
 
-Before the first plan, if idea or journey notes are in one sibling folder, ask the person to replace `../<folder>` in `{"permissions":{"additionalDirectories":["../<folder>"]}}` with that folder and merge it into the git-ignored `.claude/settings.local.json` themselves, keeping existing settings. This lets Claude Code read and change files in that folder. The studio writes nothing and grants nothing; after a refused read, the person presses Try again.
+Before the first plan, if idea or journey notes are in one sibling folder, ask the person to replace `../<folder>` in `{"permissions":{"additionalDirectories":["../<folder>"]}}` with that folder and merge it into the git-ignored `.claude/settings.local.json` themselves, keeping existing settings. This lets Claude Code read and change files in that folder. Or, after a refused read, the person presses Allow this folder in the agent panel.
+
+## Read by section
+
+Planning a change reads only what it needs. For `plan/brief.md`, `plan/journeys.md`, `plan/roadmap.md`, `design/DESIGN.md` and `design/screens.md`, list the headings first (`grep -n '^## ' plan/brief.md`), then read the sections the change touches: its milestone, its journeys and their people, the brief's sections on its scope. Read a whole file only when it is short or the change is about all of it, such as writing the brief itself.
 
 ## Read-back, before the plan and journeys
 
@@ -21,6 +25,14 @@ Wait for the owner to confirm or correct it before drafting the roadmap, changes
 If they correct it, update the brief and ask them to confirm the revised read-back. Record their
 confirmation on the `Owner confirmation` line. For ongoing work from an older brief without the
 section, use its agreed scope and suggest adding the section for the next plan.
+
+## A summary line under each heading
+
+The studio's Brief reads short first: under each `##` heading of `plan/brief.md`, write the
+section's short form as `> Summary: <one line>` and keep it current when the section changes. In
+`Who it is for`, write one per role as `> Summary: Role (app or console): what we know.`; in `Must
+do` and `Later`, one per item worth seeing first. The rest of the section stays as written: Read
+more opens it whole. A section without a summary shows its first sentence.
 
 ## Journeys from a normal day
 
@@ -43,9 +55,13 @@ Use one table, one row per section, with this exact header:
 `| Section | First screen | Who | Place | Main |`. Main is `yes` or `no`; several rows can
 be main (the starter has Home and Settings both main). File order ranks the main sections.
 Names must be distinct within the same place and audience; Settings in app and console is fine.
-First screen uses an existing inventory route (`/`, `/settings`) or console screen name,
-never a new route invented by this file. The small CLI plan reader refuses missing or unknown
-first screens, repeated names, malformed rows and absent notes, naming the offending row.
+First screen uses an existing inventory route (`/`, `/settings`) or console screen name.
+A section a planned change adds names that change: `/billing (planned, C-020)`, where
+C-020's file lists `'/billing'` under `touches.screens`. The studio shows it as planned until
+the route exists, then as an ordinary row (the suffix can stay or go). Never invent a route
+no change plans. The small CLI plan reader refuses missing or unknown first screens, a
+planned screen its change does not list, repeated names, malformed rows and absent notes,
+naming the offending row.
 Nested screens go in short notes after the table: name their owning section and return target.
 Sign-in/out and denied paths name a return or safe next destination. Add phone and wide-screen
 notes: up to five phone places; over five, first four main sections plus More; wider, a labelled
@@ -93,9 +109,11 @@ A change with no screens (an extension or a backend change, never a `design` cha
 
 Then the goal, the scope, the screens, what the person using it will ask and the data in plain words. "What the person using it will ask" is filled at planning, one bullet each, for every screen the change adds or changes ("does not apply" with a reason is allowed): who enters or is reached, and can they be seen by name; from what data, and how it is kept up to date; what it costs; what each control does. The prototype answers them (`ape-prototype`'s questions pass) and the critique checks the answers. A `hosting` change (a new service, a bigger size, more copies) also says the services and sizes it adds (the `ape-add-service` skill). Keep each change small enough for one branch. Name what exists by its manifest name, so `ape change` can find it.
 
+Keep a change file under about 15 KB (`ape size` warns past it): what was built and when is in git, so a shipped change keeps no running log of rounds, `Built` lists or answered questions.
+
 ## Using it
 
-In a studio planning or loop turn, run only `pnpm ape change` and `pnpm ape change new`: neither loads the product's code. `pnpm ape change` reports each change file's header problems. Read existing modules, screens and tables from the product's files with read tools; `pnpm ape manifest` and `pnpm ape change C-012` load product code and are unavailable in these turns. The checks in `doneWhen` run later, in a build turn or by the person.
+In a studio planning or loop turn, run only `pnpm ape change` and `pnpm ape change new`: neither loads the product's code. `pnpm ape change` reports each change file's header problems. Read existing modules, screens and tables from the product's files with read tools; `pnpm ape manifest` and `pnpm ape change C-012` load product code and are unavailable in these turns. The checks in `doneWhen` run later, in a build turn or by the person. When a studio turn needs the person's decision, ask one short question on the turn's ask line (its instructions give the exact form), then stop: the studio shows the question on the step's page and the person answers in the chat.
 
 - `pnpm ape change` lists the changes and reports any malformed file with the file and the field.
 - Outside studio planning, `pnpm ape change C-012` prints the change, its branch and what it touches: each module, screen and table found in `pnpm ape manifest` (with its file), or new.

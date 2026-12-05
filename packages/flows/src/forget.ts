@@ -3,6 +3,8 @@ import type { Ctx, PrivacyDeletion } from '@buffcore/server';
 import { UpdateDeliveryEntity } from './delivery-entity.ts';
 import { GateDecisionEntity } from './entity.ts';
 import { RunEntity, RunStepEntity } from './flow-entity.ts';
+import { PendingEntity } from './pending-entity.ts';
+import { SendRequestEntity } from './send-entity.ts';
 import { UpdateEntity } from './update-entity.ts';
 import { forgetWaitlist } from './waitlist-privacy.ts';
 
@@ -27,6 +29,10 @@ export async function forgetFlows(
     ? await ctx.em.nativeDelete(RunStepEntity, { accountId, runId: { $in: runIds } })
     : 0;
   if (runIds.length) await ctx.em.nativeDelete(RunEntity, { accountId, id: { $in: runIds } });
+  // An event about them that waits for the worker (C-135) goes too, with what it carried.
+  const pending = await ctx.em.nativeDelete(PendingEntity, { accountId, personId: id });
+  // The emails her product asked for them (C-137) go too, with the data they carried.
+  const sends = await ctx.em.nativeDelete(SendRequestEntity, { accountId, personId: id });
   await ctx.em.nativeUpdate(
     UpdateDeliveryEntity,
     { accountId, contactId: id },
@@ -45,7 +51,13 @@ export async function forgetFlows(
     }
   }
   const waitlist = await forgetWaitlist(ctx, accountId, id);
-  return { removed: { flows: runIds.length + steps, ...(waitlist ? { waitlist } : {}) } };
+  return {
+    removed: {
+      flows: runIds.length + steps + pending,
+      ...(sends ? { sends } : {}),
+      ...(waitlist ? { waitlist } : {}),
+    },
+  };
 }
 
 export const forgetting = onDeleteSubject.add(forgetFlows);

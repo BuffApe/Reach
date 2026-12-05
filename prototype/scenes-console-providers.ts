@@ -17,6 +17,7 @@ import {
   working,
 } from './data/console-providers.ts';
 import { READ_AT } from './data/console-workspaces.ts';
+import { type HostMail, hostMail } from './data/mail-from-you.ts';
 import { type Scene, tap } from './scene-kit.ts';
 import { overview } from './scenes-console-frame.ts';
 
@@ -117,9 +118,12 @@ const envOf = (s: Scenario) => (s.env ? { env: s.env } : {});
 
 /**
  * The Overview: BuffCore's card from the same answer (its Email and AI lines), then the panel. The
- * card has a line only for a channel with a service on, so an Off channel has none.
+ * card has a line only for a channel with a service on, so an Off channel has none. Under the
+ * services, the server's mail settings (C-139): our cloud's, development's default, or `mail`.
  */
-const onOverview = (key: string, title: string, s: Scenario) => {
+export const onOverview = (key: string, title: string, s: Scenario, mail?: HostMail) => {
+  const settings: HostMail =
+    mail ?? (s.env === 'development' ? hostMail.development : hostMail.cloud);
   const status = statusOf(s);
   const card = { ai: s.reading.ai.status, email: s.reading.email.status } as Record<string, string>;
   return scene(key, title, 'OverviewWithPanels', {
@@ -134,6 +138,8 @@ const onOverview = (key: string, title: string, s: Scenario) => {
       now: READ_AT,
       onOpenErrors: tap,
       onOpenStatus: tap,
+      mail: settings,
+      ...(s.balances === false ? { noBalances: true } : {}),
     },
   });
 };

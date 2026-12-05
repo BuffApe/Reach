@@ -26,6 +26,7 @@
   "conversations.actions.note": "Añadir una nota privada",
   "conversations.actions.alert": "Avisar a los teléfonos del equipo",
   "conversations.actions.set_alert_settings": "Cambiar lo que suena en tu teléfono",
+  "conversations.actions.set_sent_view": "Elegir cómo se te abre Enviados",
   "conversations.actions.not_spam": "Sacar una conversación de Spam",
   "conversations.errors.address": "Una de las direcciones no es un correo. Revísala e inténtalo de nuevo.",
   "conversations.errors.noRecipient": "Indica a quién va: añade a alguien en Para.",

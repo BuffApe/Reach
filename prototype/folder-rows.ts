@@ -11,15 +11,20 @@ import { lastSent, listOf, meOf } from './inbox-model.ts';
 import { draftsOf, firstLine, rowOf } from './inbox-rows.ts';
 import type { Inbox } from './inbox-store.ts';
 import type { Common } from './screen-common.ts';
+import { shownBy } from './sent-by.ts';
 
 /** Names as one list in her language: "Omar Haddad and Ravi Menon". */
 export const namesOf = (c: Common, names: readonly string[]) =>
   new Intl.ListFormat(c.locale, { type: 'conjunction' }).format(names);
 
-/** Sent: each conversation the team wrote in, by its last email from the team. */
+/**
+ * Sent: each conversation the team wrote in and each email her product sent, by the last sent; only
+ * her team's or her product's when she shows only those (C-144).
+ */
 export function sentRowsOf(b: Inbox, c: Common): InboxRow[] {
   const me = meOf(b.as);
-  return listOf(b.convs, 'sent', me).map((x) => {
+  const shown = listOf(b.convs, 'sent', me).filter((x) => shownBy(b.sentBy.show, x));
+  return shown.map((x) => {
     const m = lastSent(x) as InboxMessage;
     const by = m.from as Mate;
     return {
@@ -31,7 +36,16 @@ export function sentRowsOf(b: Inbox, c: Common): InboxRow[] {
       mention: undefined,
       noReplySince: undefined,
       backAt: undefined,
-      sentBy: { name: mates[by].first, as: m.as ? mates[m.as].first : undefined, you: by === me },
+      // Her product's email (C-137) says so; the team's say who sent it, and as whom.
+      ...(m.product
+        ? { product: m.product }
+        : {
+            sentBy: {
+              name: mates[by].first,
+              as: m.as ? mates[m.as].first : undefined,
+              you: by === me,
+            },
+          }),
     };
   });
 }

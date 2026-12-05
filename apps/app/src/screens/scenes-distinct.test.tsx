@@ -77,9 +77,17 @@ describe('every scene shows its own state', () => {
       // state, though the page is the same.
       const p = s.props as { editing?: string; kind?: { picking?: boolean }; choosing?: boolean };
       const sheet = String(p.editing ?? (p.kind?.picking ? 'kinds' : p.choosing ? 'add' : ''));
-      // The waitlist's own sheets (C-035): letting people in, and changing the reward.
-      const w = (s.props as { waitlist?: { letSheet?: unknown; rewardSheet?: unknown } }).waitlist;
-      const own = w?.letSheet ? 'let' : w?.rewardSheet ? 'reward' : '';
+      // The waitlist's own sheets (C-035): letting people in, changing the reward, and turning its
+      // welcome on (C-136).
+      type Sheets = { letSheet?: unknown; rewardSheet?: unknown; welcome?: { sheet?: unknown } };
+      const w = (s.props as { waitlist?: Sheets }).waitlist;
+      const own = w?.letSheet
+        ? 'let'
+        : w?.rewardSheet
+          ? 'reward'
+          : w?.welcome?.sheet
+            ? 'welcome'
+            : '';
       // Resume asking what goes first, over the paused results (SEND-02).
       const resume = (s.props as { resume?: { open?: boolean } }).resume?.open ? 'resume' : '';
       // A scene at a person's text size (130%) is its own state, though its words are the same.

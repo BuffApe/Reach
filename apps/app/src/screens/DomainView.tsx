@@ -4,9 +4,14 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
 import { Card } from '../../../../design/components/Card.tsx';
+import { StateLine } from '../../../../design/components/StateLine.tsx';
 import { DomainReceive, type ReceiveProps } from './DomainReceive.tsx';
-import { type Copy, DomainRecord, ReadyNote, type RecordStatus } from './DomainRecord.tsx';
+import { DomainRecord, ReadyNote } from './DomainRecord.tsx';
+import { DomainServer, type ServerSends } from './DomainServer.tsx';
+import { Note, pendingOf, shareTextOf, stepOf, stepsOf } from './domain-steps.tsx';
 import { type Load, PageFrame } from './PageFrame.tsx';
+import type { Copy } from './RecordLines.tsx';
+import { ReadyFrom, type SenderRow } from './SenderNames.tsx';
 import { splitActive, splitKeeping, splitLeads } from './SplitDelivery.tsx';
 import { SendFolded, SplitKeep, SplitPrimary } from './SplitPage.tsx';
 
@@ -20,7 +25,7 @@ export interface RecordRow {
   /** What to paste: its type, its name and its value, exactly. */
   type: string;
   name: string;
-  /** Left out when it is her provider's own, and `hint` says where to find it (C-097). */
+  /** Exactly what to paste; `hint` says what goes there when Reach can't give it. */
   value?: string;
   hint?: string;
   /** An MX record's priority, shown apart from its value and never copied with it. */
@@ -37,11 +42,15 @@ export interface DomainViewProps {
   wrongId?: string;
   /** The address her mail will come from once it is ready. */
   sender: string;
+  /** Once ready, each address on it and the name its mail carries (C-139). */
+  from?: readonly SenderRow[];
+  /** The email service changed, so its records are asked again; mail goes from her Reach address. */
+  again?: boolean;
   /**
-   * The mail server her mail goes through when the email service gives no records (plain SMTP on a
-   * self-hosted Reach): the card says its help pages list them, and Reach checks SPF and DMARC.
+   * The server's email service sends only from its own address (Resend, or a mail server): her
+   * mail goes from it with her name, and no record is asked for (C-139).
    */
-  provider?: string;
+  server?: ServerSends;
   load?: Load;
   offline?: boolean;
   /** Close the task, back to More. */
@@ -55,58 +64,30 @@ export interface DomainViewProps {
   /** The name or value she just copied: its copy button shows a check, never a toast. */
   copied?: string;
   onCopy?: Copy;
-  /** "Send these to someone": the three records as plain text, for whoever manages her domain. */
+  /** "Send these to someone": the records as plain text, for whoever manages her domain. */
   onShare?: (text: string) => void;
   /** "Receive mail here" (C-101), once the domain is named: its record is checked with the rest. */
   receive?: ReceiveProps;
 }
 
-/** The receiving record is out there to find, so the page's Check looks for it too. */
-const pendingOf = (r?: ReceiveProps) =>
-  r?.state === 'records' || r?.state === 'waiting' || r?.state === 'wrong';
-
-/** Where one step stands, from where the domain stands and what the last check saw of its records. */
-function statusOf(p: DomainViewProps, rows: readonly RecordRow[]): RecordStatus {
-  if (p.state === 'ready' || rows.every((r) => r.found)) return 'found';
-  if (p.state === 'wrong' && rows.some((r) => r.id === p.wrongId)) return 'wrong';
-  if (p.state === 'checking') return 'checking';
-  return p.state === 'records' ? 'new' : 'waiting';
-}
-
 /**
- * The records as steps: records next to each other that do the same thing (signing's three) are one
- * step with one well, so six records read as four steps (START-14).
+ * Connect your own address (C-011): name it, add the records, check, and hear it is ready. Once
+ * named on a server whose email service sends only from its own address, the page says that
+ * instead (C-139).
  */
-function stepsOf(records: readonly RecordRow[]): { r: RecordRow; also: RecordRow[] }[] {
-  const steps: { r: RecordRow; also: RecordRow[] }[] = [];
-  for (const r of records) {
-    const last = steps.at(-1);
-    if (last && last.r.purpose === r.purpose) last.also.push(r);
-    else steps.push({ r, also: [] });
-  }
-  return steps;
-}
-
-/** What the domain's state means and what to do, in a line or two under the records: no box. */
-function Note(p: { title: string; body: string }) {
-  return (
-    <View>
-      <Text weight="semibold" color="text-strong">
-        {p.title}
-      </Text>
-      <Text variant="body-sm" color="text-muted">
-        {p.body}
-      </Text>
-    </View>
+export function DomainView(p: DomainViewProps) {
+  return p.server && p.state !== 'none' ? (
+    <DomainServer {...p} server={p.server} />
+  ) : (
+    <DomainRecords {...p} />
   );
 }
 
 /**
- * Connect your own address (C-011): name it, add the records, check, and hear it is ready. One card
- * holds it all: each record a numbered step with its status at the end and its well under it, a
- * line on where it stands, and the one action across the card.
+ * One card holds it all: each record a numbered step with its status at the end and its well under
+ * it, a line on where it stands, and the one action across the card.
  */
-export function DomainView(p: DomainViewProps) {
+function DomainRecords(p: DomainViewProps) {
   const t = useT();
   const named = p.state !== 'none';
   const ready = p.state === 'ready';
@@ -126,32 +107,33 @@ export function DomainView(p: DomainViewProps) {
   const firstPart = wrong?.name.endsWith(suffix) ? wrong.name.slice(0, -suffix.length) : '';
   // The records as plain words, for someone who manages the domain for her: the receiving one too.
   const shared = pending && p.receive ? [...p.records, p.receive.record] : p.records;
-  const shareText = [
-    t('app.domain.share.intro', { name: p.name, count: shared.length }),
-    ...shared.map((r, i) =>
-      [
-        t('app.domain.recordN', { n: i + 1, purpose: r.purpose }),
-        `${t('app.domain.type')}: ${r.type}`,
-        `${t('app.domain.recordName')}: ${r.name}`,
-        `${t('app.domain.value')}: ${r.value ?? r.hint ?? ''}`,
-        ...(r.priority === undefined ? [] : [t('app.domain.priority', { n: r.priority })]),
-      ].join('\n'),
-    ),
-  ].join('\n\n');
+  // One not right leads the card with what to do now, and how many were found (C-139).
+  const lead =
+    p.state === 'wrong' && wrong ? (
+      <Note
+        title={t('app.domain.wrong.title')}
+        body={t('app.domain.wrong.lead', {
+          n: wrongAt + 1,
+          name: p.name,
+          found: p.records.filter((r) => r.found).length,
+        })}
+      />
+    ) : (
+      <Text color="text-muted">
+        {t('app.domain.records', { name: p.name, count: p.records.length })}
+      </Text>
+    );
   const note =
     p.state === 'waiting' ? (
       <Note title={t('app.domain.waiting.title')} body={t('app.domain.waiting.body')} />
-    ) : p.state === 'wrong' && wrong ? (
-      <Note
-        title={t('app.domain.wrong.title')}
-        body={t('app.domain.wrong.body', { n: wrongAt + 1 })}
-      />
-    ) : ready ? (
+    ) : ready && (pending || splitting) ? (
       // While receiving is still out there, sending alone is ready: it says only that.
       <ReadyNote
-        title={t(pending || splitting ? 'app.domain.sendReady' : 'app.domain.ready.title')}
+        title={t('app.domain.sendReady')}
         body={t('app.domain.sender', { sender: p.sender })}
       />
+    ) : ready ? (
+      <ReadyFrom sender={p.sender} from={p.from} />
     ) : null;
   // While the warning before mail leaves her provider is open, the decision is in the card.
   const deciding = p.receive?.state === 'elsewhere';
@@ -194,13 +176,16 @@ export function DomainView(p: DomainViewProps) {
         <SendFolded sender={p.sender} onOpen={() => setRecords(true)} />
       ) : (
         <Card title={t('app.domain.title')}>
+          {p.again && named && !ready ? (
+            <StateLine
+              tone="waiting"
+              title={t('app.domain.again.title')}
+              body={t('app.domain.again.body')}
+            />
+          ) : null}
           {named ? (
             ready ? null : (
-              <Text color="text-muted">
-                {p.provider
-                  ? t('app.domain.provider', { provider: p.provider, name: p.name })
-                  : t('app.domain.records', { name: p.name, count: p.records.length })}
-              </Text>
+              lead
             )
           ) : (
             <TextField
@@ -217,14 +202,7 @@ export function DomainView(p: DomainViewProps) {
                 <DomainRecord
                   key={r.id}
                   n={i + 1}
-                  purpose={r.purpose}
-                  type={r.type}
-                  name={r.name}
-                  value={r.value}
-                  hint={r.hint}
-                  priority={r.priority}
-                  also={also}
-                  status={statusOf(p, [r, ...also])}
+                  {...stepOf(p, r, also, t)}
                   tip={
                     i === wrongAt && firstPart
                       ? t('app.domain.wrong.tip', { first: firstPart })
@@ -254,7 +232,7 @@ export function DomainView(p: DomainViewProps) {
               variant="ghost"
               icon="share"
               disabled={!p.onShare}
-              onPress={() => p.onShare?.(shareText)}
+              onPress={() => p.onShare?.(shareTextOf(t, p.name, shared))}
             >
               {t('app.domain.share')}
             </Button>
@@ -271,7 +249,6 @@ export function DomainView(p: DomainViewProps) {
 }
 
 const styles = StyleSheet.create((theme) => ({
-  intro: { gap: theme.space['space-1'] },
   quiet: {
     flexDirection: 'row',
     flexWrap: 'wrap',

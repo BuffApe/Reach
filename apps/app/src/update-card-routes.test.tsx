@@ -281,7 +281,7 @@ describe('The update card', () => {
     expect(screen.getByText('Sending is paused')).toBeTruthy();
     expect(
       screen.getByText(
-        /Updates, and your flows "Welcome new people" and "Trial follow-up", wait; receipts and sign-in codes still go\./,
+        /Updates, and your flows “Welcome new people” and “Trial follow-up”, wait; receipts and sign-in codes still go\./,
       ),
     ).toBeTruthy();
     // Nothing new goes: the button is off until she resumes.

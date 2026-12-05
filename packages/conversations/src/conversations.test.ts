@@ -113,6 +113,7 @@ describe('conversations', () => {
       'conversations_ai_decision',
       'conversations_ai_draft',
       'conversations_ai_suggestion',
+      'conversations_sent_view',
     ]) {
       expect(await em.execute('select to_regclass(?) as name', [table])).toEqual([{ name: null }]);
     }

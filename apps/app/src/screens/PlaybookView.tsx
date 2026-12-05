@@ -8,6 +8,7 @@ import {
   RemovedToast,
   type SentenceBoxProps,
 } from '../../../../design/components/Recipe.tsx';
+import type { FlowStopsProps } from './FlowStops.tsx';
 import { type Load, PageFrame } from './PageFrame.tsx';
 import { PaneBody } from './PeopleSection.tsx';
 import { PlaybookBody } from './PlaybookBody.tsx';
@@ -98,6 +99,8 @@ export interface PlaybookViewProps {
   starter?: PlaybookStarterProps;
   /** A series of emails (C-034): each email's numbers, who is next and what waits. */
   series?: PlaybookSeriesProps;
+  /** When it stops for someone (C-138): they reply, do something, unsubscribe; hers to change. */
+  stops?: FlowStopsProps;
   /** The waitlist (C-035): its page, link and code, the reward, the line, letting people in. */
   waitlist?: WaitlistPartsProps;
   /** The one primary when it isn't "Turn on" ("Let people in", "Open your page", C-035), and its line. */
@@ -242,7 +245,7 @@ function Desk({
       detail={
         <PaneBody
           padded
-          head={<PaneHead title={p.name} />}
+          head={<PaneHead title={p.name} detail />}
           title={p.name}
           load={p.load}
           offline={p.offline}

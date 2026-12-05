@@ -49,6 +49,8 @@ export interface PlaybookRec {
   later?: boolean;
   /** What turning it on starts, besides the recipe's steps (none for a starter). */
   flow?: Omit<FlowRec, 'id' | 'name' | 'status'>;
+  /** Its waits by step (`3d`), when it has no flow yet, so its recipe reads them back (C-138). */
+  waits?: Readonly<Record<string, string>>;
 }
 
 const from = 'hello@lumennotes.example';
@@ -69,6 +71,7 @@ export const tell: StepRec = {
   text: 'Tell me if they reply',
   who: 'maya',
   how: 'push',
+  reply: true,
 };
 
 /** The recipe's last step in most playbooks: a note on Home when someone replies (push comes with C-024). */

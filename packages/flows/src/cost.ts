@@ -1,7 +1,8 @@
 import { createHash } from 'node:crypto';
 import { formatMoney } from '@buffcore/i18n';
-import { type Ctx, notFound, useAction } from '@buffcore/server';
+import { type Ctx, notFound, type useAction } from '@buffcore/server';
 import { GateDecisionEntity } from './entity.ts';
+import { act } from './flow-system.ts';
 import { MARKUP_PERCENT } from './markup.ts';
 import type { Step } from './steps.ts';
 import type { Channel, Reason } from './vocabulary.ts';
@@ -60,13 +61,16 @@ type Reserved =
 type Settled = { drawnCents: number; balanceCents: number };
 type Answer<T> = { missing: true } | { waiting: true } | { done: T };
 
-/** Ask `reach` by key, and say whether it is not there, would not answer yet, or answered. */
+/**
+ * Ask `reach` by key, and say whether it is not there, would not answer yet, or answered. A stop in a
+ * run her product started (C-135) waits: a send is never unmetered because the seam said no.
+ */
 async function askReach<T>(
   ctx: Ctx,
   key: string,
   input: Parameters<typeof useAction>[2],
 ): Promise<Answer<T>> {
-  const used = await useAction(ctx, key, input);
+  const used = await act(ctx, key, input);
   if ('missing' in used) return { missing: true };
   return 'done' in used ? { done: used.done as T } : { waiting: true };
 }

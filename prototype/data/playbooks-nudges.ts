@@ -28,8 +28,8 @@ export const trialEndingPlaybook: PlaybookRec = {
       'Your trial has ended',
       'Hi {first name}, your {plan name} trial has ended. Your notes are all still here: pick a plan and carry on where you left off. Reply if you want a hand choosing.\n\nMaya',
     ),
+    // Who paid or replied since stops by its rules (C-138): no step repeats them.
     { id: 'wait', kind: 'do', title: 'Wait two days' },
-    { id: 'paid', kind: 'decide', title: 'Paid or replied since? They stop here' },
     // C-033's "Trial ending: a month off", folded in as a pick (PLAY-06): an offer needs a yes to offers.
     {
       id: 'offer',
@@ -72,7 +72,6 @@ export const trialEndingPlaybook: PlaybookRec = {
       { id: 'when', kind: 'when', text: 'A trial ends without paying' },
       send('mail', 'Send the Trial ended email', 'trial-nudge'),
       { id: 'wait', kind: 'do', act: 'wait', text: 'Wait two days', wait: '2d' },
-      { id: 'paid', kind: 'decide', text: 'Paid or replied since? They stop here' },
       { id: 'offer', kind: 'decide', text: 'What the second email offers' },
       send('mail-2', 'Send the Trial follow-up email', 'trial-follow-up'),
       tellEnd('Tell me who still hasn’t paid'),
@@ -94,8 +93,8 @@ export const onboardingPlaybook: PlaybookRec = {
   line: 'Nudges sign-ups who haven’t made a first note, then tells you who.',
   steps: [
     { id: 'when', kind: 'when', title: 'Someone signs up in your app', detail: fromNow },
+    // Who made a first note stops by its rules (C-138): no step repeats them.
     { id: 'wait', kind: 'do', title: 'Wait one day' },
-    { id: 'first', kind: 'decide', title: 'Made a first note? They stop here' },
     mail(
       'mail',
       'Your first note takes ten seconds',
@@ -122,7 +121,6 @@ export const onboardingPlaybook: PlaybookRec = {
     steps: [
       { id: 'when', kind: 'when', text: 'Someone signs up in your app' },
       { id: 'wait', kind: 'do', act: 'wait', text: 'Wait one day', wait: '1d' },
-      { id: 'first', kind: 'decide', text: 'Made a first note? They stop here' },
       send('mail', 'Send the First note email'),
       { id: 'wait-2', kind: 'do', act: 'wait', text: 'Wait three days', wait: '3d' },
       send('mail-2', 'Send the Getting started email'),

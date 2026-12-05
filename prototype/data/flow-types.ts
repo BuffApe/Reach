@@ -2,6 +2,7 @@
  * What a flow is (C-068), as the build will keep it: its steps, where people come in from, who is
  * in it now, and the rule that takes them out. The sample flows are in `flows.ts`.
  */
+import type { WaitTiming } from '../../apps/app/src/screens/flow-timing.ts';
 import type { StepKind } from '../../design/components/Recipe.tsx';
 
 /** What a "do" step does, so the screen can say it and offer its own settings. */
@@ -16,18 +17,26 @@ export interface StepRec {
   /** Send: the template, and the line it goes from. */
   template?: string;
   line?: string;
-  /** Wait: how long, as an id (`1d`, `2d`, `3d`, `1w`). */
+  /** Wait: how long, as an id (`1d`, `2d`, `3d`, `1w`); its timing once she sets it (C-138). */
   wait?: string;
-  /** Tell me: who, and how. */
+  timing?: WaitTiming;
+  /** Decide (C-138): what it checks, and whether someone it is true for ends here or goes on. */
+  check?: 'waited' | 'unopened';
+  chosen?: 'end' | 'go';
+  /** When (C-136): what starts it, as she picked it (`waitlist_joined`, `stripe:order_paid`). */
+  start?: string;
+  /** Tell me: who, and how; `reply` when what it tells is a reply, which stops the run too (C-144). */
   who?: string;
   how?: string;
+  reply?: boolean;
 }
 
 export type FlowStatus = 'running' | 'waiting' | 'off';
 
 /** Where the people who get in come from. */
 export interface Source {
-  kind: 'event' | 'stripe' | 'list';
+  /** Her product's events, Stripe, her list, or her waitlist page (C-136). */
+  kind: 'event' | 'stripe' | 'list' | 'waitlist';
   /** The product's event, by its name. */
   event?: string;
   /** When the last one came in, in minutes ago. */
@@ -46,7 +55,9 @@ export interface FlowPerson {
   entered: string;
   /** When the next email goes (local time), for someone waiting. */
   at?: string;
-  why?: 'paid' | 'replied' | 'stopped';
+  why?: 'paid' | 'replied' | 'stopped' | 'event' | 'waited';
+  /** The event that stopped it (C-138), by her product's name for it. */
+  event?: string;
   /** When they left. */
   left?: string;
 }

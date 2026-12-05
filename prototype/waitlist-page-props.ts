@@ -9,10 +9,15 @@ import type {
   WaitlistPageViewProps,
 } from '../apps/app/src/screens/WaitlistPageView.tsx';
 import { workspace } from './data/maya.ts';
+import { WAITLIST_WELCOME } from './data/start-flows.ts';
 import { returning, shareLink, visitor, waitlistWords } from './data/waitlist.ts';
 import type { Common, Dispatch } from './screen-common.ts';
 import type { Page } from './store.ts';
 import { confirmedOf, isFull, movesOf } from './waitlist-store.ts';
+
+/** Her welcome goes to everyone who joins: the page says so in what they agree to (C-136). */
+export const welcomeOn = (page: Page) =>
+  page.reaches.flows.list.some((f) => f.id === WAITLIST_WELCOME && f.status !== 'off');
 
 /** What the page shows now. */
 export function pageStateOf(page: Page): WaitlistPageState {
@@ -39,6 +44,10 @@ export function waitlistPageProps(
     reward: w.reward,
     moves: friends ? c.t('app.wlpage.moves.friends', { n: per }) : c.t('app.wlpage.moves.order'),
     state: pageStateOf(page),
+    // Their first name, beside the email; their place greets them by it (C-136).
+    firstName: w.returning ? '' : w.first,
+    onFirstName: (text) => dispatch({ type: 'waitlist-first', text }),
+    welcomes: welcomeOn(page),
     email: w.email,
     onEmail: (text) => dispatch({ type: 'waitlist-email', text }),
     onJoin: () => dispatch({ type: 'waitlist-join' }),

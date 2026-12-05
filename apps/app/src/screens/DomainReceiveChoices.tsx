@@ -3,9 +3,9 @@ import { Button, Text, TextField } from '@buffcore/ui';
 import { View } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
 import type { ReceiveProps, ReceiveWayId } from './DomainReceive.tsx';
-import { RecordWell } from './DomainRecord.tsx';
 import { DomainWays, type Way } from './DomainWays.tsx';
 import { StatusNote } from './ForwardStep.tsx';
+import { RecordWell } from './RecordLines.tsx';
 import { SplitKept } from './SplitKept.tsx';
 
 /**

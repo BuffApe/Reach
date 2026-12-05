@@ -9,6 +9,7 @@ import { MoreView } from '../apps/app/src/screens/MoreView.tsx';
 import { WorkspacesView } from '../apps/app/src/screens/WorkspacesView.tsx';
 import product from '../buffcore.config.ts';
 import { maya, siteProfile } from './data/maya.ts';
+import { fromServer } from './domain-store.ts';
 import type { Common, Dispatch } from './screen-common.ts';
 import type { Page } from './store.ts';
 import { moreWorkspace, workspaceItems } from './workspaces-props.ts';
@@ -32,8 +33,12 @@ function languages(): Option[] {
   });
 }
 
-/** Her own address, as home and More say it: connected, skipped for now, or not yet. */
-export function homeDomain(page: Page): 'none' | 'ready' | 'skipped' {
+/**
+ * Her own address, as home and More say it: connected, skipped for now, or not yet; or, on a
+ * server that sends only from its own address, from the server's address (C-144).
+ */
+export function homeDomain(page: Page): 'none' | 'ready' | 'skipped' | 'server' {
+  if (fromServer(page.domain)) return 'server';
   const s = page.domain.status;
   return s === 'ready' || s === 'skipped' ? s : 'none';
 }

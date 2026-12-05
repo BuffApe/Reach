@@ -57,6 +57,8 @@ export const alert = route({
   response: z.object({ ok: z.literal(true), told: z.number().int().min(0) }),
   name: 'alert',
   action: { risk: 'low' },
+  // A flow her product starts tells the team (C-135).
+  flow: true,
   description:
     "Buzz the team's phones because something needs them: a push that says only that, never the words of a message. Each member's own settings decide who it reaches (a kind they turned off, all alerts off, quiet hours); the same reference twice buzzes nobody the second time. Use it from a flow's alert step, or when a mention, a reminder or a sending pause comes due.",
   carries: ['content', 'contact'],

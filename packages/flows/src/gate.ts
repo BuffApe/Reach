@@ -5,7 +5,7 @@ import type { gateCheck } from './contract.ts';
 import { costOf } from './cost.ts';
 import { dailyStep, roomToday } from './daily.ts';
 import { GateDecisionEntity } from './entity.ts';
-import { kindOf } from './message.ts';
+import { kindOf, loopbackAllowed } from './message.ts';
 import { isPaused } from './pause.ts';
 import {
   ask,
@@ -75,7 +75,7 @@ async function stepsFor(ctx: Ctx, person: string, message: Checked, at: Date, sh
       : null;
   const next: (() => Step | null | Promise<Step | null>)[] = [
     fatigue,
-    () => contentStep(message),
+    () => contentStep(message, loopbackAllowed(ctx.app.env)),
     () => spam ?? null,
     () => postal ?? null,
     () => quietStep(known ?? NOBODY, kind, at),

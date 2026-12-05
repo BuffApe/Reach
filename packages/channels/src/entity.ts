@@ -113,8 +113,10 @@ export const DomainEntity = defineEntity({
     accountId: p.uuid().index(),
     name: p.text(),
     status: p.enum(DOMAIN_STATES).default('pending'),
-    /** The email service whose records it holds (C-097): SES, or a mail server that gives none. */
+    /** The email service whose records it holds (C-097): SES, or Resend or a mail server that give none. */
     service: p.enum(EMAIL_SERVICES).default('smtp'),
+    /** When its records were taken again (C-139); null for its first ones, whose hour counts from `createdAt`. */
+    recordsAt: p.datetime().nullable(),
     /** Mail to an address nobody made lands in Shared (C-101); off until the team turns it on. */
     catchAll: p.boolean().default(false),
     checkedAt: p.datetime().nullable(),

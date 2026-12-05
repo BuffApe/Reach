@@ -2,6 +2,7 @@ import { AppFrame, Page, TopBar } from '@buffcore/ui';
 import { useContext, useEffect } from 'react';
 import { ScrollView, View } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
+import { KeyboardSafe } from '../../../../design/components/KeyboardSafe.tsx';
 import { DockLift } from './dock-lift.ts';
 import { LoadState } from './LoadState.tsx';
 import { NetBanner, NetLine } from './NetBanner.tsx';
@@ -50,6 +51,8 @@ const holderOf = (p: ThreadViewProps) => ({
 
 /** Mail the AI filed (C-022): a notification nobody holds or answers until she puts it back. */
 const filed = (p: ThreadViewProps) => Boolean(p.ai?.sort?.filed);
+/** Nobody holds it or answers it here: Spam, filed, or her product's one email (C-137). */
+const unheld = (p: ThreadViewProps) => Boolean(p.spam || filed(p) || p.fromProduct);
 
 /** What floats over the thread: snooze, the phone's menu, the reminder, the reply's own, the file viewer. */
 function Sheets({ p, phone }: { p: ThreadViewProps; phone: boolean }) {
@@ -146,7 +149,7 @@ function Body({ p, phone }: { p: ThreadViewProps; phone: boolean }) {
  */
 function Dock({ p, phone }: { p: ThreadViewProps; phone: boolean }) {
   const lift = useContext(DockLift);
-  const shown = !(p.spam || filed(p));
+  const shown = !unheld(p);
   useEffect(() => {
     if (!shown) lift(0);
     return () => lift(0);
@@ -183,37 +186,42 @@ function Dock({ p, phone }: { p: ThreadViewProps; phone: boolean }) {
   );
 }
 
-/** A phone's thread: the whole screen, no tab bar; Spam has no holder bar and no menu. */
+/**
+ * A phone's thread: the whole screen, no tab bar; Spam has no holder bar and no menu. The docked
+ * composer stays above the keyboard while she writes.
+ */
 function PhoneThread({ p }: { p: ThreadViewProps }) {
-  const team = p.role !== 'watcher';
+  const more = p.role !== 'watcher' && !p.spam && !p.fromProduct;
   return (
     <>
-      <AppFrame
-        topBar={
-          <TopBar
-            width="narrow"
-            leading={<PhoneThreadBar person={p.person} onBack={p.onBack} />}
-            // More holds snooze and Done: at the bar's end edge, never beside the name (INBOX-09).
-            actions={team && !p.spam ? <ThreadMore onMore={() => p.onSheet('menu')} /> : undefined}
-          />
-        }
-        banner={
-          <>
-            {/* While the AI asks who it's for, its question stands in for the bar: nobody holds it. */}
-            {p.spam || filed(p) ? null : p.ai && asking(p) ? (
-              <AiForBar ai={p.ai} onHold={p.onHold} />
-            ) : (
-              <HolderBar {...holderOf(p)} address={p.address} />
-            )}
-            <NetBanner offline={p.offline} />
-          </>
-        }
-        actionBar={<Dock p={p} phone />}
-      >
-        <Page width="narrow" gap="space-3">
-          <Body p={p} phone />
-        </Page>
-      </AppFrame>
+      <KeyboardSafe>
+        <AppFrame
+          topBar={
+            <TopBar
+              width="narrow"
+              leading={<PhoneThreadBar person={p.person} onBack={p.onBack} />}
+              // More holds snooze and Done: at the bar's end edge, never beside the name (INBOX-09).
+              actions={more ? <ThreadMore onMore={() => p.onSheet('menu')} /> : undefined}
+            />
+          }
+          banner={
+            <>
+              {/* While the AI asks who it's for, its question stands in for the bar: nobody holds it. */}
+              {unheld(p) ? null : p.ai && asking(p) ? (
+                <AiForBar ai={p.ai} onHold={p.onHold} />
+              ) : (
+                <HolderBar {...holderOf(p)} address={p.address} />
+              )}
+              <NetBanner offline={p.offline} />
+            </>
+          }
+          actionBar={<Dock p={p} phone />}
+        >
+          <Page width="narrow" gap="space-3">
+            <Body p={p} phone />
+          </Page>
+        </AppFrame>
+      </KeyboardSafe>
       <Sheets p={p} phone />
     </>
   );
@@ -254,6 +262,7 @@ export function ThreadView(p: ThreadViewProps) {
       <ThreadHead
         {...holderOf(p)}
         spam={p.spam}
+        fromProduct={p.fromProduct}
         subject={p.subject}
         address={p.address}
         onSnooze={() => p.onSheet('snooze')}

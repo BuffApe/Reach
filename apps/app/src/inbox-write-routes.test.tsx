@@ -35,6 +35,7 @@ vi.mock('expo-router', () => ({
   usePathname: () => nav.pathname,
   useGlobalSearchParams: () => nav.search,
   Stack: () => <span>the stack</span>,
+  Slot: () => null,
 }));
 vi.mock('@buffcore/app-shell', () => ({
   useShell: () => ({ api: {} }),
@@ -543,6 +544,121 @@ describe('Drafts and Sent', () => {
     tap('Wen Zhao');
     expect(nav.push).toHaveBeenCalledWith('/inbox/wen?view=sent');
     expect(sdk.asked.some(([name]) => name === 'list_sent')).toBe(true);
+  });
+
+  it('lists what her product sent among the team’s, and opens it with no Reply box (C-137)', async () => {
+    nav.pathname = '/inbox/sent';
+    const reset = {
+      id: '0b6a1f0e-0000-4000-8000-000000000001',
+      personId: '0b6a1f0e-0000-4000-8000-0000000000aa',
+      template: { id: '0b6a1f0e-0000-4000-8000-0000000000bb', name: 'Password reset' },
+      to: 'Tomas Rivera',
+      from: 'hello@lumennotes.example',
+      subject: 'Reset your password',
+      body: 'Hi Tomas, here is your link.',
+      status: 'sent',
+      why: '',
+      balance: false,
+      messageId: null,
+      at: at(10),
+    };
+    sdk.answers.list_product_sends = { items: [reset] };
+    const first = await inbox('desktop');
+    expect(screen.getByText('Reset your password')).toBeTruthy();
+    expect(screen.getByText('From your product · Password reset')).toBeTruthy();
+    tap('Tomas Rivera');
+    expect(nav.push).toHaveBeenCalledWith(`/inbox/product-${reset.id}?view=sent`);
+    first.unmount();
+    nav.pathname = `/inbox/product-${reset.id}`;
+    nav.search = { view: 'sent' };
+    await inbox('desktop');
+    expect(screen.getAllByText('Hi Tomas, here is your link.').length).toBeGreaterThan(0);
+    // The thread's head names the line, so its entry names only the template (C-144).
+    expect(screen.getAllByText('From your product · Password reset').length).toBeGreaterThan(0);
+    expect(screen.queryByPlaceholderText(/Reply to/)).toBeNull();
+    // It is no conversation: nothing asks `conversations` for it.
+    expect(sdk.asked.some(([name]) => name === 'get_thread')).toBe(false);
+  });
+
+  describe('Sent by whom, and how Sent opens (C-144)', () => {
+    const teams = {
+      id: 'i1',
+      threadId: 'wen',
+      lineId: 'line-hello',
+      lineAddress: 'hello@lumennotes.example',
+      peer: 'wen@vendor.example',
+      name: 'Wen Zhao',
+      subject: 'The contract',
+      body: 'Attached.',
+      authorId: 'u1',
+      cc: [],
+      at: at(12),
+    };
+    const products = {
+      id: '0b6a1f0e-0000-4000-8000-000000000002',
+      personId: null,
+      template: { id: '0b6a1f0e-0000-4000-8000-0000000000bb', name: 'Password reset' },
+      to: 'Tomas Rivera',
+      from: 'hello@lumennotes.example',
+      subject: 'Reset your password',
+      body: 'Hi Tomas, here is your link.',
+      status: 'sent',
+      why: '',
+      balance: false,
+      messageId: null,
+      at: at(10),
+    };
+    /** The chip, "Sent by" then what it shows ("Sent by: Your team"); and one of its menu's choices. */
+    const chip = (shows: string) =>
+      fireEvent.click(screen.getByRole('button', { name: new RegExp(`^Sent by.*${shows}`) }));
+    const choose = (name: string) => fireEvent.click(screen.getByRole('radio', { name }));
+    beforeEach(() => {
+      nav.pathname = '/inbox/sent';
+      nav.search = {};
+      sdk.answers.list_sent = { items: [teams], nextCursor: null };
+      sdk.answers.list_product_sends = { items: [products] };
+    });
+
+    it('holds everything sent, and shows only her team’s or her product’s', async () => {
+      sdk.answers.get_sent_view = { opensOn: null };
+      await inbox('desktop');
+      expect(screen.getByText('The contract')).toBeTruthy();
+      expect(screen.getByText('Reset your password')).toBeTruthy();
+      chip('');
+      choose('Your product');
+      expect(screen.queryByText('The contract')).toBeNull();
+      expect(screen.getByText('Reset your password')).toBeTruthy();
+      chip('Your product');
+      choose('Your team');
+      expect(screen.getByText('The contract')).toBeTruthy();
+      expect(screen.queryByText('Reset your password')).toBeNull();
+    });
+
+    it('opens on the default she kept, and keeps or forgets it from the menu’s last row', async () => {
+      sdk.answers.get_sent_view = { opensOn: 'team' };
+      await inbox('desktop');
+      expect(screen.getByText('The contract')).toBeTruthy();
+      expect(screen.queryByText('Reset your password')).toBeNull();
+      chip('Your team');
+      // Checked: Sent opens this way. Unchecking makes Sent open on everything again.
+      const row = () => screen.getByRole('checkbox', { name: 'Open Sent like this each time' });
+      expect(row().getAttribute('aria-checked')).toBe('true');
+      fireEvent.click(row());
+      expect(sdk.mutate).toHaveBeenCalledWith('set_sent_view', { body: { opensOn: null } });
+      expect(row().getAttribute('aria-checked')).toBe('false');
+      choose('Your product');
+      chip('Your product');
+      fireEvent.click(row());
+      expect(sdk.mutate).toHaveBeenCalledWith('set_sent_view', { body: { opensOn: 'product' } });
+    });
+
+    it('offers no filter while Sent holds only one kind', async () => {
+      sdk.answers.get_sent_view = { opensOn: null };
+      sdk.answers.list_product_sends = { items: [] };
+      await inbox('desktop');
+      expect(screen.getByText('The contract')).toBeTruthy();
+      expect(screen.queryByText('Sent by')).toBeNull();
+    });
   });
 });
 

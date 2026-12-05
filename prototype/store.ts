@@ -9,7 +9,7 @@ import { type Funds, type FundsAction, noFunds } from './balance-store.ts';
 import { NOW } from './data/ledger.ts';
 import { site } from './data/maya.ts';
 import { askOf, type SendRec } from './data/sends.ts';
-import { type Domain, type DomainAction, noDomain } from './domain-store.ts';
+import { addressDone, type Domain, type DomainAction, noDomain } from './domain-store.ts';
 import { type Forward, type ForwardAction, noForward } from './forward-store.ts';
 import { isInbox, reduceInboxPage } from './inbox-page.ts';
 import { type Inbox, type InboxAction, noInbox } from './inbox-store.ts';
@@ -281,8 +281,9 @@ export function reduce(page: Page, action: Action): Page {
       if (page.profile === null) return { ...page, screen: 'website' };
       if (!emailOut(page.firstEmail)) return { ...page, screen: 'first-email' };
       if (page.people.total === 0) return { ...page, screen: 'import' };
-      // Skipped, it still sends only to her: her own address stays next (START-19).
-      if (page.domain.status !== 'ready') return { ...page, screen: 'domain' };
+      // Skipped, it still sends only to her: her own address stays next (START-19). On a server
+      // that sends from its own address, seeing that page is the step (C-144).
+      if (!addressDone(page.domain)) return { ...page, screen: 'domain' };
       // Everything is set: the next step is telling her beta users something (C-013).
       return { ...page, screen: 'reaches' };
     case 'signed-out':

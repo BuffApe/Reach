@@ -11,7 +11,7 @@ import { whenShort } from './screens/inbox-words.ts';
 import { SizeProvider } from './screens/size.tsx';
 
 const nav = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn() }));
-const copied = vi.hoisted(() => vi.fn(async () => true));
+const copied = vi.hoisted(() => vi.fn(async (_text: string) => true));
 const sdk = vi.hoisted(() => ({
   answers: {} as Record<string, unknown>,
   loading: false,
@@ -68,13 +68,19 @@ type Row = {
   who: string | null;
   said: Record<string, string> | null;
   test: boolean;
+  origin: 'product' | 'stripe' | 'waitlist';
   at: string;
+  email: string | null;
+  properties: Record<string, string | number | boolean>;
 };
 const event = (over: Partial<Row> & { id: string; name: string }): Row => ({
   who: 'Priya Nair',
   said: null,
   test: false,
+  origin: 'product',
   at: '2026-11-14T15:05:00.000Z',
+  email: 'priya@example.com',
+  properties: {},
   ...over,
 });
 const source = {
@@ -202,16 +208,92 @@ describe("Your product's events", () => {
     const { default: Sources } = await open();
     show(<Sources />);
     expect(screen.getByText('Lumen Notes app')).toBeTruthy();
-    // What happened, in words; then who, and what it said about email (START-18).
-    expect(screen.getByText('order paid')).toBeTruthy();
+    // What happened, in words; then who, and what it said about email (START-18). Each event's name is
+    // also where it says what it starts (C-135).
+    expect(screen.getAllByText('order paid').length).toBeGreaterThan(0);
     expect(screen.getByText('Dana Kim')).toBeTruthy();
-    expect(screen.getByText('email off')).toBeTruthy();
+    expect(screen.getAllByText('email off').length).toBeGreaterThan(0);
     expect(screen.getByText('Hana Okafor · asked us to stop')).toBeTruthy();
     expect(screen.getByText('Priya Nair · agreed')).toBeTruthy();
     // Said out loud that it knows nothing about email; texts aren't said in release 1.
     expect(screen.getByText("Hana Okafor · hasn't answered")).toBeTruthy();
     expect(screen.queryByText(/Texts/)).toBeNull();
     expect(screen.getByText(when('2026-11-14T18:30:00.000Z'))).toBeTruthy();
+  });
+
+  it('says what each event starts and which email waits, and opens the flow or the template (C-135)', async () => {
+    sdk.answers = {
+      ...sdk.answers,
+      list_flows: {
+        items: [
+          {
+            id: 'f1',
+            name: 'Receipt',
+            trigger: { kind: 'event', event: 'order_paid' },
+            state: 'on',
+          },
+          { id: 'f2', name: 'By hand', trigger: { kind: 'manual' }, state: 'on' },
+        ],
+      },
+      list_waiting: {
+        items: [
+          {
+            run: 'r1',
+            flow: { id: 'f1', name: 'Receipt' },
+            event: 'e1',
+            person: 'p1',
+            template: { id: 'tpl', name: 'Receipt email' },
+            name: 'order total',
+            at: '2026-11-18T09:12:05.000Z',
+          },
+        ],
+      },
+    };
+    const { default: Sources } = await open();
+    show(<Sources />);
+    fireEvent.click(screen.getByText('Receipt'));
+    expect(nav.push).toHaveBeenLastCalledWith('/flows/f1');
+    fireEvent.click(screen.getByText(/Receipt email/));
+    expect(nav.push).toHaveBeenLastCalledWith('/flows/templates/tpl');
+  });
+
+  it('shows the call that sends one email, from the reset no flow sends, filled from her events (C-137)', async () => {
+    const tpl = (id: string, name: string, purpose: string, usedBy: { id: string }[] = []) => ({
+      id,
+      name,
+      purpose,
+      channel: 'email',
+      usedBy,
+    });
+    sdk.answers = {
+      ...sdk.answers,
+      list_templates: {
+        templates: [
+          tpl('t1', 'Monthly notes', 'newsletter'),
+          tpl('t2', 'Receipt', 'transactional', [{ id: 'f1' }]),
+          tpl('t3', 'Password reset', 'transactional'),
+        ],
+      },
+      get_template: {
+        template: { id: 't3', current: 1 },
+        versions: [
+          {
+            n: 1,
+            subject: 'Reset your password',
+            body: 'Hi {first name}, {reset link}',
+            fallbacks: {},
+          },
+        ],
+      },
+    };
+    const { default: Sources } = await open();
+    show(<Sources />);
+    expect(screen.getByText('Send an email from your product')).toBeTruthy();
+    for (const button of screen.queryAllByText('Show the code')) fireEvent.click(button);
+    fireEvent.click(screen.getByRole('button', { name: 'Copy the call' }));
+    const call = String(copied.mock.calls.at(-1)?.[0]);
+    expect(call).toContain('Password reset');
+    expect(call).toContain('reset_link');
   });
 
   it('shows a test as a test, about nobody, and sends one', async () => {

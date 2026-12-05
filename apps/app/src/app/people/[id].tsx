@@ -1,5 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect } from 'react';
+import { threadPath } from '../../screens/inbox-paths.ts';
+import { productAt } from '../../screens/inbox-product.ts';
 import { PersonView } from '../../screens/PersonView.tsx';
 import { usePerson } from '../../screens/people.ts';
 import { usePersonRecent } from '../../screens/person-recent.ts';
@@ -29,7 +31,15 @@ export default function Person() {
       {...view}
       since={since}
       recent={
-        recent ? { ...recent, onOpen: (thread) => router.push(`/inbox/${thread}`) } : undefined
+        recent
+          ? {
+              ...recent,
+              // Her product's email opens where sent mail is read (C-137); a conversation in the inbox.
+              onOpen: (open) =>
+                router.push(productAt(open) ? threadPath(open, 'sent') : `/inbox/${open}`),
+              onAddMoney: () => router.push('/balance/add'),
+            }
+          : undefined
       }
       readOnly={readOnly}
       onBack={

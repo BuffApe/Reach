@@ -6,13 +6,13 @@ import { BUFFCORE_VERSION } from '@buffcore/server';
 import contacts from 'contacts-extension';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { FlowEntity, RunEntity, RunStepEntity } from './flow-entity.ts';
-import { advance } from './flow-run.ts';
 import migration from './migrations/0020-nudge-playbooks.ts';
 import { PlaybookTemplateEntity } from './playbook-entity.ts';
 import { SendPauseEntity } from './results-entity.ts';
 import flows from './server.ts';
 import { asTeammate, asWatcher, identity, seedTeam } from './test/members.ts';
 import { answered, nudgeConversations, told } from './test/nudge-conversations.ts';
+import { takeNow, wakeNow } from './test/product-flows.ts';
 import { messages, waitlistChannels } from './test/waitlist-channels.ts';
 import { wallet, welcomeWallet } from './test/welcome-wallet.ts';
 
@@ -62,8 +62,9 @@ describe('trial and onboarding nudges', () => {
     return res.json();
   };
   const em = () => test.app.orm.em.fork();
-  const event = async (name: string, person: string, over: object = {}) =>
-    (
+  // What her product sent is started by the worker's own job (C-135), not in the request.
+  const event = async (name: string, person: string, over: object = {}) => {
+    const id = (
       await ok(
         'POST',
         `${base}/contacts/events`,
@@ -77,22 +78,20 @@ describe('trial and onboarding nudges', () => {
         null,
       )
     ).personId as string;
+    await takeNow(test.app);
+    return id;
+  };
   const entry = (name: string, person: string) =>
     event(name, person, { consent: { email: 'agreed' } });
   const go = async (runId: string, time = true) => {
     const run = await em().findOneOrFail(RunEntity, { id: runId });
     if (time && run.nextAt && run.nextAt.getTime() > Date.now()) vi.setSystemTime(run.nextAt);
-    const ctx = test.app.ctx({ actor: null });
-    await ctx.em.transactional(async (em) =>
-      advance(
-        { ...ctx, em, extension: 'flows' },
-        {
-          run: run.id,
-          position: run.position,
-          why: run.nextAt ? 'time' : 'start',
-        },
-      ),
-    );
+    // A run her product started goes on only on the worker, as the flow (C-135).
+    await wakeNow(test.app, {
+      run: run.id,
+      position: run.position,
+      why: run.nextAt ? 'time' : 'start',
+    });
     return em().findOneOrFail(RunEntity, { id: runId });
   };
   const runOf = (flowId: string, subjectId: string) =>
@@ -148,13 +147,14 @@ describe('trial and onboarding nudges', () => {
       .playbook;
     expect(playbook.nudge.takenOver).toBe('Follow up after a trial ends');
     expect((await em().findOneOrFail(FlowEntity, { id: old })).state).toBe('paused');
-    expect((await go(oldRun.id)).state).toBe('waiting');
+    // The worker started it when it took the event (C-135): it waits its hour.
+    expect((await runOf(old, earlier)).state).toBe('waiting');
     await entry('trial_ended', 'Earlier');
     expect(await em().count(RunEntity, { flowId: playbook.flow })).toBe(0);
 
     const paid = await entry('trial_ended', 'Paid');
     const run = await runOf(playbook.flow, paid);
-    expect((await go(run.id)).state).toBe('waiting');
+    expect(run.state).toBe('waiting');
     expect((await runOf(playbook.flow, paid)).nextAt?.getTime()).toBe(Date.now() + 2 * 86400_000);
     await event('order_paid', 'Paid');
     expect((await go(run.id)).state).toBe('ended');
@@ -164,7 +164,6 @@ describe('trial and onboarding nudges', () => {
 
     const wrote = await entry('trial_ended', 'Replied');
     const replied = await runOf(playbook.flow, wrote);
-    await go(replied.id);
     const send = await em().findOneOrFail(RunStepEntity, { runId: replied.id, reason: 'sent' });
     expect(send.detail.message).toBeTruthy();
     answered.add(send.detail.message as string);
@@ -223,7 +222,7 @@ describe('trial and onboarding nudges', () => {
     );
     const ordinary = await entry('trial_ended', 'Ordinary');
     await entry('trial_ended', 'Offers');
-    for (const id of [offers, ordinary]) await go((await runOf(on.flow, id)).id);
+    // Each sent the first email when the worker took its event; the wait's end sends the second.
     for (const id of [offers, ordinary]) await go((await runOf(on.flow, id)).id);
     expect(mailTo('Offers').map((e) => e.subject)).toEqual([
       'Your trial has ended',
@@ -256,7 +255,8 @@ describe('trial and onboarding nudges', () => {
     const first = await runOf(p.flow, before);
     const second = await runOf(p.flow, held);
     const third = await runOf(p.flow, finished);
-    for (const r of [first, second, third]) await go(r.id);
+    // Each started its day's wait when the worker took its sign-up (C-135).
+    for (const r of [first, second, third]) expect(r.state).toBe('waiting');
     expect((await go(first.id)).state).toBe('ended');
     expect(mailTo('Before')).toEqual([]);
 

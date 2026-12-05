@@ -52,7 +52,7 @@ export async function startSplit(
   now = new Date(),
 ) {
   const domain = await domainOf(ctx, accountId, id);
-  const source = recordSourceInUse();
+  const source = await recordSourceInUse(ctx);
   if (domain.service !== source.service || !source.receive)
     throw refuse('channels.errors.noReceive');
   const rows = await recordsOf(ctx, domain.id);

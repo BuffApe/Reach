@@ -5,6 +5,7 @@ import {
   CONSENT_SOURCES,
   CONSENT_STATES,
   type ConsentChannel,
+  EVENT_ORIGINS,
   EVENT_SOURCE_STATUSES,
   type EventSays,
   IMPORT_ANSWERS,
@@ -229,13 +230,18 @@ export const EventSourceEntity = defineEntity({
     keyHint: p.text(),
     status: p.enum(EVENT_SOURCE_STATUSES),
     createdAt: p.datetime().onCreate(() => new Date()),
+    /** The member who made it (C-137); none for a key made before. */
+    createdBy: p.uuid().nullable(),
   },
 });
 
 /**
  * One event her product sent: its name, the person it was about (none for a test), what it said about
  * consent (as sent: `said` is null when it said nothing) and its properties, which are names and
- * short words, numbers and yes or no, never free text.
+ * short words, numbers and yes or no, never free text. Since C-136 an event may also come from Stripe
+ * (`sourceId` is then her connection's) or her waitlist (the waitlist's): `origin` says which, and `ref`
+ * is what makes it one from that source, so the same payment read twice through one connection is kept
+ * once. A new connection reads only what happens after it is made.
  */
 export const EventEntity = defineEntity({
   name: 'ContactsEvent',
@@ -251,6 +257,9 @@ export const EventEntity = defineEntity({
     test: p.boolean().default(false),
     at: p.datetime(),
     createdAt: p.datetime().onCreate(() => new Date()),
+    origin: p.enum(EVENT_ORIGINS).default('product'),
+    /** What makes it one (C-136): a payment's invoice or PaymentIntent, a Stripe event's ID; none from her product. */
+    ref: p.text().nullable(),
   },
 });
 

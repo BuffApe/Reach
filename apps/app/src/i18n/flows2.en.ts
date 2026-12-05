@@ -23,8 +23,12 @@ export default {
     'When you turn it on, anyone new who matches gets it. Until then it costs nothing.',
   'app.flows.matches.more': 'and {n} more',
   'app.flows.tell.you': 'Tells you with {how}',
+  // A step that tells her of a reply, in a flow a reply stops: both happen (C-144).
+  'app.flows.tell.you.reply': 'A reply stops it for them, and tells you with {how}',
   'app.flows.who.you': 'You',
   'app.flows.yourSentence': 'You said: “{sentence}”',
+  // The card of who is in it now (C-144), titled as the count over it says it.
+  'app.flows.people.now': 'In it now',
   'app.flows.people.finished': 'Finished',
   'app.flows.people.replied': 'Replied',
   // Who left early: the title, and why each one did under their name (SEND-08).
@@ -43,7 +47,7 @@ export default {
   'app.flows.audience.today':
     '{match, plural, =0 {Nobody matches today} one {# matches today} other {# match today}} · {skipped, plural, =0 {nobody skipped} one {# skipped: tap to see who and why} other {# skipped: tap to see who and why}}',
   'app.flows.why': '{name}: {why}',
-  'app.flows.quoted': '"{name}"',
+  'app.flows.quoted': '“{name}”',
   'app.flows.waitList':
     '{n, plural, =0 {no flow of yours} one {your flow {names}} other {your flows {names}}}',
   'app.ask.audience.consent': "Only people who haven't answered: never anyone who asked us to stop",

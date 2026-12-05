@@ -1,8 +1,7 @@
 // @vitest-environment node
 // The steps that act on a person and the team (C-067): tag, update and alert, against a real `contacts` and
 // a stand-in for `conversations`. Each is asked of the other package by key; one whose package is not there
-// is skipped and said; a run an event started has no member, so it is skipped as `noAccess` (friction 53).
-// Made-up people only.
+// is skipped and said; a run an event started runs as the flow on the worker (C-135). Made-up people only.
 
 import { defineProduct } from '@buffcore/config';
 import { route, zId } from '@buffcore/contracts';
@@ -19,6 +18,7 @@ import contacts from 'contacts-extension';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import flows from './server.ts';
+import { takeNow } from './test/product-flows.ts';
 
 const STRANGER = '01928c6e-0000-7000-8000-00000000dead';
 
@@ -350,9 +350,9 @@ describe('the steps that tag, update and alert', () => {
     }
   });
 
-  it('skips as noAccess in a run an event started, and still leaves the plain note', async () => {
-    // The product's event starts the run with no member behind it: `contacts` refuses (401), so the
-    // steps that ask it are skipped and the run goes on; the note asks no one.
+  it('tags and updates in a run an event started, as the flow that was turned on, and leaves the note', async () => {
+    // The product's event starts the run with no member behind it (C-135): the worker's job runs it
+    // as the flow, with what it was allowed when it was turned on, so `contacts` answers it.
     const flow = await runs(
       noInbox,
       [tag('beta'), update('name', 'Dana'), alert('A signup came in.')],
@@ -377,15 +377,15 @@ describe('the steps that tag, update and alert', () => {
       },
     });
     expect(sent.statusCode, sent.body).toBe(200);
-    await drainJobs(noInbox.app);
+    await takeNow(noInbox.app);
     const [row] = await noInbox.app.orm.em
       .fork()
       .execute<{ id: string }[]>(`select id from flows_run where flow_id = ?`, [flow]);
     const run = await seen(noInbox, row?.id as string);
     expect(run.state).toBe('done');
     expect(reasons(run)).toEqual([
-      ['tag', 'skipped', 'noAccess'],
-      ['update', 'skipped', 'noAccess'],
+      ['tag', 'done', 'tagged'],
+      ['update', 'done', 'updated'],
       ['alert', 'done', 'alertNoted'],
     ]);
   });

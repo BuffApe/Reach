@@ -8,6 +8,7 @@ import { NOW } from './data/ledger.ts';
 import { type PlaybookRec, playbooks, WEEK_MS } from './data/playbooks.ts';
 import { laterPlaybooks, PER_TEXT_CENTS } from './data/playbooks-later.ts';
 import { WELCOME_SENT, welcome } from './data/welcome.ts';
+import { readWaits } from './flows-timing-steps.ts';
 import { homePlaybook } from './playbook-home.ts';
 import { reachOf } from './playbooks-flow.ts';
 import { shell, tap } from './scene-kit.ts';
@@ -69,7 +70,8 @@ export const detail = (p: PlaybookRec) => {
     name: p.name,
     line: p.line,
     status: p.later ? 'later' : 'ready',
-    steps: p.steps,
+    // Its waits read back as a flow's do (C-138).
+    steps: readWaits(p.id, p.steps, commonFor()),
     summary: `${reach.short} · about ${rate} an email · every send checked`,
     who: reach.who,
     words: p.words,

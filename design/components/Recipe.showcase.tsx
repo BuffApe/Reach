@@ -1,4 +1,5 @@
 import { useT } from '@buffcore/i18n/react';
+import { Text } from '@buffcore/ui';
 import { Recipe, type RecipeProps, type RecipeStep } from './Recipe.tsx';
 import { Board, noop, State } from './ShowcaseKit.showcase.tsx';
 
@@ -96,6 +97,16 @@ export function RecipeShowcase() {
       </State>
       <State caption={t('design.state.recipe.locked')}>
         <Recipe {...base} locked />
+      </State>
+      <State caption={t('design.state.recipe.underStart')}>
+        <Recipe
+          {...base}
+          underStart={
+            <Text variant="body-sm" weight="medium" color="text-body">
+              {word('stops')}
+            </Text>
+          }
+        />
       </State>
       <State caption={t('design.state.recipe.choice')}>
         <Recipe {...base} steps={withProblem('choice')} fromSentence onConfirm={noop} />

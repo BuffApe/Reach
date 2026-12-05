@@ -8,6 +8,7 @@ import {
   type WaitlistEntry,
   WaitlistEntryEntity,
 } from './waitlist-entity.ts';
+import { oneLine, recordJoined } from './waitlist-joined.ts';
 import { queueWaitlistMail } from './waitlist-mail.ts';
 import { confirmInLine, INVITE_MS, signupReason } from './waitlist-rank.ts';
 import {
@@ -56,6 +57,7 @@ function positionOf(ctx: Ctx, list: Waitlist, row: WaitlistEntry) {
         friends: row.friends,
         moved: row.placesMoved,
         url: linkOf(ctx, list, 'ref', row.referral),
+        firstName: row.firstName,
       }
     : null;
 }
@@ -121,12 +123,14 @@ export async function signUp(
   list: Waitlist,
   input: {
     email: string;
+    firstName?: string | undefined;
     ref?: string | undefined;
     device?: string | undefined;
     company?: string | undefined;
   },
 ) {
   const { accountId } = list;
+  const firstName = oneLine(input.firstName ?? '');
   const response = { receipt: randomUUID() };
   if (input.company?.trim()) return { ...response, state: 'sent' as const };
   const state = await publicState(ctx, list);
@@ -160,6 +164,7 @@ export async function signUp(
   const referrer = input.ref ? await byToken(ctx, list, 'referral', input.ref) : null;
   const row = newEntry(ctx, list, {
     email,
+    firstName,
     device,
     reason: signupReason(email, deviceCount, recentCount),
     referrerId: referrer?.confirmedAt ? referrer.id : null,
@@ -183,6 +188,8 @@ async function confirm(
   confirmInLine(line, row, row.referrerId ?? null, list.moveByFriends);
   setPositions(line);
   newMilestone(list, line.length, now);
+  // A place exists only now: they are a person, and `waitlist_joined` starts what is on for it (C-136).
+  await recordJoined(ctx, list, row);
   return 'confirmed';
 }
 

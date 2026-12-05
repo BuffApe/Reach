@@ -14,8 +14,8 @@ import {
   sendOpen,
   step,
   tells,
+  tellsOnReply,
   todayFor,
-  waits,
   welcomeSend,
   withOpen,
 } from './scenes-flow-parts.ts';
@@ -27,7 +27,7 @@ import {
 const recipe = () => [
   step('when', 'when', 'A trial ends without paying'),
   step('mail', 'do', 'Send the first email', endedSend, { canPreview: true }),
-  step('wait', 'do', 'Wait two days', waits),
+  step('wait', 'do', 'Then, 2 days later'),
   step('mail-2', 'do', 'Send the second email', followSend, { canPreview: true }),
   step('tell', 'do', 'Tell me', tells),
 ];
@@ -116,7 +116,7 @@ const group = (id: string, title: string, names: string[], total: number, from: 
   rest: moreNames(total - names.length, names, from),
 });
 const whereOf = (x: FlowPerson): string => {
-  if (x.state === 'held') return `Held · no ${trial.holdVar ?? ''} yet, so the email waits`;
+  if (x.state === 'held') return `Held · no ${trial.holdVar ?? ''} yet`;
   const at = new Date(x.at ?? '');
   const day = new Intl.DateTimeFormat('en-US', { weekday: 'long' }).format(at);
   const time = new Intl.DateTimeFormat('en-US', { timeStyle: 'short' }).format(at);
@@ -208,7 +208,7 @@ export const flowNewScenes: Scene[] = [
     steps: [
       step('when', 'when', 'Someone joins your list'),
       step('mail', 'do', 'Send the Welcome email', welcomeSend, { canPreview: true }),
-      step('tell', 'do', 'Tell me if they reply', tells),
+      step('tell', 'do', 'Tell me if they reply', tellsOnReply),
     ],
     matches: match(0, 'Anyone who signs up from now on', []),
     ...already('Welcome new people', 0),

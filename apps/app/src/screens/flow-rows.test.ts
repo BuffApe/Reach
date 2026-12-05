@@ -17,6 +17,10 @@ const t = createI18n({ catalogs: [{ en, es }], locale: 'en' }).forLocale('en');
 const choices: Choices = {
   events: [{ id: 'signed_up', name: 'Someone joins' }],
   messages: [{ id: 'welcome', subject: 'Welcome', body: 'Hi.\nSecond line.' }],
+  templates: [
+    { id: 'tpl-mail', name: 'Receipt', purpose: 'transactional', channel: 'email', opening: 'Hi.' },
+    { id: 'tpl-text', name: 'Code', purpose: 'support', channel: 'text', opening: 'Your code' },
+  ],
 };
 const send = (body: string): Step => ({
   kind: 'send',
@@ -104,7 +108,17 @@ describe('the rows of a recipe', () => {
     expect(built[1]?.settings[0]).toMatchObject({ id: 'wait', selected: '3d' });
     // A send step's whole email, for the recipe to show its opening with its variables as chips.
     expect(built[2]).toMatchObject({ body: 'Hi.\nSecond line.', detail: 'By Email' });
-    expect(built[2]?.settings[0]).toMatchObject({ id: 'message', selected: '' });
+    // Her templates first, then the emails Reach wrote under their own head (C-135).
+    expect(built[2]?.settings[0]).toMatchObject({
+      id: 'template',
+      label: 'Your templates',
+      rows: true,
+      options: [{ id: 'tpl-mail', label: 'Receipt' }],
+      selected: '',
+      more: { label: 'Written by Reach', options: [{ id: 'welcome', label: 'Welcome' }] },
+    });
+    built[2]?.settings[0]?.onSelect('tpl-mail');
+    expect(onSet).toHaveBeenLastCalledWith('step-1', 'template', 'tpl-mail');
     expect(built[3]).toMatchObject({ detail: 'Look', settings: [] });
     expect(built[4]?.detail).toBeUndefined();
     expect(built[5]?.settings).toEqual([]);
@@ -118,7 +132,7 @@ describe('the rows of a recipe', () => {
     expect(onSet).toHaveBeenLastCalledWith('when', 'start', 'manual');
   });
 
-  it('says only how a send goes when it uses a template, which has no words of its own', () => {
+  it('says only how a send goes when it uses a template it does not know, which has no words of its own', () => {
     const { rows: built } = rows(
       [
         {
@@ -135,6 +149,20 @@ describe('the rows of a recipe', () => {
     );
     expect(built[1]).toMatchObject({ detail: 'By Email' });
     expect(built[1]?.body).toBeUndefined();
+  });
+
+  it('names one of her templates a send uses, shows the start of its words, and has it chosen (C-135)', () => {
+    const { rows: built } = rows(
+      [
+        {
+          kind: 'send',
+          settings: { channel: 'email', transactional: true, subject: '', template: 'tpl-mail' },
+        } as Step,
+      ],
+      { kind: 'manual' },
+    );
+    expect(built[1]).toMatchObject({ title: 'Send "Receipt"', body: 'Hi.', detail: 'By Email' });
+    expect(built[1]?.settings[0]).toMatchObject({ selected: 'tpl-mail' });
   });
 
   it('keeps a time as it is, a wait of another length unchosen, and an email whole', () => {

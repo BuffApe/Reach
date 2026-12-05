@@ -3,6 +3,7 @@ import { Banner, Button, Text, TextField } from '@buffcore/ui';
 import { View } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
 import { Card } from '../../../../design/components/Card.tsx';
+import { WritingField } from '../../../../design/components/WritingField.tsx';
 import { EmailPreview, type EmailPreviewProps } from './EmailPreview.tsx';
 import { Audience, type FlowAudience } from './FlowAudience.tsx';
 import { FailedToast } from './failed.tsx';
@@ -99,7 +100,7 @@ export function TopicView(p: TopicViewProps) {
   ) : (
     <Card title={t('app.topic.words')}>
       <TextField label={t('app.topics.name')} value={p.editName} onChange={p.onName} />
-      <TextField
+      <WritingField
         label={t('app.topics.about')}
         value={p.editAbout}
         onChange={p.onAbout}
@@ -120,6 +121,8 @@ export function TopicView(p: TopicViewProps) {
   );
   return (
     <PageFrame
+      // Its words stay above the keyboard while she changes them (C-134).
+      writing={!p.readOnly}
       title={p.title}
       onBack={p.onBack}
       load={p.load}

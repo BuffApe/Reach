@@ -117,6 +117,12 @@ export const liveProvider = (keys: StripeSettings): StripeProvider => ({
     return found;
   },
 
+  // Only a GET on Stripe's own API, with her read-only token.
+  read: (ctx, token, path) =>
+    path.startsWith('/v1/')
+      ? call(ctx, { url: `${API}${path}`, key: token })
+      : Promise.resolve(null),
+
   async revoke(ctx, account) {
     const got = await call(ctx, {
       method: 'POST',

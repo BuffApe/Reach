@@ -3,13 +3,17 @@ import { readFileSync } from 'node:fs';
 import { runSeeds } from '@buffcore/db';
 import { AccountMember } from '@buffcore/modules/identity';
 import { actAs, createProductTestApp, drainJobs, type TestApp } from '@buffcore/modules/testing';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import type { App } from '@buffcore/server';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { people } from '../../../../../prototype/data/people.ts';
 import composition from '../../app.ts';
 import { ask } from './call.ts';
 import { refuseUnlessSimulated } from './guard.ts';
+import { everyoneAt } from './people.ts';
+import { afternoonZone, READER_EMAIL } from './reader.ts';
 import { seedDesk } from './seed.ts';
 import { threads } from './threads.ts';
+import { followable, makeUpdate, UPDATE_FROM } from './update.ts';
 import { ACCOUNT_ID, ownerActor } from './workspace.ts';
 
 /** The desk queues eleven AI sorts and the update's sends; on a busy computer they need more than drainJobs' default 10 s (the hooks allow 60 s). */
@@ -185,6 +189,37 @@ describe('the desk seed', () => {
     });
   });
 
+  // The unsubscribe journey reads this reader's copy: it goes from her own ready domain (Q7 sends the
+  // shared address only to herself) and reaches them at any hour, quiet hours kept for everyone else.
+  it('sends the update from her own address, and reaches the journey’s reader whatever the hour', async () => {
+    const { updates } = await get('/v1/ext/flows/updates');
+    const { update } = await get(`/v1/ext/flows/updates/${updates[0].id}`);
+    const lines = (await get('/v1/ext/channels/lines?limit=100')).items;
+    expect(lines.find((one: { id: string }) => one.id === update.lineId)?.address).toBe(
+      UPDATE_FROM,
+    );
+    expect(t.app.outbox.map((mail) => mail.to)).toContain(READER_EMAIL);
+    const reader = (await peopleOf()).find((one: { email: string }) => one.email === READER_EMAIL);
+    expect(reader).toBeTruthy();
+  });
+
+  it('puts the journey’s reader where it is early afternoon, whatever the hour', () => {
+    for (let hour = 0; hour < 24; hour += 1) {
+      const at = new Date(Date.UTC(2026, 11, 3, hour, 30));
+      const local = Number(
+        new Intl.DateTimeFormat('en-US', {
+          timeZone: afternoonZone(at),
+          hour: 'numeric',
+          hourCycle: 'h23',
+        }).format(at),
+      );
+      expect(local, `at ${hour}:30 UTC`).toBeGreaterThanOrEqual(12);
+      expect(local, `at ${hour}:30 UTC`).toBeLessThanOrEqual(14);
+    }
+    const reader = everyoneAt(new Date()).find((one) => one.email === READER_EMAIL);
+    expect(reader?.zone.from).toBe('file');
+  });
+
   it('gives Home nothing left to ask for, with her balance drawn from the starter credit', async () => {
     const next = await get('/v1/ext/reach/setup/next');
     expect(next).toMatchObject({ siteRead: true, emailSent: true, domain: 'ready' });
@@ -197,22 +232,51 @@ describe('the desk seed', () => {
   });
 });
 
-/** Where the app's address is not https (development on localhost), Reach holds the update back itself. */
+/**
+ * C-139: on this machine's own http address the gate takes the unsubscribe link in development and
+ * tests, so the update goes out there too; anywhere else that is not https, Reach holds it back.
+ */
 describe('the desk seed on a development address', () => {
   let t: TestApp;
   beforeAll(async () => {
-    t = await createProductTestApp(composition);
+    t = await createProductTestApp(composition, { env: { APE_APP_URL: 'http://localhost:8081' } });
     await runSeeds(t.app.orm.em.fork(), 'desk', t.app.seedSets(), t.app);
     await drainJobs(t.app, { timeoutMs: DRAIN_MS });
   });
   afterAll(async () => t?.close());
 
-  it('leaves the update as the draft she would approve, and sends nothing', async () => {
+  it('sends the update on localhost, as it would on https', async () => {
     const answer = await t.server.inject({
       url: '/v1/ext/flows/updates',
       headers: actAs(ownerActor),
     });
     expect(answer.statusCode, answer.body).toBe(200);
-    expect(answer.json().updates).toMatchObject([{ status: 'draft' }]);
+    expect(['scheduled', 'sending', 'sent']).toContain(answer.json().updates[0].status);
+  });
+
+  it('leaves the update a draft where the link cannot be followed, and says so in the log', async () => {
+    const warn = vi.fn();
+    const elsewhere = Object.create(t.app, {
+      env: { value: { ...t.app.env, APE_APP_URL: 'http://reach.example' } },
+      log: { value: { ...t.app.log, warn } },
+    }) as App;
+    const em = t.app.orm.em.fork();
+    await makeUpdate(elsewhere, em, ownerActor);
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('left the update as a draft'));
+    const answer = await t.server.inject({
+      url: '/v1/ext/flows/updates',
+      headers: actAs(ownerActor),
+    });
+    expect(answer.json().updates.map((u: { status: string }) => u.status)).toContain('draft');
+  });
+
+  it('holds it back on any other http address, and on localhost outside development and tests', () => {
+    const at = (APE_APP_URL: string, APE_ENV = 'development') =>
+      followable({ APE_APP_URL, APE_ENV });
+    expect(at('https://reach.example', 'production')).toBe(true);
+    expect(at('http://127.0.0.1:8081', 'test')).toBe(true);
+    expect(at('http://[::1]:8081')).toBe(true);
+    expect(at('http://reach.example')).toBe(false);
+    expect(at('http://localhost:8081', 'staging')).toBe(false);
   });
 });

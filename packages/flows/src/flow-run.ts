@@ -1,13 +1,15 @@
 import type { Ctx, JobDef } from '@buffcore/server';
-import { type Run, RunEntity, RunStepEntity } from './flow-entity.ts';
+import { FlowEntity, type Run, RunEntity, RunStepEntity } from './flow-entity.ts';
 import { runKind } from './flow-kinds.ts';
 import { queueRun, type Wake, wakePayload } from './flow-queue.ts';
 import { beginScheduled } from './flow-scheduled.ts';
 import type { Outcome } from './flow-step.ts';
+import { handOff, systemContext, systemJob, systemRun } from './flow-system.ts';
 import { RUN_JOB, type StepKind, type StepReason, type StepResult } from './flow-vocabulary.ts';
 import { nudgeContext, nudgeRun, nudgeStop } from './nudge-run.ts';
 import { BETA_JOINED } from './once-vocabulary.ts';
-
+import { stopFor } from './run-stop.ts';
+import { stopsOf, UNSUBSCRIBED } from './stop-rules.ts';
 import { archivedSteps, stepsFor } from './welcome-recipe.ts';
 import { welcomeContext } from './welcome-run.ts';
 
@@ -36,6 +38,12 @@ function record(
   });
 }
 
+/** The context a product-started run's steps act with: its flow's activation, or none without one. */
+async function asProduct(ctx: Ctx, run: Run) {
+  const flow = await ctx.em.findOne(FlowEntity, { id: run.flowId, accountId: run.accountId });
+  return flow ? systemContext(ctx, flow, run) : null;
+}
+
 /** What a wait step says when it wakes: its time came, it gave up waiting for an event, or the event came. */
 const wokenReason = (why: Wake['why'], waitedForEvent: boolean): StepReason =>
   why === 'event' ? 'waitedEvent' : waitedForEvent ? 'waitTimedOut' : 'waitedTime';
@@ -50,8 +58,13 @@ export async function advance(ctx: Ctx, given: unknown) {
   const run = await ctx.em.findOne(RunEntity, { id: wake.run });
   if (!run || run.position !== wake.position) return;
   if (run.state !== 'running' && !(run.state === 'waiting' && wake.why !== 'start')) return;
+  // A run her product started acts as the product, only from the worker's own job (C-135): woken
+  // from a request or a member's job, it is handed on to it.
+  const product = systemRun(run);
+  if (product && !systemJob(ctx)) return handOff(ctx, run, wake);
   const nudge = nudgeRun(run);
-  const acting = nudge ? await nudgeContext(ctx, run) : await welcomeContext(ctx, run);
+  const gated = nudge ? await nudgeContext(ctx, run) : await welcomeContext(ctx, run);
+  const acting = gated && product ? await asProduct(ctx, run) : gated;
   const retriesNeedNewJobs =
     nudge ||
     run.data.welcome === 'yes' ||
@@ -67,6 +80,10 @@ export async function advance(ctx: Ctx, given: unknown) {
   // A run put on a flow's time starts by the flow's say-so now, not as it was when it was put there.
   if (wake.why === 'scheduled' && !(await beginScheduled(ctx, run, new Date()))) return;
   const steps = archivedSteps(run.data.welcomePlan, await stepsFor(ctx, run.flowId));
+  // Its stop rules as they are now (C-138): a change reaches the people in it from their next step.
+  const rules = stopsOf(
+    (await ctx.em.findOne(FlowEntity, { id: run.flowId, accountId: run.accountId })) ?? {},
+  );
   // Only a wait step is woken: a run's first go (`start`, or `scheduled` when its time came) is not a wake.
   let waking = wake.why === 'time' || wake.why === 'event';
   for (;;) {
@@ -81,15 +98,20 @@ export async function advance(ctx: Ctx, given: unknown) {
     let outcome: Outcome;
     if (kept) outcome = { do: 'next', result: 'done', reason: kept.reason };
     else if (waking && step.kind === 'wait') {
-      const settings = step.settings as { event?: string };
+      // Whether the event it waited for came is kept with the step (C-138), for a Decide after it.
+      const { event } = step.settings as { event?: string };
       outcome = {
         do: 'next',
         result: 'done',
-        reason: wokenReason(wake.why, settings.event !== undefined),
+        reason: wokenReason(wake.why, event !== undefined),
+        ...(event ? { detail: { event } } : {}),
       };
     } else {
       const given = { ctx: acting, accountId: run.accountId, run, step, now, steps };
-      outcome = (nudge ? await nudgeStop(given) : undefined) ?? (await runKind(given));
+      outcome =
+        (await stopFor(given, rules, nudge)) ??
+        (nudge ? await nudgeStop(given) : undefined) ??
+        (await runKind(given));
     }
     waking = false;
     if (outcome.do === 'wait') {
@@ -121,11 +143,12 @@ export async function advance(ctx: Ctx, given: unknown) {
         typeof id === 'string' ? { ...outcome.detail, playbookStep: id } : outcome.detail;
       record(ctx, run, step.kind, result, outcome.reason, detail, now, template);
     }
+    const why = outcome.reason === 'gateSkipped' ? (outcome.detail?.why ?? '') : '';
     const deniedUpdates =
       (run.data.welcome === 'yes' || (nudge && step.settings.topic === 'updates')) &&
-      outcome.reason === 'gateSkipped' &&
-      outcome.detail?.why?.startsWith('consent');
-    if (outcome.do === 'end' || deniedUpdates) {
+      why.startsWith('consent');
+    // They asked to stop: every flow ends for them, always (C-138).
+    if (outcome.do === 'end' || deniedUpdates || UNSUBSCRIBED.includes(why)) {
       Object.assign(run, { state: 'ended', endedAt: now, nextAt: null, waitEvent: null });
       return;
     }

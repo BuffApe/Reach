@@ -141,6 +141,7 @@ export default {
     "When someone's trial ends without paying, email them twice, then tell me.",
   'design.recipe.make': 'Make the steps',
   'design.recipe.cannotMake': "We couldn't turn that into steps. Try saying it another way.",
+  'design.recipe.stops': 'Stops when they reply or pay',
   'design.state.recipe.empty': 'Empty',
   'design.state.recipe.sentence': 'Made from a sentence',
   'design.state.recipe.edited': 'Edited',
@@ -150,4 +151,5 @@ export default {
   'design.state.recipe.unclear': 'A step could not be understood',
   'design.state.recipe.working': 'Making the steps',
   'design.state.recipe.cannot': 'The sentence could not be used',
+  'design.state.recipe.underStart': 'When it stops, under what starts it',
 } satisfies Record<string, string>;

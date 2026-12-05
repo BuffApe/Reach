@@ -24,16 +24,23 @@ function dayOf(iso: string): number {
 
 const daysAgo = (iso: string, now: string) => dayOf(now) - dayOf(iso);
 
-const fmt = (c: Common, iso: string, o: Intl.DateTimeFormatOptions) =>
+/** Her language and her words: all a time needs, so pages that aren't the inbox's say it the same. */
+type Said = Pick<Common, 't' | 'locale'>;
+
+const fmt = (c: Pick<Common, 'locale'>, iso: string, o: Intl.DateTimeFormatOptions) =>
   new Intl.DateTimeFormat(c.locale, { timeZone: zone, ...o }).format(new Date(iso));
 
-const time = (c: Common, iso: string) => fmt(c, iso, { hour: 'numeric', minute: '2-digit' });
+const time = (c: Pick<Common, 'locale'>, iso: string) =>
+  fmt(c, iso, { hour: 'numeric', minute: '2-digit' });
 
 /** The clock time alone ("8:10 AM"), for a note under an email of the same day. */
 export const clockOf = time;
 
-/** A row's time: the time today, "Yesterday", the weekday this week, else the date. */
-export function rowTime(c: Common, iso: string, now: string): string {
+/**
+ * A row's time: the time today, "Yesterday", the weekday this week, else the date. A person's
+ * Recent says an email her product sent this way, from the inbox's now, as Sent does (C-144).
+ */
+export function rowTime(c: Said, iso: string, now: string): string {
   const d = daysAgo(iso, now);
   if (d <= 0) return time(c, iso);
   if (d === 1) return c.t('app.inbox.yesterday');

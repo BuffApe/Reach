@@ -1,6 +1,7 @@
 import type { Ctx } from '@buffcore/server';
 import { FlowEntity, type Run } from './flow-entity.ts';
 import { startRun } from './flow-start.ts';
+import { wordsOf } from './run-data.ts';
 import type { TimeSettings } from './trigger-settings.ts';
 import { nextTime, type Occurrence } from './trigger-time.ts';
 
@@ -24,7 +25,7 @@ export async function beginScheduled(ctx: Ctx, run: Run, now: Date): Promise<boo
   const settings = flow.triggerSettings as TimeSettings;
   if (settings.when.kind !== 'weekly') return true;
   // A weekly run always has its zone (put there when the person was put on) and the time it came for.
-  const next = nextTime(settings, run.data.zone as string, run.nextAt as Date, run.data);
+  const next = nextTime(settings, run.data.zone as string, run.nextAt as Date, wordsOf(run.data));
   // A week always has a next: the same day next week.
   await startRun(ctx, flow, {
     subject: { kind: run.subjectKind, id: run.subjectId },

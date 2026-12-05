@@ -9,11 +9,13 @@ import type { TemplateFacts, TemplateVariable } from '../apps/app/src/screens/Te
 import { spentText } from './cost-words.ts';
 import { perEmail, SEND_CENTS, UPDATE, WORKSPACE_START } from './data/facts.ts';
 import type { FlowRec } from './data/flows.ts';
-import { sourceOf, type TemplateRec, variablesOf } from './data/templates.ts';
+import type { TemplateRec } from './data/templates.ts';
 import { flowsNow, inItNow } from './flow-now.ts';
-import { ago } from './flows-screens.tsx';
+import { ago } from './flow-props.ts';
 import type { Common } from './screen-common.ts';
+import { lastWith } from './send-one-props.ts';
 import type { Page } from './store.ts';
+import { sourceFor, varsOf } from './template-vars.ts';
 import type { Tpl } from './templates-store.ts';
 
 const names = (c: Common, list: readonly string[]) =>
@@ -42,14 +44,19 @@ export function usedNames(page: Page, c: Common, id: string): string {
     : c.t('app.tpl.usedBy.none');
 }
 
-/** What saving changes, before she saves: the flows that use it and who is already waiting in them. */
+/**
+ * What saving changes, before she saves: the flows that use it and who is already waiting in them,
+ * and on one her product can send (C-137), what its call sends too.
+ */
 export function saveNote(page: Page, c: Common, x: TemplateRec): string {
   const flows = flowsUsing(page, x.id);
-  if (flows.length === 0) return c.t('app.tpl.saveNote.none');
+  const call = x.purpose === 'transactional';
+  if (flows.length === 0) return c.t(call ? 'app.tpl.saveNote.callOnly' : 'app.tpl.saveNote.none');
   const list = names(
     c,
     flows.map((f) => f.name),
   );
+  if (call) return c.t('app.tpl.saveNote.call', { flows: list });
   if (x.trigger) return c.t('app.tpl.saveNote.product', { flows: list });
   // Only who is in it now: not those who replied, or who left by its rule.
   const waiting = flows.reduce((n, f) => n + inItNow(f), 0);
@@ -72,10 +79,24 @@ export function heldText(page: Page, c: Common, id: string, name: string | undef
   });
 }
 
+/** Her product sent it with one call (C-137): connected, and how long ago its newest went. */
+function calledFrom(page: Page, x: TemplateRec) {
+  const at = page.sent
+    .filter((s) => s.template === x.id && s.from === 'product')
+    .reduce((a, s) => (s.at > a ? s.at : a), '');
+  if (!at) return undefined;
+  return {
+    connected: true,
+    agoMinutes: Math.round((Date.parse(page.now) - Date.parse(at)) / 60_000),
+  };
+}
+
 /** Who gets it and when, whether her product is connected and when it last told us, and the cost. */
 export function factsOf(page: Page, c: Common, x: TemplateRec): TemplateFacts | undefined {
   if (!x.trigger) return undefined;
-  const src = flowsUsing(page, x.id).find((f) => f.transactional)?.source ?? x.link;
+  // Her product calling it (C-137) connects it, as of its newest send.
+  const src =
+    flowsUsing(page, x.id).find((f) => f.transactional)?.source ?? calledFrom(page, x) ?? x.link;
   const connected = src?.connected ?? false;
   const minutes = src?.agoMinutes;
   const link = !connected
@@ -83,18 +104,20 @@ export function factsOf(page: Page, c: Common, x: TemplateRec): TemplateFacts | 
     : minutes === undefined
       ? c.t('app.tpl.link.noneYet')
       : c.t('app.tpl.link.on', { when: ago(minutes, c) });
+  // This template's own sends since the workspace began, her product's included (C-137).
+  const sent = lastWith(x.last, x.id, page.sent)?.count ?? 0;
   return {
     who: c.t(`app.tpl.who.${x.id}`),
     link,
     connected,
-    // This template's own sends since the workspace began: a reset talks about resets.
+    // A reset talks about resets.
     cost: c.t('app.tpl.cost', {
       rate: perEmail(c.locale),
       sendCost: c.money(SEND_CENTS),
       // Her update, to the beta users who agreed: the same count the card says.
       people: c.fmt(UPDATE.agreed),
-      count: x.last?.count ?? 0,
-      spent: spentText(x.last?.count ?? 0, c),
+      count: sent,
+      spent: spentText(sent, c),
       start: formatDate(c.locale, WORKSPACE_START, { dateStyle: 'medium' }),
       balance: c.money(page.balance),
       zero: c.money(0),
@@ -102,17 +125,28 @@ export function factsOf(page: Page, c: Common, x: TemplateRec): TemplateFacts | 
   };
 }
 
-/** The variables in her words, each with where its value comes from; an empty one with a word to use counts as filled. */
-export function variablesNow(s: Tpl, c: Common): TemplateVariable[] {
-  const word = s.fallback.trim();
-  return variablesOf(`${s.subject} ${s.body}`).map((v) => {
-    const source = sourceOf(v.name);
+/**
+ * The variables in her words, each with where its value comes from and its own fallback (C-135);
+ * an empty one with a fallback counts as filled, with the fallback as its value. On a template her
+ * product sends with one call, a value its product gives comes from that call (C-144).
+ */
+export function variablesNow(
+  s: Tpl,
+  c: Common,
+  trigger?: TemplateRec['trigger'],
+): TemplateVariable[] {
+  const call = trigger === 'api' || trigger === 'sdk';
+  return varsOf(`${s.subject} ${s.body}`).map((v) => {
+    const given = sourceFor(v.name);
+    const source = call && given === 'event' ? 'call' : given;
+    const word = (s.fallback[v.name] ?? '').trim();
     const used = v.state === 'empty' && word !== '';
     return {
       name: v.name,
       state: used ? 'filled' : v.state,
       value: used ? word : v.value,
       source: source ? c.t(`app.tpl.source.${source}`) : undefined,
+      fallback: s.fallback[v.name] ?? '',
     };
   });
 }

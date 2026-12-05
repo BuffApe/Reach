@@ -5,7 +5,6 @@ import type { ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { Composer, type ComposerProps } from '../../../../design/components/Composer.tsx';
 import { ToastHost } from '../../../../design/components/Toast.tsx';
-import { rowsFor } from '../../../../design/composer/Docked.tsx';
 import { inboxPropsOf } from '../../../../prototype/inbox-props.ts';
 import { type InboxState, playInbox, scripts } from '../../../../prototype/inbox-scripts.ts';
 import type { InboxAction } from '../../../../prototype/inbox-store.ts';
@@ -59,21 +58,38 @@ const sheet: ComposerProps = {
   },
 };
 
-describe('the phone’s field grows as she types (INBOX-02)', () => {
-  it('is one line until the words wrap, then two at once, and nine at most', () => {
-    expect(rowsFor('')).toBe(1);
-    expect(rowsFor('   ')).toBe(1);
-    expect(rowsFor('Reply to Priya…')).toBe(1);
-    // 33 characters: one line at the old 36, cut through its second line; now two rows.
-    expect(rowsFor('Thanks Priya, see you on Thursday')).toBe(2);
-    expect(rowsFor('One\nTwo\nThree')).toBe(3);
-    expect(rowsFor('word '.repeat(200))).toBe(9);
+describe('the phone’s field grows as she types (INBOX-02, C-134)', () => {
+  it('starts at two lines, never a one-line pill, grows with her lines and stops at eight', () => {
+    const rows = (body: string) => {
+      const view = show(<Composer {...sheet} body={body} />);
+      const n = Number(view.container.querySelector('textarea')?.getAttribute('rows'));
+      view.unmount();
+      return n;
+    };
+    expect(rows('')).toBe(2);
+    expect(rows('Thanks Priya')).toBe(2);
+    // Her four lines, and one empty line under them, room for the next.
+    expect(rows('One\nTwo\nThree\nFour')).toBe(5);
+    expect(rows('line\n'.repeat(20))).toBe(8);
+    // The card on a tablet or computer starts at two too, and an email's grows to twelve.
+    const card = show(<Composer {...sheet} shape="card" body={'line\n'.repeat(20)} />);
+    expect(card.container.querySelector('textarea')?.getAttribute('rows')).toBe('8');
+    card.unmount();
+    const email = show(
+      <Composer {...sheet} shape="card" onSubject={noop} body={'line\n'.repeat(20)} />,
+    );
+    expect(email.container.querySelector('textarea')?.getAttribute('rows')).toBe('12');
   });
 
-  it('holds "+" at the pill’s start and a round Send at its end, which waits for words', () => {
+  it('holds "+" before the box and a round Send at its end, which waits for words', () => {
     const onSend = vi.fn();
     const first = show(<Composer {...sheet} onSend={onSend} />);
-    expect(screen.getByRole('button', { name: 'Add to your reply' })).toBeTruthy();
+    const more = screen.getByRole('button', { name: 'Add to your reply' });
+    const field = first.container.querySelector('textarea') as HTMLTextAreaElement;
+    // "+" is outside the box that holds the field: the words start at the field's own padding.
+    const box = field.parentElement?.parentElement?.parentElement?.parentElement;
+    expect(box?.contains(screen.getByRole('button', { name: 'Send' }))).toBe(true);
+    expect(box?.contains(more)).toBe(false);
     fireEvent.click(screen.getByRole('button', { name: 'Send' }));
     expect(onSend).not.toHaveBeenCalled();
     first.unmount();
@@ -81,6 +97,26 @@ describe('the phone’s field grows as she types (INBOX-02)', () => {
     expect(screen.getByDisplayValue('Thanks Priya, see you on Thursday')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Send' }));
     expect(onSend).toHaveBeenCalledOnce();
+  });
+
+  it('Return in the docked reply adds a line and never sends, ⌘↵ included', () => {
+    const onSend = vi.fn();
+    const onBody = vi.fn();
+    const view = show(<Composer {...sheet} body="Hi Priya," onBody={onBody} onSend={onSend} />);
+    const field = screen.getByDisplayValue('Hi Priya,');
+    fireEvent.keyDown(field, { key: 'Enter', code: 'Enter', keyCode: 13 });
+    fireEvent.keyDown(field, { key: 'Enter', code: 'Enter', keyCode: 13, metaKey: true });
+    fireEvent.change(field, { target: { value: 'Hi Priya,\n' } });
+    expect(onBody).toHaveBeenCalledWith('Hi Priya,\n');
+    expect(onSend).not.toHaveBeenCalled();
+    // The new line shows, with the empty line under it.
+    view.rerender(
+      <I18nProvider translator={createI18n({ catalogs: [{ en, es }], locale: 'en' })}>
+        <Composer {...sheet} body={'Hi Priya,\nThe export is live.'} onSend={onSend} />
+      </I18nProvider>,
+    );
+    expect(view.container.querySelector('textarea')?.getAttribute('rows')).toBe('3');
+    expect(onSend).not.toHaveBeenCalled();
   });
 
   it('says it is sending on the round Send, and a note’s Send is at the end too', () => {

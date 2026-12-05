@@ -15,6 +15,7 @@ import { useBalance } from './balance.ts';
 import { chooseNudge, nudgeView, wantsOffer } from './nudge-playbook-data.ts';
 import type { PlaybookViewProps } from './PlaybookView.tsx';
 import { add, kept, move, remove, restore, reword } from './playbook-editor.ts';
+import { usePlaybookStops, withReplyTold } from './playbook-stops.ts';
 import { type PlaybooksGo, useListRows } from './playbooks-list-data.ts';
 import { emailCost, emailRate, textRate } from './rate.ts';
 import { loadOf } from './topics.ts';
@@ -106,6 +107,7 @@ export function usePlaybookPage(key: string, go: PlaybooksGo): PlaybookViewProps
   const [removed, setRemoved] = useState<{ step: RecipeStep; at: number } | null>(null);
 
   const p = one.data?.playbook;
+  const stopping = usePlaybookStops(p);
   const steps: RecipeStep[] = mine ?? (p?.steps as RecipeStep[] | undefined) ?? [];
   const change = (next: RecipeStep[]) => setMine(next);
   const closed = { id: '', title: '', body: '' };
@@ -136,7 +138,9 @@ export function usePlaybookPage(key: string, go: PlaybooksGo): PlaybookViewProps
         ),
       }
     : desk.props;
-  const failed = one.isError || starter.failed || toggle.isError;
+  const failed = one.isError || starter.failed || toggle.isError || stopping.failed;
+  // The stop rules she set before it had a flow go with Turn on (C-138).
+  const unsent = stopping.unsent ? { stops: stopping.unsent } : {};
   const pending = one.isPending || starter.pending;
   const name =
     p?.name ?? desk.props.running.find((row) => row.id === key)?.name ?? t('app.playbooks.title');
@@ -148,7 +152,9 @@ export function usePlaybookPage(key: string, go: PlaybooksGo): PlaybookViewProps
     offline: !online,
     line: p?.line ?? '',
     status,
-    steps,
+    // A reply both stops it and tells her, said on the step that tells her (C-144).
+    steps: withReplyTold({ t, locale }, p, steps, stopping.replyStops),
+    ...(stopping.stops ? { stops: stopping.stops } : {}),
     ...(w ? { summary: w.summary } : {}),
     who: w?.reach.who ?? '',
     words: p?.words ?? '',
@@ -201,6 +207,7 @@ export function usePlaybookPage(key: string, go: PlaybooksGo): PlaybookViewProps
     onBack: go.onBack,
     onRetry: () => {
       if (toggle.isError) toggle.reset();
+      if (stopping.failed) stopping.retry();
       void one.refetch();
       desk.refetch();
       starter.retry();
@@ -214,8 +221,8 @@ export function usePlaybookPage(key: string, go: PlaybooksGo): PlaybookViewProps
           body: on
             ? { state: 'off' }
             : (p?.welcome || p?.nudge) && status === 'off' && mine === null
-              ? { state: 'on' }
-              : { state: 'on', steps: kept(steps) },
+              ? { state: 'on', ...unsent }
+              : { state: 'on', steps: kept(steps), ...unsent },
         },
         {
           onSuccess: () => {

@@ -16,6 +16,7 @@ import type { Viewer, ViewKey } from './inbox-model.ts';
 import { noReading, type ReadAction, type Reading, reduceRead } from './read-store.ts';
 import { canAnswer, sendOf } from './reply-send.ts';
 import { type CopyField, isReply, type ReplyAction, reduceReply } from './reply-store.ts';
+import * as by from './sent-by.ts';
 import { type MayAs, never } from './write-model.ts';
 import { reduceWrite, replyDraft, type WriteAction, type Writing } from './write-store.ts';
 
@@ -81,6 +82,8 @@ export interface Inbox {
   /** Only the people of one kind, and the menu to pick it open (C-115). */
   kind: KindOrNew | null;
   kindMenu: boolean;
+  /** Sent by her team or her product, and what Sent opens on (C-144). */
+  sentBy: by.SentBy;
   toast: InboxToast | null;
   /** What the last change took away, for Undo. */
   undo: Snapshot | null;
@@ -119,6 +122,7 @@ export const noInbox: Inbox = {
   searched: '',
   kind: null,
   kindMenu: false,
+  sentBy: by.noSentBy,
   toast: null,
   undo: null,
   now: INBOX_NOW,
@@ -158,6 +162,7 @@ export type InboxAction =
   | { type: 'inbox-clock'; now: string }
   | { type: 'inbox-thread'; id: string; act: ConvAct }
   | AiAction
+  | by.SentByAction
   | WriteAction
   | ReplyAction
   | ReadAction;
@@ -212,13 +217,14 @@ export function reduceInbox(b: Inbox, a: InboxAction, sign: Signer, mayAs: MayAs
     return reduceWrite(b, a as WriteAction, sign, mayAs);
   if (isReply(a)) return reduceReply(b, a);
   if (a.type.startsWith('inbox-ai-')) return reduceAi(b, a as AiAction);
+  if (by.isSentBy(a)) return by.reduceSentBy(b, a);
   if (a.type === 'inbox-draft-open') {
     const d = b.drafts.find((x) => x.id === a.id);
     return d?.conv ? opened(b, d.conv, mayAs) : reduceWrite(b, a, sign, mayAs);
   }
   switch (a.type) {
     case 'inbox-view':
-      return { ...fresh(b), view: a.view, open: null, selected: [], searching: false };
+      return by.viewOf(fresh(b), a.view);
     case 'inbox-views':
       return { ...fresh(b), open: null, selected: [], searching: false };
     case 'inbox-back':

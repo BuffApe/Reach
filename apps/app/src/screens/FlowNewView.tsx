@@ -7,9 +7,11 @@ import { ChoiceNav } from '../../../../design/components/ChoiceNav.tsx';
 import { RemovedToast } from '../../../../design/components/Recipe.tsx';
 import { StateLine } from '../../../../design/components/StateLine.tsx';
 import type { TemplateOption } from '../../../../design/components/TemplatePicker.tsx';
+import { FlowAddStepSheet } from './FlowAddStep.tsx';
 import { Audience, type FlowAudience } from './FlowAudience.tsx';
 import { Duplicate, type FlowDuplicate, type FlowMatches, Matches } from './FlowNewParts.tsx';
-import { FlowRecipe, type FlowStepRow } from './FlowRecipe.tsx';
+import { type FlowAddStep, FlowRecipe, type FlowStepRow } from './FlowRecipe.tsx';
+import { FlowStops, type FlowStopsProps } from './FlowStops.tsx';
 import { type Load, PageFrame } from './PageFrame.tsx';
 
 export type { FlowAudience } from './FlowAudience.tsx';
@@ -49,6 +51,12 @@ export interface FlowNewViewProps {
   onUndo: () => void;
   onDismissRemoved: () => void;
   onAdd: () => void;
+  /** Add a step's sheet (C-144), from "Step by step" or under the steps. */
+  add?: FlowAddStep;
+  /** When it will stop for someone (C-138), set before it is made. */
+  stops?: FlowStopsProps;
+  /** A decide step's pick: end here, or go on (C-138). */
+  onChoose?: (id: string, option: string) => void;
   /** She checked it: it is made, and off until she turns it on. */
   onConfirm: () => void;
 }
@@ -189,14 +197,21 @@ export function FlowNewView(p: FlowNewViewProps) {
             onCloseStep={p.onCloseStep}
             onMove={p.onMove}
             onRemove={p.onRemove}
+            onChoose={p.onChoose}
             onAdd={p.onAdd}
+            add={p.add}
           />
+          {p.stops ? <FlowStops s={p.stops} /> : null}
           {p.matches ? <Matches m={p.matches} /> : null}
           {p.matches && p.audience ? <Audience a={p.audience} /> : null}
           {p.duplicate ? <Duplicate d={p.duplicate} onOff={p.onDuplicateOff} /> : null}
         </>
       ) : (
-        <Start p={p} />
+        <>
+          <Start p={p} />
+          {/* "Step by step" opens Add a step before there is a recipe to hold it (C-144). */}
+          {p.add ? <FlowAddStepSheet add={p.add} /> : null}
+        </>
       )}
     </PageFrame>
   );

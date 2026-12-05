@@ -46,6 +46,7 @@ export default {
   'conversations.actions.note': 'Add a private note',
   'conversations.actions.alert': 'Buzz the team’s phones',
   'conversations.actions.set_alert_settings': 'Change what buzzes your phone',
+  'conversations.actions.set_sent_view': 'Choose how your Sent opens',
   'conversations.actions.not_spam': 'Move a conversation out of Spam',
   'conversations.actions.cancel_reminder': 'Cancel a reminder',
   'conversations.actions.show_images': 'Always show the pictures from a sender',

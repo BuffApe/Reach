@@ -10,6 +10,8 @@ import {
   TRIGGER_KINDS,
 } from './flow-vocabulary.ts';
 import type { KeptStep } from './playbook-vocabulary.ts';
+import type { RunData } from './run-data.ts';
+import type { StopRules } from './stop-rules.ts';
 
 /** A flow: what the workspace does on its own, as an ordered list of steps, and what starts it. */
 export const FlowEntity = defineEntity({
@@ -29,6 +31,22 @@ export const FlowEntity = defineEntity({
     playbook: p.text().nullable(),
     playbookRecipe: p.json<KeptStep[]>().nullable(),
     createdAt: p.datetime(),
+    /**
+     * Its activation (C-135), kept from the last time it was turned on: its ID, who turned it on (a
+     * member; none for one turned on before it was kept), when, and the action keys its steps may take
+     * with the product's own authority. A run her product starts acts within it.
+     */
+    activationId: p.uuid().nullable(),
+    activatedBy: p.uuid().nullable(),
+    activatedAt: p.datetime().nullable(),
+    allowedKeys: p.json<string[]>().nullable(),
+    /** When its name, start or steps were last changed: after it was turned on, it asks to be turned on again. */
+    editedAt: p.datetime().nullable(),
+    /**
+     * Its stop rules once she changed them (C-138): a reply, and her product's events. None until then,
+     * which is what it starts with (`stop-rules.ts`). A change reaches its runs from their next step.
+     */
+    stops: p.json<StopRules>().nullable(),
   },
   uniques: [
     { name: 'flows_flow_account_id_playbook_unique', properties: ['accountId', 'playbook'] },
@@ -55,7 +73,8 @@ export const StepEntity = defineEntity({
  * The run of a flow for one person or one event. `position` is the step it is at, `nextAt` is when a
  * waiting run resumes, and `waitEvent` is the event it waits for. `ref` is the caller's own name for
  * this run, so starting the same one twice gives the same run. `data` is typed small values the
- * starter gave (IDs and codes, never someone's words).
+ * starter gave (IDs and codes, never someone's words), or the facts her product's event carried
+ * (C-135: `run-data.ts`).
  */
 export const RunEntity = defineEntity({
   name: 'FlowsRun',
@@ -69,7 +88,7 @@ export const RunEntity = defineEntity({
     state: p.enum(RUN_STATES),
     position: p.integer().default(0),
     ref: p.text().nullable(),
-    data: p.json<Record<string, string>>(),
+    data: p.json<RunData>(),
     startedAt: p.datetime(),
     nextAt: p.datetime().nullable(),
     waitEvent: p.text().nullable(),

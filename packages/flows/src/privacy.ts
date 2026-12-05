@@ -9,7 +9,10 @@ import { UpdateDeliveryEntity } from './delivery-entity.ts';
 import { GateDecisionEntity, PostalAddressEntity, WeeklyLimitEntity } from './entity.ts';
 import { FlowEntity, RunEntity, RunStepEntity, StepEntity } from './flow-entity.ts';
 import { LayoutEntity, SignatureEntity } from './look-entity.ts';
+import { PendingEntity } from './pending-entity.ts';
 import { SendPauseEntity, UpdateResultEntity } from './results-entity.ts';
+import { SendRequestEntity } from './send-entity.ts';
+import { exportSends } from './send-privacy.ts';
 import { TemplateEntity, TemplateVersionEntity } from './template-entity.ts';
 import { UpdateAudienceEntity, UpdateEntity } from './update-entity.ts';
 import { deleteWaitlist, exportWaitlist } from './waitlist-privacy.ts';
@@ -158,7 +161,7 @@ async function exportTemplates(ctx: Ctx, accountId: string) {
         subject: one.subject,
         body: one.body,
         variables: one.variables,
-        fallback: one.fallback,
+        fallbacks: one.fallbacks,
         at: one.at.toISOString(),
       })),
   }));
@@ -226,6 +229,7 @@ export async function exportFlows(ctx: Ctx, { accountId }: AccountPeople) {
       ...(await exportFlowEngine(ctx, accountId)),
       ...(waitlist ? { 'flows/waitlist.json': waitlist } : {}),
       'flows/templates.json': await exportTemplates(ctx, accountId),
+      'flows/product-sends.json': await exportSends(ctx, accountId),
       'flows/look.json': await exportLook(ctx, accountId),
       'flows/updates.json': await exportUpdates(ctx, accountId),
       'flows/update-deliveries.json': await exportDeliveries(ctx, accountId),
@@ -261,6 +265,8 @@ export async function deleteFlows(ctx: Ctx, { accountId }: AccountDeletion) {
   await ctx.em.nativeDelete(UpdateDeliveryEntity, { accountId });
   await ctx.em.nativeDelete(UpdateAudienceEntity, { accountId });
   await ctx.em.nativeDelete(UpdateEntity, { accountId });
+  await ctx.em.nativeDelete(PendingEntity, { accountId });
+  await ctx.em.nativeDelete(SendRequestEntity, { accountId });
   await ctx.em.nativeDelete(RunStepEntity, { accountId });
   await ctx.em.nativeDelete(RunEntity, { accountId });
   await ctx.em.nativeDelete(StepEntity, { accountId });

@@ -17,6 +17,7 @@ export const playbookReplies = route({
     replies: z.array(z.object({ answeredId: zId, threadId: zId.nullable(), at: z.iso.datetime() })),
   }),
   name: 'playbook_replies',
+  flow: true,
   description:
     'Find the latest conversation reply to each of these outbound messages in the current workspace.',
   closedBecause: 'Used to show playbook replies to workspace members.',

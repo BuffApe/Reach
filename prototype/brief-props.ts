@@ -8,6 +8,7 @@ import type { BriefRow, HomeBriefProps } from '../apps/app/src/screens/HomeBrief
 import { timeOf } from './ai-record-props.ts';
 import { type Brief, briefOf } from './brief-model.ts';
 import { type Conversation, mates } from './data/inbox.ts';
+import { addressDone } from './domain-store.ts';
 import { dayName } from './inbox-format.ts';
 import { lastMessage } from './inbox-model.ts';
 import { rowOf } from './inbox-rows.ts';
@@ -76,12 +77,15 @@ export function briefPropsOf(page: Page, c: Common, dispatch: Dispatch): HomeBri
   };
 }
 
-/** Everything is set up: the site read, the first email out, people in and her address done. */
+/**
+ * Everything is set up: the site read, the first email out, people in and her address done (or
+ * skipped; on a server that sends from its own address, its page seen, C-144).
+ */
 const setUp = (page: Page) =>
   page.profile !== null &&
   emailOut(page.firstEmail) &&
   page.people.total > 0 &&
-  (page.domain.status === 'ready' || page.domain.status === 'skipped');
+  (addressDone(page.domain) || page.domain.status === 'skipped');
 
 /**
  * Home shows the brief once mail has come in, or once she is set up and waiting for it; before that

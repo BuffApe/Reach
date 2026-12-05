@@ -23,7 +23,7 @@ export interface ThreadTimelineProps {
 
 type Message = Extract<ThreadEntry, { kind: 'message' }>;
 
-/** Who sent it and where: "to hello@", "from maya@", a sender's own address, or as whom. */
+/** Who sent it and where: "to hello@", "from maya@", a sender's own address, as whom, or her product. */
 function useMeta() {
   const t = useT();
   return (e: Message): string => {
@@ -32,6 +32,7 @@ function useMeta() {
         ? t('app.thread.fromTo', { from: e.sender, address: e.address })
         : t('app.thread.to', { address: e.address });
     }
+    if (e.product) return t('app.thread.fromProduct', { template: e.product });
     return e.sentAs
       ? t('app.thread.sentAs', { name: e.sentAs.by, as: e.sentAs.as, address: e.address })
       : t('app.thread.from', { address: e.address });
@@ -78,7 +79,7 @@ function useItems(p: ThreadTimelineProps): TimelineItem[] {
     const out = e.from !== 'them';
     const line = e.cc ? t('app.thread.cc', { names: e.cc }) : undefined;
     // A phone's bubble has no meta line: who sent it as whom, and who was copied, are said under it.
-    const said = [e.sentAs ? meta(e) : undefined, line].filter(Boolean).join(' · ');
+    const said = [e.sentAs || e.product ? meta(e) : undefined, line].filter(Boolean).join(' · ');
     return {
       kind: 'message',
       id: e.id,

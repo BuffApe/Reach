@@ -36,14 +36,15 @@ export async function createDomain(
 ) {
   const name = domainName(body.name);
   if (!name) throw refuse('channels.errors.domain');
+  const source = await recordSourceInUse(ctx);
   const found = await ctx.em.findOne(DomainEntity, { accountId, name });
   if (found) {
     // Naming a ready domain returns what is already stored, even if a migration cleared its records.
     const records =
       found.status === 'ready'
         ? await recordsOf(ctx, found.id)
-        : await recordsOrAsk(ctx, accountId, found);
-    return toDomain(found, records);
+        : await recordsOrAsk(ctx, accountId, found, source);
+    return toDomain(found, records, new Date(), source);
   }
   const row = ctx.em.create(DomainEntity, {
     id: uuidv7(),
@@ -56,9 +57,9 @@ export async function createDomain(
   });
   await flushOrConflict(ctx.em, 'channels.errors.domainTaken');
   try {
-    const records = await takeRecords(ctx, accountId, row, recordSourceInUse());
+    const records = await takeRecords(ctx, accountId, row, source);
     await ctx.em.flush();
-    return toDomain(row, records);
+    return toDomain(row, records, new Date(), source);
   } catch (error) {
     ctx.em.remove(row);
     await ctx.em.flush();
@@ -79,11 +80,16 @@ export async function pageOfDomains(
   const records = await ctx.em.find(DomainRecordEntity, {
     domainId: { $in: rows.map((r) => r.id) },
   });
+  // The service in use says whether each needs new records, and what it sends from (C-139).
+  const source = await recordSourceInUse(ctx);
+  const now = new Date();
   return pageOf(
     rows.map((row) =>
       toDomain(
         row,
         records.filter((record) => record.domainId === row.id),
+        now,
+        source,
       ),
     ),
     query.limit,

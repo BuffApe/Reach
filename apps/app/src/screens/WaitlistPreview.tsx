@@ -9,7 +9,10 @@ import type { WaitlistPageViewProps } from './WaitlistPageView.tsx';
 
 /** Her page as her people will see it (PLAY-12): its words, and the sheet that shows it whole. */
 export interface WaitlistPreviewProps {
-  page: Pick<WaitlistPageViewProps, 'business' | 'product' | 'pitch' | 'reward' | 'moves'>;
+  page: Pick<
+    WaitlistPageViewProps,
+    'business' | 'product' | 'pitch' | 'reward' | 'moves' | 'welcomes'
+  >;
   /** The sheet is open. */
   open?: boolean;
   onOpen: () => void;
@@ -49,6 +52,9 @@ function Whole({ v }: { v: WaitlistPreviewProps }) {
   const p: WaitlistPageViewProps = {
     ...v.page,
     state: 'open',
+    // Their first name beside the email, as the page asks for it (C-136).
+    firstName: '',
+    onFirstName: () => {},
     email: '',
     onEmail: () => {},
     onJoin: () => {},

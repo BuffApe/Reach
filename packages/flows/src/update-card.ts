@@ -3,6 +3,7 @@ import type { z } from 'zod';
 import { atLimitAmong, postalStep, savedAddress, spamStep } from './checks.ts';
 import { costOf } from './cost.ts';
 import { withFooter } from './flow-link.ts';
+import { loopbackAllowed } from './message.ts';
 import { pausedViewOf } from './results-views.ts';
 import { contentStep, type Step, step } from './steps.ts';
 import { type Counted, countAudience } from './update-audience.ts';
@@ -91,7 +92,9 @@ export async function cardOf(
   const message = { ref, ...mail, ...footed, topic: update.topic, subject: update.subject };
   const spam = spamStep(message);
   // Nobody to send to is nobody missing a link.
-  const content = first ? contentStep(message) : step('content', 'send', 'contentUnsubscribe');
+  const content = first
+    ? contentStep(message, loopbackAllowed(ctx.app.env))
+    : step('content', 'send', 'contentUnsubscribe');
   const address = await savedAddress(ctx, update.accountId);
   const postal = postalStep(address);
 

@@ -76,6 +76,7 @@ const events = {
     id: `e${i + 1}`,
     name: e.name.replaceAll('_', ' '),
     detail: e.consent ? `${e.who} · ${said[e.consent]}` : e.who,
+    face: { name: e.who },
     time: when(e.at),
     test: false,
   })),

@@ -89,7 +89,8 @@ describe('the event her app sends (PLAY-15)', () => {
   it('says how to send it, copies its name, and closes', () => {
     live(seed('nudge-onboarding'), PlaybookScreen);
     fireEvent.click(screen.getByText('How to send it'));
-    expect(screen.getByText('note_created')).toBeTruthy();
+    // In the sheet, and in Stop when… as the event it stops for (C-138).
+    expect(screen.getAllByText('note_created')).toHaveLength(2);
     expect(screen.getByText('The event')).toBeTruthy();
     fireEvent.click(screen.getByLabelText('Copy the event’s name'));
     expect(screen.getByText('Copied')).toBeTruthy();

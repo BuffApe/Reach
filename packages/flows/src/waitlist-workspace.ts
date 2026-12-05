@@ -23,6 +23,7 @@ import {
   waitlistError,
   waitlistOf,
 } from './waitlist-store.ts';
+import { welcomeOf, welcomeWords } from './waitlist-welcome.ts';
 
 export async function requireWaitlistOwner(ctx: Ctx, accountId: string) {
   const { actor } = ctx;
@@ -110,6 +111,9 @@ export async function readWorkspaceWaitlist(ctx: Ctx, accountId: string) {
       : null,
     confirmation: waitlistMailWords(ctx, list, 'confirmation', undefined, frame),
     invite: waitlistMailWords(ctx, list, 'invite', undefined, frame),
+    // Welcome them when they join (C-136): its words before it is made, and how it stands once it is.
+    welcome: await welcomeOf(ctx, accountId),
+    welcomeEmail: welcomeWords(ctx),
   };
 }
 

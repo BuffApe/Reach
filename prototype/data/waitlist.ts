@@ -2,7 +2,8 @@
  * C-035's sample data: Maya's waitlist for Lumen Notes for Teams. The page's words (filled from her
  * website and the brain), the reward in her words (Reach never pays it, Q10), the line a week after
  * it went on, the top of the line, who went to the end and why, and a visitor on the page. People
- * on the page give an email only, so the line names them by it. Made up, never real; no clock.
+ * on the page give an email and, if they like, a first name (C-136), and each place keeps the
+ * person it made; the line names them by email. Made up, never real; no clock.
  */
 import { WAITLIST_PAGE } from './playbooks-founders.ts';
 
@@ -42,20 +43,31 @@ export const WAITLIST_WEEK = {
 /** Confirmation emails that wait while her balance is empty: nobody loses a place. */
 export const WAITING_CONFIRMS = 6;
 
-/** A place in the line, as the owner reads it: an email, how many friends confirmed, moved up by. */
+/**
+ * A place in the line, as the owner reads it: an email, how many friends confirmed, moved up by.
+ * It keeps the first name they gave (empty when they left it so, C-136) and the person it made.
+ */
 export interface LineRow {
   id: string;
   email: string;
+  first: string;
+  personId: string;
   friends: number;
 }
 
 /** The top of the line a week on, by place. */
 export const lineTop: readonly LineRow[] = [
-  { id: 'wl-1', email: 'nadia.rahman@example.com', friends: 9 },
-  { id: 'wl-2', email: 'owen.clarke@example.com', friends: 6 },
-  { id: 'wl-3', email: 'lucia.ferraro@example.com', friends: 5 },
-  { id: 'wl-4', email: 'kenji.watanabe@example.com', friends: 4 },
-  { id: 'wl-5', email: 'grace.liu@example.com', friends: 3 },
+  { id: 'wl-1', email: 'nadia.rahman@example.com', first: 'Nadia', personId: 'p-wl-1', friends: 9 },
+  { id: 'wl-2', email: 'owen.clarke@example.com', first: 'Owen', personId: 'p-wl-2', friends: 6 },
+  { id: 'wl-3', email: 'lucia.ferraro@example.com', first: '', personId: 'p-wl-3', friends: 5 },
+  {
+    id: 'wl-4',
+    email: 'kenji.watanabe@example.com',
+    first: 'Kenji',
+    personId: 'p-wl-4',
+    friends: 4,
+  },
+  { id: 'wl-5', email: 'grace.liu@example.com', first: '', personId: 'p-wl-5', friends: 3 },
 ];
 
 /** Names the rest of the line is made from, so it runs as deep as she lets people in. */
@@ -87,9 +99,13 @@ export function lineAt(place: number): LineRow {
   const first = FIRST[n % FIRST.length];
   const last = LAST[n % LAST.length];
   const round = Math.floor(n / (FIRST.length * LAST.length));
+  // Every third leaves the first name empty, as people may.
+  const given = n % 3 === 2 || !first ? '' : first.charAt(0).toUpperCase() + first.slice(1);
   return {
     id: `wl-p${place}`,
     email: `${first}.${last}${round ? round + 1 : ''}@example.com`,
+    first: given,
+    personId: `p-wl-p${place}`,
     friends: place <= 20 ? 2 : place <= 40 ? 1 : 0,
   };
 }
@@ -100,9 +116,30 @@ export const lineFrom = (from: number, count: number): LineRow[] =>
 
 /** Who went to the end of the line, and why: the first of each, by email. */
 export const lineBack: readonly (LineRow & { why: 'throwaway' | 'device' | 'burst' })[] = [
-  { id: 'wl-301', email: 'free.stuff@tempinbox.example', friends: 0, why: 'throwaway' },
-  { id: 'wl-302', email: 'nadia.r2@example.com', friends: 0, why: 'device' },
-  { id: 'wl-303', email: 'a1b2c3@example.net', friends: 0, why: 'burst' },
+  {
+    id: 'wl-301',
+    email: 'free.stuff@tempinbox.example',
+    first: '',
+    personId: 'p-wl-301',
+    friends: 0,
+    why: 'throwaway',
+  },
+  {
+    id: 'wl-302',
+    email: 'nadia.r2@example.com',
+    first: 'Nadia',
+    personId: 'p-wl-302',
+    friends: 0,
+    why: 'device',
+  },
+  {
+    id: 'wl-303',
+    email: 'a1b2c3@example.net',
+    first: '',
+    personId: 'p-wl-303',
+    friends: 0,
+    why: 'burst',
+  },
 ];
 
 /** How many she lets in, as the journey types it ("Let the first 50 in"). */

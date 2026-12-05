@@ -3,7 +3,7 @@ import type { z } from 'zod';
 import { ContactEntity } from './entity.ts';
 import { type Caller, refuse } from './roles.ts';
 import { providerOf } from './stripe.ts';
-import type { returnStripe, stripeConnection } from './stripe-contract.ts';
+import type { returnStripe, stripeConnection, stripePayments } from './stripe-contract.ts';
 import { type StripeConnection, StripeConnectionEntity } from './stripe-entity.ts';
 import { makeState, stateHolds } from './stripe-state.ts';
 import { AGAIN } from './vocabulary.ts';
@@ -22,10 +22,28 @@ export const viewOfConnection = (row: StripeConnection): z.infer<typeof stripeCo
 export const connectionOf = (ctx: Ctx, accountId: string) =>
   ctx.em.findOne(StripeConnectionEntity, { accountId });
 
+/** The last payment as the page says it: never the payer's ID, which only the forget path reads. */
+function lastOf(row: StripeConnection) {
+  if (!row.lastPayment) return null;
+  const { personId: _kept, ...shown } = row.lastPayment;
+  return shown;
+}
+
+/** How her payments start flows (C-136): read, or refused; the last payment read, and when. */
+const viewOfPayments = (row: StripeConnection): z.infer<typeof stripePayments> => ({
+  state: row.paymentsRefused ? 'unreadable' : 'reading',
+  last: lastOf(row),
+  readAt: row.eventsReadAt?.toISOString() ?? null,
+});
+
 /** Where her Stripe account stands, and whether it can be connected here. */
 export async function readStripe(ctx: Ctx, caller: Caller) {
   const row = await connectionOf(ctx, caller.accountId);
-  return { available: providerOf(ctx) !== null, connection: row ? viewOfConnection(row) : null };
+  return {
+    available: providerOf(ctx) !== null,
+    connection: row ? viewOfConnection(row) : null,
+    payments: row ? viewOfPayments(row) : null,
+  };
 }
 
 /** Start connecting: Stripe's own page to send her to. Already connected, or Stripe off here, changes nothing. */

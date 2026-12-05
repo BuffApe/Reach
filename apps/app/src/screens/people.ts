@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react';
 import { type ConsentFact, heardWords, LOOK, standingWords } from './consent-words.ts';
 import { failedOf } from './failed.tsx';
 import { listOf } from './formats.ts';
+import { whenShort } from './inbox-words.ts';
 import type { PeopleViewProps } from './PeopleView.tsx';
 import type { PersonViewProps } from './PersonView.tsx';
 import { useEveryone } from './people-pages.ts';
@@ -119,6 +120,35 @@ const consentRows = (
   }));
 
 /**
+ * Someone from her waitlist who hasn't answered about email otherwise (C-136): they agreed, on its page,
+ * to its emails only (a confirmation, a welcome with their place, and their invite), never to marketing.
+ */
+function waitlistOnly(
+  t: T,
+  locale: string,
+  person:
+    | {
+        origin: { source: string; at: string };
+        consent: readonly { channel: string; state: string }[];
+      }
+    | undefined,
+  rows: PersonViewProps['consent'],
+): PersonViewProps['consent'] {
+  if (person?.origin.source !== 'waitlist') return rows;
+  const email = person.consent.find((fact) => fact.channel === 'email');
+  if (email && email.state !== 'unknown') return rows;
+  const said = {
+    channel: t('app.channel.email'),
+    consent: 'agreed' as const,
+    consentLabel: t('app.starts.consent.label'),
+    source: t('app.starts.consent.waitlist', {
+      date: whenShort(locale, person.origin.at, Date.now()),
+    }),
+  };
+  return email ? rows.map((row) => (row.channel === said.channel ? said : row)) : [said, ...rows];
+}
+
+/**
  * One person (C-006): their details, where they came from, their time zone and where we got it
  * (Q8), a record that may be the same person, and the merge with its undo while it can be undone.
  * Merging or undoing refreshes everything that read people. A change that didn't go through (a
@@ -156,7 +186,7 @@ export function usePerson(id: string): PersonViewProps & { personId: string | nu
     origin: person ? t(`app.origin.${person.origin.source}`, { detail: person.origin.detail }) : '',
     zone: person ? zoneInWords(locale, person.zone.name) : '',
     zoneFrom: person ? t(`app.zone.${person.zone.from}`) : '',
-    consent: consentRows(t, locale, person?.consent ?? []),
+    consent: waitlistOnly(t, locale, person, consentRows(t, locale, person?.consent ?? [])),
     grid: personGrid(t, locale, data?.topics),
     mergeWith: other
       ? [other.name, other.email ?? other.phone].filter(Boolean).join(', ')

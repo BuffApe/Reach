@@ -136,7 +136,7 @@ export const betaPlaybook: PlaybookRec = {
       { id: 'when', kind: 'when', text: 'Someone joins your beta' },
       { id: 'wait', kind: 'do', act: 'wait', text: 'Wait two weeks', wait: '2w' },
       send('mail', 'Send the One question email'),
-      tellEnd('Tell me if they reply'),
+      tellEnd('Tell me if they reply', true),
     ],
     entry: 'Anyone tagged beta user from now on',
     exit: 'Stops after the email, or when they reply',

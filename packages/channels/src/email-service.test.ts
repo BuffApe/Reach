@@ -110,13 +110,14 @@ describe('email through BuffCore’s email service', () => {
     expect(sent.statusCode, sent.body).toBe(200);
     expect(sent.json().message).toMatchObject({ status: 'sent', peer: 'sam@example.com' });
     expect(sent.json().message.providerId).toMatch(/^local_/);
-    // The business name has nowhere to go until BuffCore takes a display name per mail.
+    // The name it was given goes with it as the sender's (C-139): a shared address signs as the writer.
     expect(t.app.outbox).toEqual([
       {
         to: 'sam@example.com',
         subject: 'Hi',
         text: `Hello\n\n${FOOTER}`,
         html: `<p>Hello</p><p>${FOOTER}</p>`,
+        fromName: 'Lumen Notes',
         replyTo: 'hello@maya.example',
         inReplyTo: THREAD[1],
         references: THREAD,
@@ -203,9 +204,30 @@ describe('email through BuffCore’s email service', () => {
       await send(server.id, 'sam@example.com');
       expect(t.app.outbox.at(-1)).toMatchObject({ replyTo: 'hello@server.example' });
       expect(t.app.outbox.at(-1)).not.toHaveProperty('from');
+      // Nor can SES's ready domain once the server's service is no longer SES (C-139).
+      await send(line.id, 'sam@example.com');
+      expect(t.app.outbox.at(-1)).toMatchObject({ replyTo: 'hello@own.example' });
+      expect(t.app.outbox.at(-1)).not.toHaveProperty('from');
     } finally {
       setRecordSource(smtpSource);
     }
+  });
+
+  it('carries a marketing email’s one-click unsubscribe when it is https, and nothing else (C-139)', async () => {
+    const line = await readyLine('unsubscribe.example');
+    const url = 'https://api.example.com/v1/ext/contacts/pages/abc/unsubscribe?topic=updates';
+    expect((await send(line.id, 'sam@example.com', { unsubscribe: url })).statusCode).toBe(200);
+    expect(t.app.outbox.at(-1)?.listUnsubscribe).toEqual({ url, oneClick: true });
+    // Development's loopback address stays in the words: BuffCore sends the header for https only.
+    const local = 'http://localhost:4701/v1/ext/contacts/pages/abc/unsubscribe';
+    expect((await send(line.id, 'sam@example.com', { unsubscribe: local })).statusCode).toBe(200);
+    expect(t.app.outbox.at(-1)).not.toHaveProperty('listUnsubscribe');
+    // Mail with none, transactional mail, carries no header.
+    await send(line.id, 'sam@example.com');
+    expect(t.app.outbox.at(-1)).not.toHaveProperty('listUnsubscribe');
+    expect((await send(line.id, 'sam@example.com', { unsubscribe: 'not a link' })).statusCode).toBe(
+      400,
+    );
   });
 
   describe('the adapter', () => {
@@ -263,6 +285,16 @@ describe('email through BuffCore’s email service', () => {
         replyTo: 'a@b.example',
       });
       expect(mailOf(line, message)).not.toHaveProperty('from');
+    });
+
+    it('carries the sender’s name on one line, cut to what BuffCore takes, and none when empty (C-139)', () => {
+      expect(mailOf(line, message).fromName).toBe('Lumen Notes');
+      expect(mailOf(line, { ...message, fromName: '  Lumen\n Notes ' }).fromName).toBe(
+        'Lumen Notes',
+      );
+      expect(mailOf(line, { ...message, fromName: 'x'.repeat(120) }).fromName).toHaveLength(78);
+      expect(mailOf(line, { ...message, fromName: null })).not.toHaveProperty('fromName');
+      expect(mailOf(line, { ...message, fromName: '   ' })).not.toHaveProperty('fromName');
     });
 
     it('names the workspace it is sent for, and only when it is known (C-096)', async () => {

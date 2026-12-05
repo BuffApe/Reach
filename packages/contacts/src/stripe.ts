@@ -39,6 +39,17 @@ export interface StripeProvider {
   customers(ctx: Ctx, token: string): Promise<StripeCustomer[] | null>;
   /** Remove Reach's access at Stripe. True when it is gone, including when it already was. */
   revoke(ctx: Ctx, account: { id: string; token: string }): Promise<boolean>;
+  /**
+   * Read one page of her account with the token (C-136): a GET on Stripe's API at `path` (`/v1/events?…`),
+   * nothing else. Answers Stripe's status and body, or null when Stripe did not answer.
+   */
+  read(ctx: Ctx, token: string, path: string): Promise<StripeAnswer | null>;
+}
+
+/** What Stripe answered a read: its status and its JSON body (empty when it sent none). */
+export interface StripeAnswer {
+  status: number;
+  body: Record<string, unknown>;
 }
 
 /** What the product sets for Stripe: the client id and secret of Reach's own Stripe account (Connect). */

@@ -29,7 +29,7 @@ export interface InboxListViewProps extends InboxLoad {
   onViews: () => void;
   onNew: () => void;
   onSearch: () => void;
-  /** The filter by kind (C-115); left out where it doesn't apply (Sent, Drafts). */
+  /** The filter by kind (C-115), or Sent's by who sent it (C-144); none on Drafts. */
   kinds?: InboxKindFilter;
   onKind?: (kind: string | null) => void;
   onKindMenu?: (open: boolean) => void;
@@ -59,6 +59,7 @@ export function InboxListView(p: InboxListViewProps) {
   };
   const kinds = <InboxKinds {...kindProps} />;
   // Kind's chip at a bar's end: its menu floats over the rows, drawn after them so it is on top.
+  // Sent's "Open Sent like this each time" is the menu's last row, so nothing stands over the rows.
   const over = (list: ReactNode) =>
     kindProps.atEnd && p.kinds?.open ? (
       <View style={styles.over}>

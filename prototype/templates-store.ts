@@ -3,22 +3,20 @@
  * send to herself, and its versions: each save is a version, and she can go back to an earlier one.
  * A word to use when a variable has no value, and templates she adds herself, live here too.
  */
-import {
-  type Purpose,
-  type TemplateRec,
-  templateById,
-  type VersionRec,
-  variablesOf,
-} from './data/templates.ts';
+import { type Purpose, type TemplateRec, templateById, type VersionRec } from './data/templates.ts';
 import type { Screen } from './screen-names.ts';
+import { said, varsOf } from './template-vars.ts';
 
 export interface Tpl {
   open: string;
   subject: string;
   body: string;
-  /** The word to use when a variable has no value, while she is editing; and the ones she saved. */
-  fallback: string;
-  fallbacks: Record<string, string>;
+  /**
+   * What each variable says when it has no value (C-135), while she is editing, by its name; and
+   * the ones she saved, by template.
+   */
+  fallback: Record<string, string>;
+  fallbacks: Record<string, Record<string, string>>;
   preview: boolean;
   tested: boolean;
   /** She just saved: say what went live and offer the way back. */
@@ -36,7 +34,7 @@ export const noTpl: Tpl = {
   open: '',
   subject: '',
   body: '',
-  fallback: '',
+  fallback: {},
   fallbacks: {},
   preview: false,
   tested: false,
@@ -55,7 +53,8 @@ export type TplAction =
   | { type: 'tpl-line'; line: string }
   | { type: 'tpl-subject'; text: string }
   | { type: 'tpl-body'; text: string }
-  | { type: 'tpl-fallback'; text: string }
+  /** One variable's fallback; with no name, every variable that is empty now gets it. */
+  | { type: 'tpl-fallback'; text: string; name?: string }
   | { type: 'tpl-preview' }
   | { type: 'tpl-test' }
   | { type: 'tpl-save' }
@@ -83,19 +82,32 @@ export const currentOf = (s: Tpl, id: string): number =>
 
 const versionNow = (s: Tpl, id: string) => versionsOf(s, id).find((v) => v.n === currentOf(s, id));
 
-/** Her words, or her word for an empty value, differ from what is live. */
+const same = (a: Record<string, string>, b: Record<string, string> = {}) =>
+  JSON.stringify(said(a)) === JSON.stringify(said(b));
+
+/** Her words, or a variable's fallback, differ from what is live. */
 export const changed = (s: Tpl): boolean => {
   const v = versionNow(s, s.open);
   return (
-    !v || v.subject !== s.subject || v.body !== s.body || s.fallback !== (s.fallbacks[s.open] ?? '')
+    !v || v.subject !== s.subject || v.body !== s.body || !same(s.fallback, s.fallbacks[s.open])
   );
 };
 
-/** The variable that would hold a send: one with no value and no word to use instead, or an unknown one. */
+/** The variable that would hold a send: one with no value and no fallback of its own (C-135). */
 export const heldBy = (s: Tpl): string | undefined =>
-  variablesOf(`${s.subject} ${s.body}`).find(
-    (v) => v.state === 'unknown' || (v.state === 'empty' && s.fallback.trim() === ''),
+  varsOf(`${s.subject} ${s.body}`).find(
+    (v) => v.state === 'empty' && (s.fallback[v.name] ?? '').trim() === '',
   )?.name;
+
+/** Every variable that is empty now, given one word: what the one fallback did before C-135. */
+const forEmpty = (s: Tpl, text: string): Record<string, string> => ({
+  ...s.fallback,
+  ...Object.fromEntries(
+    varsOf(`${s.subject} ${s.body}`)
+      .filter((v) => v.state === 'empty')
+      .map((v) => [v.name, text]),
+  ),
+});
 
 export function reduceTpl(s: Tpl, a: TplAction): Tpl {
   switch (a.type) {
@@ -106,7 +118,7 @@ export function reduceTpl(s: Tpl, a: TplAction): Tpl {
         open: a.id,
         subject: v?.subject ?? '',
         body: v?.body ?? '',
-        fallback: s.fallbacks[a.id] ?? '',
+        fallback: s.fallbacks[a.id] ?? {},
         preview: false,
         tested: false,
         justSaved: false,
@@ -127,7 +139,7 @@ export function reduceTpl(s: Tpl, a: TplAction): Tpl {
         open: id,
         subject: '',
         body: '',
-        fallback: '',
+        fallback: {},
         preview: false,
         tested: false,
         justSaved: false,
@@ -150,7 +162,12 @@ export function reduceTpl(s: Tpl, a: TplAction): Tpl {
     case 'tpl-body':
       return { ...s, body: a.text, tested: false, justSaved: false };
     case 'tpl-fallback':
-      return { ...s, fallback: a.text, tested: false, justSaved: false };
+      return {
+        ...s,
+        fallback: a.name ? { ...s.fallback, [a.name]: a.text } : forEmpty(s, a.text),
+        tested: false,
+        justSaved: false,
+      };
     case 'tpl-preview':
       return { ...s, preview: !s.preview };
     case 'tpl-test':

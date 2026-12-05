@@ -26,7 +26,7 @@ export default {
   'app.topics.about': 'What people get',
   'app.topics.aboutPlaceholder': 'e.g. First look at new features',
   'app.topics.aboutHelp':
-    'One line your people read on the page where they choose topics. Optional.',
+    'A sentence your people read on the page where they choose topics. Optional.',
   'app.topics.taken': 'You already have a topic with that name.',
   'app.topics.save': 'Add topic',
   'app.topics.ask': 'Ask',

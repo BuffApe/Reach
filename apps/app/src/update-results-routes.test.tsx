@@ -238,7 +238,7 @@ describe('The results', () => {
     show(<Results />);
     expect(screen.getAllByText('Sending is paused').length).toBeGreaterThan(0);
     expect(screen.getAllByText(/Sending paused because/)[0]?.textContent).toBe(
-      'Sending paused because 43 of 287 bounced (it pauses above 5 in 100) and 5 marked it as spam (above 1 in 1,000). Reach has stopped emailing those 48 addresses, so Resume won\'t send to them. Receipts, sign-in codes and password resets still go. Updates, and your flow "Welcome new people", wait.',
+      "Sending paused because 43 of 287 bounced (it pauses above 5 in 100) and 5 marked it as spam (above 1 in 1,000). Reach has stopped emailing those 48 addresses, so Resume won't send to them. Receipts, sign-in codes and password resets still go. Updates, and your flow “Welcome new people”, wait.",
     );
     // The spam list is there now, and both lists say what Reach did.
     expect(screen.getAllByText('Reach has stopped emailing them').length).toBeGreaterThanOrEqual(2);

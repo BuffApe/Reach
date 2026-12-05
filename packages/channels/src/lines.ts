@@ -2,7 +2,7 @@ import { AppError, type Ctx, flushOrConflict, forbidden, notFound, pageOf } from
 import type { z } from 'zod';
 import { adapterFor } from './adapter.ts';
 import type { addLine, listLines, updateLine } from './contract.ts';
-import { LineEntity, toLine } from './entity.ts';
+import { DomainEntity, LineEntity, toLine } from './entity.ts';
 
 /** A request the channels refuse, with the sentence that says why (its key is in the catalog). */
 export const refuse = (messageKey: string) =>
@@ -94,7 +94,16 @@ export async function pageOfLines(
     { accountId, ...(query.cursor ? { id: { $lt: query.cursor } } : {}) },
     { orderBy: { id: 'desc' }, limit: query.limit + 1 },
   );
-  return pageOf(rows.map(toLine), query.limit);
+  const ready = new Set(
+    (await ctx.em.find(DomainEntity, { accountId, status: 'ready' })).map((one) => one.name),
+  );
+  // Q7 (hold.ts): an email line reaches anyone only once its domain is ready.
+  const reaches = (row: (typeof rows)[number]) =>
+    row.kind !== 'email' || ready.has(row.address.split('@').pop() ?? '');
+  return pageOf(
+    rows.map((row) => ({ ...toLine(row), ready: reaches(row) })),
+    query.limit,
+  );
 }
 
 /** The lines whose messages this person may not see: private-code lines owned by someone else. */

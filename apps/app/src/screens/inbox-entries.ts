@@ -94,20 +94,26 @@ export function entriesOf(
   });
 }
 
-/** The person beside the thread: who they are, where to reach them, since when and what they said. */
+/**
+ * The person beside the thread: who they are, where to reach them, since when and what they said.
+ * Talking since counts from their first conversation (`firstAt`, when their others are read), else
+ * this one's first email (C-144); what her product sent them is no conversation, so never counts.
+ */
 export function personOf(
   read: Read | undefined,
-  more: { conversations?: string; consent?: string; kind?: string },
+  more: { conversations?: string; consent?: string; kind?: string; firstAt?: string },
   words: Words,
 ): ThreadPerson {
+  const { firstAt, ...rest } = more;
   const thread = read?.thread;
   const name = thread?.name ?? thread?.peer ?? '';
-  const first = read?.items.find((i) => i.direction === 'in') ?? read?.items[0];
+  const here = (read?.items.find((i) => i.direction === 'in') ?? read?.items[0])?.at;
+  const first = [here, firstAt].filter((at): at is string => Boolean(at)).sort()[0];
   return {
     name,
     first: thread?.name ? (name.split(' ')[0] ?? name) : name,
     email: thread?.peer,
-    since: first ? dayOf(words.locale, first.at) : undefined,
-    ...more,
+    since: first ? dayOf(words.locale, first) : undefined,
+    ...rest,
   };
 }

@@ -1,7 +1,8 @@
 import type { Domain, DomainRecord } from './entity.ts';
 import { providerOf } from './mail-provider.ts';
+import type { RecordSource } from './record-source.ts';
 import { splitOf } from './split-view.ts';
-import { type ReceiveWay, SENDING_PURPOSES } from './vocabulary.ts';
+import { type ReceiveWay, SENDING_PURPOSES, sendsAsHer } from './vocabulary.ts';
 
 const inOrder = (records: readonly DomainRecord[]) =>
   [...records].sort((a, b) => a.position - b.position);
@@ -47,11 +48,33 @@ export function receiveOf(domain: Domain, records: readonly DomainRecord[]) {
 export const landsInReach = (domain: { receive: { way: ReceiveWay; state: string } | null }) =>
   domain.receive?.way === 'domain' && domain.receive.state === 'ready';
 
+/** Whether the domain was ready with the records it holds now, not only with ones from before. */
+export const readyWithThese = (row: Pick<Domain, 'lastReadyAt' | 'recordsAt'>) =>
+  Boolean(row.lastReadyAt && (!row.recordsAt || row.lastReadyAt >= row.recordsAt));
+
+/**
+ * Whether her domain needs new records because the email service changed (C-139): the service in use
+ * sends as her and the records came from one that does not, or the other way round; or they were
+ * asked again after it had been ready, and are not found yet.
+ */
+export function againOf(row: Domain, inUse?: Pick<RecordSource, 'service'>) {
+  const moved = inUse ? sendsAsHer(inUse.service) !== sendsAsHer(row.service) : false;
+  const asked = Boolean(row.lastReadyAt) && !readyWithThese(row) && row.status !== 'ready';
+  return moved || asked;
+}
+
 /**
  * A domain as the contract shows it: its records for sending in the order the service gave them,
- * and receiving apart, so sending is ready on its own and receiving is asked of what it adds.
+ * and receiving apart, so sending is ready on its own and receiving is asked of what it adds. With
+ * the source in use (`inUse`), it also says whether the records must be asked for again, and what
+ * the service sends from when that is never her own address (C-139).
  */
-export const toDomain = (row: Domain, records: readonly DomainRecord[], now = new Date()) => ({
+export const toDomain = (
+  row: Domain,
+  records: readonly DomainRecord[],
+  now = new Date(),
+  inUse?: RecordSource,
+) => ({
   id: row.id,
   name: row.name,
   status: row.status,
@@ -59,6 +82,8 @@ export const toDomain = (row: Domain, records: readonly DomainRecord[], now = ne
   catchAll: row.catchAll,
   checkedAt: row.checkedAt?.toISOString() ?? null,
   lastReadyAt: row.lastReadyAt?.toISOString() ?? null,
+  again: againOf(row, inUse),
+  server: inUse?.sender ?? null,
   records: inOrder(records.filter(isSending)).map(toRecord),
   receive: receiveOf(row, records),
   split: splitOf(records, now),

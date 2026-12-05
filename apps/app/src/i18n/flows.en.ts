@@ -51,7 +51,8 @@ export default {
   'app.flows.people.title': 'Who is in it',
   'app.flows.people.none': 'Nobody is in it right now.',
   'app.flows.person.waiting': 'Waiting · the email goes {day} at {time} their time',
-  'app.flows.person.held': 'Held · no {name} yet, so the email waits',
+  // Short enough for one row on a phone (C-144): Held already says the email waits.
+  'app.flows.person.held': 'Held · no {name} yet',
   'app.flows.person.replied': 'Replied · the flow stopped for them',
   'app.flows.step.preview': 'Preview',
   'app.flows.step.done': 'Done',
@@ -74,6 +75,7 @@ export default {
   'app.flows.hows.push': 'a push on your phone',
   'app.flows.hows.email': 'an email',
   'app.flows.tell.line': 'Tells {who} with {how}',
+  'app.flows.tell.line.reply': 'A reply stops it for them, and tells {who} with {how}',
   'app.flows.matches':
     '{count, plural, =0 {Nobody matches today} one {# person matches today} other {# people match today}}',
   'app.flows.newTitle': 'New flow',

@@ -35,6 +35,14 @@ export interface WaitlistPageViewProps {
   reward: string;
   moves: string;
   state: WaitlistPageState;
+  /**
+   * Their first name, which they may leave empty (C-136): the field shows only with `onFirstName`,
+   * and their place greets them by it.
+   */
+  firstName?: string;
+  onFirstName?: (value: string) => void;
+  /** Her welcome goes to everyone who joins (C-136): what they agree to says so. */
+  welcomes?: boolean;
   email: string;
   onEmail: (value: string) => void;
   onJoin: () => void;

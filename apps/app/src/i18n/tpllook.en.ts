@@ -34,6 +34,10 @@ export default {
   'app.tpl.fallbackHelp': 'Left blank, the email waits instead.',
   'app.tpl.source.person': 'From the person',
   'app.tpl.source.event': 'From the event your product sends',
+  // A template her product sends with one call (C-137): its values come from that call (C-144).
+  'app.tpl.source.call': 'From your product’s call',
+  // A value of a template a flow sends from an event and her product also calls for (C-144).
+  'app.tpl.source.eventOrCall': 'From the event, or your product’s call',
   'app.tpl.source.business': 'From your site profile',
   // What saving does, in one caption by Save (SEND-15).
   'app.tpl.saveNote.flows': 'Live for {flows} as soon as you save. You can go back.',

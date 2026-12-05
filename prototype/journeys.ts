@@ -18,13 +18,17 @@ import { linesJourneys } from './journeys-lines.ts';
 import { peopleJourneys } from './journeys-people.ts';
 import { playbookJourneys } from './journeys-playbooks.ts';
 import { privacyJourneys } from './journeys-privacy.ts';
+import { productDataJourneys } from './journeys-product-data.ts';
 import { sendJourneys } from './journeys-send.ts';
+import { sendOneJourneys } from './journeys-send-one.ts';
 import { sendAsJourneys } from './journeys-sendas.ts';
 import { shellJourneys } from './journeys-shell.ts';
 import { splitJourneys } from './journeys-split.ts';
+import { startFlowsJourneys } from './journeys-start-flows.ts';
 import { starterJourneys } from './journeys-starters.ts';
 import { stripeJourneys } from './journeys-stripe.ts';
 import { teamJourneys } from './journeys-team.ts';
+import { timingJourneys } from './journeys-timing.ts';
 import { topicsJourneys } from './journeys-topics.ts';
 import { workspacesJourneys } from './journeys-workspaces.ts';
 import type { State } from './seeds.ts';
@@ -181,4 +185,8 @@ export const journeys: readonly Journey[] = [
   ...privacyJourneys,
   ...briefJourneys,
   ...founderJourneys,
+  ...productDataJourneys,
+  ...sendOneJourneys,
+  ...timingJourneys,
+  ...startFlowsJourneys,
 ];

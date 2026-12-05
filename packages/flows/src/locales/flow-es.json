@@ -22,5 +22,8 @@
   "flows.run.reason.alerted": "Se avisó al equipo: {text}",
   "flows.run.reason.alertNoted": "Nota para el equipo: {text}",
   "flows.run.reason.suppressed": "No enviado: un correo a esta dirección rebotó o se marcó como spam, así que Reach dejó de escribirle.",
-  "flows.run.reason.noAccess": "Omitido: esta ejecución empezó por un evento, sin nadie con sesión iniciada, así que no pudo buscar a la persona ni enviar."
+  "flows.run.reason.stopReply": "Se detuvo: respondió, y este flujo se detiene cuando alguien responde.",
+  "flows.run.reason.stopEvent": "Se detuvo: tu producto dijo que hizo {event}, y este flujo se detiene cuando lo hace.",
+  "flows.run.reason.noAccess": "Omitido: esta ejecución empezó por un evento, sin nadie con sesión iniciada, así que no pudo buscar a la persona ni enviar.",
+  "flows.run.reason.refused": "No se envió: {refusal, select, ownAddress {sale de la dirección propia de alguien, y solo esa persona puede enviar desde ella. Elige una dirección compartida para este correo.} other {el correo fue rechazado, así que no se pudo enviar.}}"
 }

@@ -10,10 +10,11 @@ import {
 } from 'channels-extension/contract';
 import { splitMx } from 'channels-extension/mail-provider';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { type DomainState, DomainView } from '../../screens/DomainView.tsx';
 import { copyText, shareText } from '../../screens/share.ts';
 import { useReceive } from '../../screens/use-receive.ts';
+import { useSenders } from '../../screens/use-senders.ts';
 import { writeDomainSkip } from '../../screens/workspace-choice.ts';
 
 /**
@@ -73,6 +74,16 @@ export default function Domain() {
   };
   // Receiving mail here (C-101): checked with the records, so its card follows the same page.
   const receiving = useReceive(current);
+  // The name each address on it carries, once it is ready (C-139); or, with Resend or a mail server,
+  // the names inboxes see over the server's address.
+  const senders = useSenders(current, state === 'ready' || Boolean(current?.server));
+  // A change of email service asks for the records again (C-139): the page takes the new ones once.
+  const [asked, setAsked] = useState<string | null>(null);
+  useEffect(() => {
+    if (!current?.again || current.server || asked === current.id || check.isPending) return;
+    setAsked(current.id);
+    check.mutate({ params: { id: current.id }, body: {} });
+  }, [current, asked, check]);
   // A failed name goes back to the form with what she typed; a failed check is asked again.
   const failed = add.isError || check.isError || domains.isError || receiving.failed;
   const onRetry = () => {
@@ -105,7 +116,6 @@ export default function Domain() {
           name: r.name,
           value: mx ? mx.host : (r.value ?? undefined),
           ...(mx?.priority != null ? { priority: mx.priority } : {}),
-          hint: r.value === null ? t('app.domain.spfHint') : undefined,
           found: r.state === 'ready',
         };
       })}
@@ -115,9 +125,20 @@ export default function Domain() {
             current?.records.find((r) => r.state !== 'ready')?.id)
           : undefined
       }
-      // A mail server gives no records: the card says where to find them, and Reach looks for SPF
-      // and DMARC only. It does not know the server's name, so it says "your mail provider".
-      provider={current?.service === 'smtp' ? t('app.domain.providerName') : undefined}
+      // Resend or a mail server sends only from its own address, so her mail never goes from hers
+      // (C-139): the page says so, names the service and its address, and asks for no record.
+      server={
+        current?.server
+          ? {
+              service: current.server.name ?? t('app.domain.providerName'),
+              ...(current.server.address ? { address: current.server.address } : {}),
+            }
+          : undefined
+      }
+      // The email service changed: its records are asked again, and she sends from her Reach address.
+      again={current?.again}
+      // Once ready, each address on it and the name its mail carries.
+      from={senders}
       sender={`${first}@${current?.name ?? ''}`}
       load={domains.isPending ? 'loading' : failed || (domainId && !current) ? 'error' : 'ready'}
       onClose={close}

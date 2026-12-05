@@ -1,0 +1,9 @@
+{
+  "flows.send.errors.key": "Esa clave no funciona. Usa la clave con la que tu producto envía eventos, o crea una nueva en Reach.",
+  "flows.send.errors.template": "No hay ninguna plantilla con ese nombre o ID. Usa el nombre que tiene en Reach, o su ID.",
+  "flows.send.errors.marketing": "Esta plantilla es de marketing. Envíala desde una novedad o un flujo, donde se revisa el consentimiento.",
+  "flows.send.errors.notEmail": "Esta plantilla es para textos. Tu producto puede enviar plantillas de correo.",
+  "flows.send.errors.empty": "«{name}» no tiene valor ni una palabra para poner en su lugar. Envíalo en data, o dale una alternativa en Reach.",
+  "flows.send.errors.tooMany": "Esta clave envió 300 correos en el último minuto. Espera un minuto y luego envía el resto.",
+  "flows.send.dayPassed": "No enviado: esperó un día sin salir, así que Reach dejó de intentarlo. {why}"
+}

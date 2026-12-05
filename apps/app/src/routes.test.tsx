@@ -365,6 +365,26 @@ describe('Home', () => {
     expect(nav.push).toHaveBeenCalledWith('/setup/domain');
   });
 
+  it('on a server that sends from its own address, leads her to that page, then moves on to the update (C-144)', async () => {
+    api.answers = {
+      setup_next: { ...setup.addressNext, domain: 'server', next: 'domain-server' },
+    };
+    const { default: Home } = await import('./app/index.tsx');
+    const first = show(<Home />);
+    expect(screen.getByText('Next: see where your mail goes from')).toBeTruthy();
+    expect(screen.queryByText(/sends only to you/)).toBeNull();
+    fireEvent.click(screen.getByText('See where it goes from'));
+    expect(nav.push).toHaveBeenLastCalledWith('/setup/domain');
+    first.unmount();
+    // She has seen it (named her domain there): nothing is left for her address, so the update is next.
+    api.answers = { setup_next: { ...setup.addressNext, domain: 'server', next: null } };
+    show(<Home />);
+    expect(screen.queryByText('Next: see where your mail goes from')).toBeNull();
+    expect(screen.queryByText(/your own address connected/)).toBeNull();
+    fireEvent.click(screen.getByText('Write the update'));
+    expect(nav.push).toHaveBeenLastCalledWith('/flows/send');
+  });
+
   it('opens the balance from the chip', async () => {
     api.answers = balance(200);
     const { default: Home } = await import('./app/index.tsx');
@@ -438,6 +458,16 @@ describe('More and Balance', () => {
     const { default: More } = await import('./app/more.tsx');
     show(<More />);
     expect(screen.getByText('Connected')).toBeTruthy();
+  });
+
+  it('says her mail goes from the server’s address, with her name on it, on a server that sends from its own (C-144)', async () => {
+    api.answers = { setup_next: { ...setup.peopleIn, domain: 'server' } };
+    const { default: More } = await import('./app/more.tsx');
+    show(<More />);
+    expect(screen.getByText('The server’s')).toBeTruthy();
+    expect(screen.getByText('With your name on it')).toBeTruthy();
+    // Only the postal address is left not yet.
+    expect(screen.getAllByText('Not yet')).toHaveLength(1);
   });
 
   it('goes back from Balance, or to More when there is nothing to go back to', async () => {

@@ -2,6 +2,8 @@ import { Button, focusRing, Icon, Sheet, Text, TextField } from '@buffcore/ui';
 import type { ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
+import { KeyboardSafeSheet } from '../components/KeyboardSafe.tsx';
+import { WritingField } from '../components/WritingField.tsx';
 import type { RecipeStep, RecipeWords } from './types.ts';
 
 export interface EditSheetProps {
@@ -22,6 +24,8 @@ export interface EditSheetProps {
   onRemove: (id: string) => void;
   /** Save, in the sheet's foot; leave out when each change is kept as it is made. */
   onSave?: () => void;
+  /** Save waits until what the sheet holds can be kept; the sheet says why. */
+  saveDisabled?: boolean;
   onClose?: () => void;
 }
 
@@ -51,6 +55,8 @@ function Remove({ label, onPress }: { label: string; onPress: () => void }) {
  * A step's sheet (SEND-04): its words, a send step's whole email, what else it offers, then Move up
  * and Move down at the start and Remove alone at the end, in `error-ink`. Remove closes the sheet,
  * and the page's toast can put the step back. What starts it stays first: it neither moves nor goes.
+ * The email is a `WritingField` showing every line, held above the keyboard as the other sheets
+ * she writes in (`KeyboardSafeSheet`, C-134): it scrolls inside the sheet, Save under it.
  */
 export function EditSheet(p: EditSheetProps) {
   const i = p.steps.findIndex((s) => s.id === p.editing);
@@ -67,33 +73,37 @@ export function EditSheet(p: EditSheetProps) {
       onClose={p.onClose ?? (() => {})}
       closeLabel={w.close}
       placement="auto"
-      footer={
-        p.onSave ? (
-          <Button size="lg" onPress={p.onSave}>
-            {w.save}
-          </Button>
-        ) : undefined
-      }
     >
-      <View style={styles.box}>
+      {/* Taller than the screen (a Send step's list of emails, C-135, or a long email as she
+          writes), it scrolls inside the sheet, so its title and Done stay in view. */}
+      <KeyboardSafeSheet
+        action={
+          p.onSave ? (
+            <Button size="lg" disabled={p.saveDisabled} onPress={p.onSave}>
+              {w.save}
+            </Button>
+          ) : undefined
+        }
+      >
         {p.onEditValue ? (
           <TextField
             label={w.stepLabel}
             value={p.editValue ?? step?.title ?? ''}
             onChange={p.onEditValue}
           />
-        ) : (
+        ) : fixed && p.settings ? null : (
+          // What starts a flow is picked in its settings (C-136), whose chosen row already names
+          // it: its title over them would read as their first group's head.
           <Text weight="semibold" color="text-strong">
-            {step?.title ?? ''}
+            {step?.sheetTitle ?? step?.title ?? ''}
           </Text>
         )}
         {step?.body !== undefined && p.onEditBody ? (
-          <TextField
+          <WritingField
             label={w.bodyLabel}
             value={p.editBody ?? step.body}
             onChange={p.onEditBody}
-            multiline
-            rows={8}
+            maxLines={Number.POSITIVE_INFINITY}
           />
         ) : null}
         {p.settings}
@@ -127,13 +137,12 @@ export function EditSheet(p: EditSheetProps) {
             <Remove label={w.remove} onPress={() => p.onRemove(step.id)} />
           </View>
         ) : null}
-      </View>
+      </KeyboardSafeSheet>
     </Sheet>
   );
 }
 
 const styles = StyleSheet.create((theme) => ({
-  box: { gap: theme.space['space-3'] },
   /** The moves at the start, Remove at the end; on a narrow sheet Remove keeps the end edge. */
   moves: {
     flexDirection: 'row',

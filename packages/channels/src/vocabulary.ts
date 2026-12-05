@@ -41,9 +41,15 @@ export type ConsentKind = 'email' | 'text' | 'call' | 'push' | 'in_app';
 export const DOMAIN_STATES = ['pending', 'ready', 'wrong'] as const;
 export type DomainState = (typeof DOMAIN_STATES)[number];
 
-/** The email services a domain's records can come from: Amazon SES in our cloud, or a mail server by SMTP. */
-export const EMAIL_SERVICES = ['ses', 'smtp'] as const;
+/**
+ * The email services a domain's records can come from: Amazon SES in our cloud, Resend, or a mail
+ * server by SMTP. Only SES sends as her own domain; the other two send from their own address (C-139).
+ */
+export const EMAIL_SERVICES = ['ses', 'resend', 'smtp'] as const;
 export type EmailService = (typeof EMAIL_SERVICES)[number];
+
+/** Whether a service sends as a member's own domain, so it gives records of its own (SES alone). */
+export const sendsAsHer = (service: EmailService) => service === 'ses';
 
 /**
  * What a record does, in the order they are shown (C-097): it signs the mail as hers, catches the

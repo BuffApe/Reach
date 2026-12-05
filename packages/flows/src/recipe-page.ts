@@ -73,20 +73,59 @@ export function messageIdOf(step: Step, messages: readonly Message[]): string | 
 /** The same send step with another of the fixed messages, keeping its channel and topic. */
 export function withMessage(step: Step, message: Message): Step {
   if (step.kind !== 'send') return step;
-  return { ...step, settings: { ...step.settings, subject: message.subject, body: message.body } };
+  const { template: _template, templateVersion: _version, ...rest } = step.settings;
+  return { ...step, settings: { ...rest, subject: message.subject, body: message.body } };
 }
 
-/** What a flow starts from, as the one choice the screen offers: by hand, or one of the events. */
+/** One of her templates, as a send step picks it (C-135). */
+export interface TemplateChoice {
+  id: string;
+  name: string;
+  purpose: string;
+  channel: string;
+}
+
+/**
+ * The same send step sending one of her templates (C-135), as the API already allows (C-069): its
+ * words are the template's version in use, and a receipt's is transactional. It keeps its channel.
+ */
+export function withTemplate(step: Step, template: TemplateChoice): Step {
+  if (step.kind !== 'send') return step;
+  const { body: _body, templateVersion: _version, ...rest } = step.settings;
+  return {
+    ...step,
+    settings: {
+      ...rest,
+      subject: '',
+      template: template.id,
+      transactional: template.purpose === 'transactional',
+    },
+  };
+}
+
+/**
+ * What a flow starts from, as the one choice the screen offers: by hand, one of her product's events, or
+ * (C-136) where Reach hears it from: `waitlist:waitlist_joined`, `stripe:order_paid`.
+ */
 export const startOf = (trigger: Trigger): string =>
-  trigger.kind === 'event' ? trigger.event : trigger.kind;
+  trigger.kind === 'event'
+    ? trigger.from
+      ? `${trigger.from}:${trigger.event}`
+      : trigger.event
+    : trigger.kind;
 
 /** The trigger for that choice. A time is not offered here: it is kept as it is unless she picks another. */
-export const triggerFor = (choice: string): Trigger =>
-  choice === 'manual' ? { kind: 'manual' } : { kind: 'event', event: choice };
+export function triggerFor(choice: string): Trigger {
+  if (choice === 'manual') return { kind: 'manual' };
+  const [from, event] = choice.split(':');
+  if (event && (from === 'stripe' || from === 'waitlist')) return { kind: 'event', event, from };
+  return { kind: 'event', event: choice };
+}
 
 /** Whether two flows start from the same thing, so both being on would do the same job twice. */
 export const sameStart = (a: Trigger, b: Trigger): boolean =>
-  a.kind === b.kind && (a.kind !== 'event' || (b.kind === 'event' && a.event === b.event));
+  a.kind === b.kind &&
+  (a.kind !== 'event' || (b.kind === 'event' && a.event === b.event && a.from === b.from));
 
 /** One step moved a place up (-1) or down (1); the list as it was when it cannot move. */
 export function moved(steps: readonly Step[], index: number, delta: -1 | 1): Step[] {

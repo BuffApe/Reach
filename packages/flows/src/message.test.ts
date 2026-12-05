@@ -1,6 +1,6 @@
 // What a message must carry, and what it is for the law (C-061). Made-up words only.
 import { describe, expect, it } from 'vitest';
-import { kindOf, type Message, missing } from './message.ts';
+import { kindOf, loopbackAllowed, type Message, missing } from './message.ts';
 
 const LINK = 'https://example.com/u/abc123';
 const message = (over: Partial<Message> = {}): Message => ({
@@ -52,6 +52,28 @@ describe('the unsubscribe link and the STOP line', () => {
     expect(
       missing(message({ unsubscribeLink: 'not a link', body: 'not a link' }), 'marketing'),
     ).toBe('noUnsubscribe');
+  });
+
+  it('takes the app’s own http address on this machine in development and tests only (C-139)', () => {
+    for (const local of [
+      'http://localhost:4701/u/abc123',
+      'http://127.0.0.1:4701/u/abc123',
+      'http://[::1]:4701/u/abc123',
+    ]) {
+      const mail = message({ unsubscribeLink: local, body: `Bye ${local}` });
+      expect(missing(mail, 'marketing', true)).toBeNull();
+      expect(missing(mail, 'marketing')).toBe('noUnsubscribe');
+    }
+    // Another machine's http address is never a link a person can follow.
+    const far = 'http://example.com/u/abc123';
+    expect(missing(message({ unsubscribeLink: far, body: `Bye ${far}` }), 'marketing', true)).toBe(
+      'noUnsubscribe',
+    );
+    expect(loopbackAllowed({ APE_ENV: 'development' })).toBe(true);
+    expect(loopbackAllowed({ APE_ENV: 'test' })).toBe(true);
+    for (const env of ['staging', 'production', undefined]) {
+      expect(loopbackAllowed({ APE_ENV: env })).toBe(false);
+    }
   });
 
   it('wants a text to say how to stop', () => {

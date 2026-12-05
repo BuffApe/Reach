@@ -1,10 +1,9 @@
 import { cursorQuery, page, route, zId } from '@buffcore/contracts';
 import { z } from 'zod';
 import { CLOSED } from './consent-contract.ts';
-import { audienceRow, kind, pendingUndo, person, suggestion, undo } from './person-contract.ts';
+import { audienceRow, kind, pendingUndo, person, suggestion } from './person-contract.ts';
 import { personTopic } from './topic-contract.ts';
 import {
-  CHANNELS,
   CONSENT_CHANNELS,
   CONSENT_SOURCES,
   CONSENT_STATES,
@@ -44,6 +43,8 @@ export {
 } from './import-contract.ts';
 // What a person is to the business (C-115): saying it, Reach's suggestion, the kind of each in a list.
 export { dismissKindSuggestion, getKinds, setKind, suggestKind } from './kind-contract.ts';
+// People who may be one person, merging them, and undoing a merge (C-007).
+export { listDuplicates, merge, undoMerge } from './merge-contract.ts';
 // A person, a row of a list, an address, a suggested duplicate and a merge to undo live beside the rest
 // of what a person is; the app and other packages import them from here with the rest.
 export {
@@ -166,6 +167,8 @@ export const find = route({
     held: z.boolean().optional(),
   }),
   name: 'find',
+  // A flow her product starts looks the person up (C-135).
+  flow: true,
   description:
     "Find a person by id, by email address or by phone number, and answer their name, primary email and phone, tags, what they are to the business (kind, null while New), and their time zone with where it came from (their file or event, their phone area code, or the business's own); every field is empty when nobody matches, and a merged person answers as the one they were merged into. Use it to put a name beside an address, or to know where a person is.",
   audit: 'sensitive-read',
@@ -210,6 +213,7 @@ export const addTag = route({
   response: z.object({ person }),
   name: 'add_tag',
   action: { risk: 'low' },
+  flow: true,
   description:
     'Put a tag on a person, such as "beta user"; the same tag twice adds nothing. Tags are lower case. Use it to group people.',
   carries: ['contact'],
@@ -224,55 +228,6 @@ export const removeTag = route({
   name: 'remove_tag',
   action: { risk: 'low' },
   description: 'Take a tag off a person; a tag they do not have changes nothing.',
-  carries: ['contact'],
-  closedBecause: CLOSED,
-});
-
-export const listDuplicates = route({
-  method: 'GET',
-  path: '/v1/ext/contacts/duplicates',
-  response: z.object({
-    items: z.array(
-      z.object({
-        first: suggestion,
-        second: suggestion,
-        /** The channel of the address they share (email first when both). */
-        by: z.enum(CHANNELS),
-      }),
-    ),
-  }),
-  name: 'list_duplicates',
-  description:
-    'List pairs of people who may be the same person: two records that hold the same email address or phone number, written however it was. At most one hundred pairs. Use it to find who to merge.',
-  audit: 'sensitive-read',
-  carries: ['contact'],
-  closedBecause: CLOSED,
-});
-
-export const merge = route({
-  method: 'POST',
-  path: '/v1/ext/contacts/people/:id/merge',
-  params: ID,
-  body: z.object({ otherId: zId }),
-  response: z.object({ person, merge: undo }),
-  name: 'merge',
-  action: { risk: 'low' },
-  description:
-    "Merge the person in the path with another record of the same person: the other one's addresses and tags join the first, both histories are kept, and the first one's primary addresses stay the ones updates go to. It can be undone for ten minutes. Answers the kept person and the merge to undo. Use it when two records are one person.",
-  carries: ['contact'],
-  closedBecause: CLOSED,
-});
-
-export const undoMerge = route({
-  method: 'POST',
-  path: '/v1/ext/contacts/merges/:id/undo',
-  params: ID,
-  body: z.object({}),
-  response: z.object({ person }),
-  name: 'undo_merge',
-  action: { risk: 'low' },
-  description:
-    'Undo a merge made in the last ten minutes: the two people are separate again, each with their own addresses and tags. Refused once the time has passed, when it was already undone, or after the kept person was merged into someone else. Answers the kept person.',
   carries: ['contact'],
   closedBecause: CLOSED,
 });

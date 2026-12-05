@@ -62,6 +62,7 @@ export const canSend = route({
   }),
   response: z.object({ allowed: z.boolean(), state: standing }),
   name: 'can_send',
+  flow: true,
   description:
     'Say whether a person may be sent to on a channel (email or text): only when they agreed to it and have not asked us to stop. Give the topic (a key from get_topics) when the message is about one: then they must also have agreed to that topic, and a stop from everything covers every topic. Someone who has not answered, who said no, or who is not known here is not allowed, nor is a topic that is not one of hers. A message with no topic is a reply or a transactional message. A merged person answers as the one they were merged into. Every send asks this first.',
   closedBecause: CLOSED,

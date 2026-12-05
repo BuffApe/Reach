@@ -52,7 +52,14 @@ export interface RecipeProps {
   editSettings?: ReactNode;
   /** Save in the sheet's foot; leave out when each change is kept as it is made. */
   onSave?: () => void;
+  /** Save waits: what the sheet holds can't be kept yet (a wait past a year), and it says why. */
+  saveDisabled?: boolean;
   onCloseEdit?: () => void;
+  /**
+   * One line under what starts it, inside its row: a flow's stop rules, summed up, leading to where
+   * they change (C-138: "Stops when they reply or pay").
+   */
+  underStart?: ReactNode;
 }
 
 /**
@@ -89,7 +96,9 @@ export function Recipe(p: RecipeProps) {
                 onRead={s.body !== undefined && p.onRead ? () => p.onRead?.(s.id) : undefined}
                 onEdit={() => p.onEdit(s.id)}
                 onChoose={(option) => p.onChoose?.(s.id, option)}
-              />
+              >
+                {i === 0 && s.kind === 'when' ? p.underStart : null}
+              </Step>
             ))}
           </View>
           {p.locked || p.fixed ? null : (
@@ -118,6 +127,7 @@ export function Recipe(p: RecipeProps) {
         onMove={p.onMove}
         onRemove={p.onRemove}
         onSave={p.onSave}
+        saveDisabled={p.saveDisabled}
         onClose={p.onCloseEdit}
       />
     </View>

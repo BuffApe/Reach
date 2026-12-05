@@ -64,8 +64,9 @@ const localOf = (line: Pick<Line, 'address'>) =>
 
 /**
  * Where each address on the domain lands: a member's own to them, by name and face, each teammate's
- * included, and the team's shared ones together to Shared. They are the lines' names, on whichever
- * host mail comes in at.
+ * included, and the team's shared ones together to Shared, with the business's mark when it has a
+ * name, as the sender list draws them (C-144). They are the lines' names, on whichever host mail
+ * comes in at.
  */
 export function routesOf(
   lines: readonly Line[],
@@ -73,6 +74,7 @@ export function routesOf(
   people: readonly { id: string; name: string }[],
   shared: string,
   locale: string,
+  business?: string,
 ): ReceiveRoute[] {
   const here = lines.filter((line) => line.kind === 'email' && line.address.endsWith(`@${domain}`));
   const own = here.flatMap((line) => {
@@ -82,5 +84,9 @@ export function routesOf(
       : [];
   });
   const team = here.filter((line) => !line.personal).map((line) => `${localOf(line)}@`);
-  return [...own, ...(team.length > 0 ? [{ addresses: listOf(team, locale), to: shared }] : [])];
+  const mark = business ? { mark: business } : {};
+  return [
+    ...own,
+    ...(team.length > 0 ? [{ addresses: listOf(team, locale), to: shared, ...mark }] : []),
+  ];
 }

@@ -10,6 +10,7 @@ import { balanceFlows, balanceScenes } from './scenes-balance.ts';
 import { briefFlows, briefScenes } from './scenes-brief.ts';
 import { domainScenes } from './scenes-domain.ts';
 import { receiveFlows, receiveScenes } from './scenes-domain-receive.ts';
+import { fieldsGrowFlows, fieldsGrowScenes } from './scenes-fields-that-grow.ts';
 import { flowNewScenes } from './scenes-flow-new.ts';
 import { flowsFlows, flowsScenes } from './scenes-flows.ts';
 import { forwardFlows, forwardScenes } from './scenes-forward.ts';
@@ -21,22 +22,27 @@ import { knowsFlows, knowsScenes } from './scenes-knows.ts';
 import { linesFlows, linesScenes } from './scenes-lines.ts';
 import { listScenes } from './scenes-list.ts';
 import { lookFlows, lookScenes } from './scenes-look.ts';
+import { mailFromYouFlows, mailFromYouScenes } from './scenes-mail-that-comes-from-you.ts';
 import { nudgeFlows, nudgeScenes } from './scenes-nudges.ts';
 import { onceFlows, onceScenes } from './scenes-once.ts';
 import { playbookFlows, playbookScenes } from './scenes-playbooks.ts';
 import { privacyFlows, privacyScenes } from './scenes-privacy.ts';
+import { productDataFlows, productDataScenes } from './scenes-product-data-in-emails.ts';
 import { publicFlows, publicScenes } from './scenes-public.ts';
 import { resultsFlows, resultsScenes } from './scenes-results.ts';
 import { sendScenes } from './scenes-send.ts';
 import { sendFlows } from './scenes-send-flows.ts';
+import { sendOneFlows, sendOneScenes } from './scenes-send-one-email.ts';
 import { sendAsFlows, sendAsScenes } from './scenes-sendas.ts';
 import { splitFlows, splitScenes } from './scenes-split.ts';
 import { starterFlows, starterScenes } from './scenes-starters.ts';
 import { stripeFlows, stripeScenes } from './scenes-stripe.ts';
 import { teamFlows, teamScenes } from './scenes-team.ts';
 import { templateFlows, templateScenes } from './scenes-templates.ts';
+import { timingFlows, timingScenes } from './scenes-timing-you-can-set.ts';
 import { topicsFlows, topicsScenes } from './scenes-topics.ts';
 import { waitlistFlows, waitlistPageScenes, waitlistScenes } from './scenes-waitlist.ts';
+import { startFlowsFlows, startFlowsScenes } from './scenes-waitlist-and-payments-start-flows.ts';
 import { welcomeFlows, welcomeScenes } from './scenes-welcome.ts';
 import { workspacesFlows, workspacesScenes } from './scenes-workspaces.ts';
 
@@ -78,6 +84,12 @@ export const peopleScenes: Scene[] = [
   ...waitlistPageScenes,
   ...onceScenes,
   ...nudgeScenes,
+  ...fieldsGrowScenes,
+  ...mailFromYouScenes,
+  ...productDataScenes,
+  ...sendOneScenes,
+  ...timingScenes,
+  ...startFlowsScenes,
 ];
 
 export const peopleFlows = [
@@ -112,6 +124,12 @@ export const peopleFlows = [
   ...waitlistFlows,
   ...onceFlows,
   ...nudgeFlows,
+  ...fieldsGrowFlows,
+  ...mailFromYouFlows,
+  ...productDataFlows,
+  ...sendOneFlows,
+  ...timingFlows,
+  ...startFlowsFlows,
   {
     key: 'bring-in-people',
     title: 'Bring in your people',
@@ -150,7 +168,7 @@ export const peopleFlows = [
       { scene: 'sending-domain', caption: 'Three records, in plain words.' },
       { scene: 'domain-waiting', caption: 'Not seen yet: that is normal.' },
       { scene: 'domain-wrong', caption: 'An hour later, one record is wrong; we name it.' },
-      { scene: 'domain-ready', caption: 'Done, your domain is ready.' },
+      { scene: 'domain-ready', caption: 'Ready: mail now goes from her own address.' },
     ],
   },
 ];

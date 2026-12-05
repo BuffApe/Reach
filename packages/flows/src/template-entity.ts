@@ -24,7 +24,8 @@ export const TemplateEntity = defineEntity({
 
 /**
  * One saved version of a template: each save is a new one, numbered from 1, and never changed after.
- * `variables` are the names its words use; `fallback` is the owner's word for a variable that has no value.
+ * `variables` are the names its words use; `fallbacks` is the owner's word for each variable that may
+ * have no value (C-135), by its name as written; a variable with none holds a send that has no value.
  */
 export const TemplateVersionEntity = defineEntity({
   name: 'FlowsTemplateVersion',
@@ -37,7 +38,7 @@ export const TemplateVersionEntity = defineEntity({
     subject: p.text(),
     body: p.text(),
     variables: p.json<string[]>(),
-    fallback: p.text().default(''),
+    fallbacks: p.json<Record<string, string>>(),
     at: p.datetime(),
   },
   uniques: [

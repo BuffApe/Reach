@@ -18,7 +18,7 @@ import {
   useTemplateVersion,
 } from './template-contract.ts';
 import { TemplateEntity, TemplateVersionEntity } from './template-entity.ts';
-import { variablesIn } from './template-page.ts';
+import { type Fallbacks, keptFallbacks, variablesIn } from './template-page.ts';
 import { testSend } from './template-test-send.ts';
 import { findTemplate, refuseUnknown, templateRows, viewOf } from './template-views.ts';
 import { MAX_TEMPLATES } from './template-vocabulary.ts';
@@ -29,23 +29,27 @@ const account = (ctx: Ctx) => {
   return accountId;
 };
 
-/** Add a version of a template's words, refused if they name a variable that does not exist. */
+/**
+ * Add a version of a template's words, refused if they name what can't be a variable. It keeps the
+ * fallback of each variable its words use, and no other.
+ */
 function addVersion(
   ctx: Ctx,
   accountId: string,
   templateId: string,
-  words: { subject: string; body: string; fallback: string },
+  words: { subject: string; body: string; fallbacks: Fallbacks },
   number: number,
 ) {
   refuseUnknown(words.subject, words.body);
+  const texts = [words.subject, words.body];
   ctx.em.create(TemplateVersionEntity, {
     accountId,
     templateId,
     number,
     subject: words.subject,
     body: words.body,
-    variables: variablesIn(words.subject, words.body),
-    fallback: words.fallback,
+    variables: variablesIn(...texts),
+    fallbacks: { ...keptFallbacks(texts, words.fallbacks) },
     at: new Date(),
   });
 }
@@ -68,7 +72,7 @@ export const templateRoutes = [
 
   handle(createTemplate, async ({ body }, ctx) => {
     const accountId = await may(ctx, 'flows.create_template');
-    const { subject, body: text, fallback, lineId, ...own } = body;
+    const { subject, body: text, fallbacks, lineId, ...own } = body;
     // Before anything is made: a line that is not one of this workspace's stores nothing.
     if (lineId) await refuseForeignLine(ctx, lineId);
     const made = ctx.em.create(TemplateEntity, {
@@ -78,7 +82,7 @@ export const templateRoutes = [
       currentVersion: 1,
       createdAt: new Date(),
     });
-    addVersion(ctx, accountId, made.id, { subject, body: text, fallback }, 1);
+    addVersion(ctx, accountId, made.id, { subject, body: text, fallbacks }, 1);
     await flushOrConflict(ctx.em);
     return viewOf(ctx, accountId, made);
   }),

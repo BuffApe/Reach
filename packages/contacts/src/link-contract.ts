@@ -100,6 +100,21 @@ export const undoLink = route({
   carries: ['contact'],
 });
 
+export const unsubscribeLink = route({
+  method: 'POST',
+  path: '/v1/ext/contacts/pages/:token/unsubscribe',
+  params: TOKEN,
+  query: z.object({ topic: z.string().min(1).max(64).optional() }),
+  // RFC 8058's body is `List-Unsubscribe=One-Click`: what the mailbox posts is not read, the address is enough.
+  body: z.unknown(),
+  ...PUBLIC,
+  response: z.object({ ok: z.literal(true) }),
+  name: 'unsubscribe_link',
+  description:
+    "The mailbox's own Unsubscribe button (RFC 8058 one-click), posted to the address in a marketing or update email's List-Unsubscribe header: the person is taken off that email's topic at once, with no page, or off email altogether when it has none. Answers ok for every token, an unknown one included, so a guesser learns nothing.",
+  carries: ['contact'],
+});
+
 export const confirmLink = route({
   method: 'POST',
   path: '/v1/ext/contacts/pages/:token/confirm',
@@ -124,6 +139,8 @@ export const makeLink = route({
     message: z.string().trim().max(LINK_MESSAGE_MAX).default(''),
     /** For a double opt-in: the topics (by key) the person is asked to say yes to. */
     confirms: z.array(z.string().min(1).max(64)).max(50).default([]),
+    /** The topic the email is about (C-139): the one its one-click unsubscribe takes them off. */
+    topic: z.string().min(1).max(64).optional(),
   }),
   response: z.object({
     /** Shown once: nothing keeps it but a hash. */
@@ -131,11 +148,14 @@ export const makeLink = route({
     /** The page to choose topics or stop, and the page that says "you're confirmed". */
     path: z.string(),
     confirmPath: z.string(),
+    /** The API's address a mailbox's Unsubscribe button posts to (RFC 8058), for the List-Unsubscribe header. */
+    oneClickPath: z.string(),
   }),
   noReplay: true,
   name: 'preference_link',
   action: { risk: 'low' },
+  flow: true,
   description:
-    "Make the link for one person and one message: a random token, kept only as a hash, that opens their page to choose topics or stop everything, and their confirmation page when the topics to confirm are given. The token is in the answer once. Every marketing email's footer asks for one, and so does a double opt-in email. It works for 90 days.",
+    "Make the link for one person and one message: a random token, kept only as a hash, that opens their page to choose topics or stop everything, and their confirmation page when the topics to confirm are given, and the one-click address a mailbox's Unsubscribe button posts to, for the email's topic when one is given. The token is in the answer once. Every marketing email's footer asks for one, and so does a double opt-in email. It works for 90 days.",
   closedBecause: CLOSED,
 });

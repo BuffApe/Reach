@@ -41,6 +41,8 @@ export const TEAMMATE = [
   'contacts.create_event_source',
   'contacts.revoke_event_source',
   'contacts.send_test_event',
+  // Her waitlist records who joined (C-136), as the owner, once they confirm.
+  'contacts.record_start',
   'contacts.merge',
   'contacts.undo_merge',
   'contacts.preference_link',

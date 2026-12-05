@@ -1,13 +1,21 @@
 import { useT } from '@buffcore/i18n/react';
 import { View } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
-import { FilterBar, FilterMenu } from '../../../../design/components/FilterBar.tsx';
+import {
+  FilterBar,
+  type FilterKeep,
+  FilterMenu,
+} from '../../../../design/components/FilterBar.tsx';
 
 /** The filter by kind (C-115): the kinds of the people she talks to, the one chosen, its menu. */
 export interface InboxKindFilter {
   options: readonly { id: string; label: string }[];
   value?: string;
   open: boolean;
+  /** A filter of its own in the same place, Sent's "Sent by" (C-144): its name and its words. */
+  words?: { label: string; any: string; emptyTitle: string; emptyBody: string };
+  /** Under the menu's choices, Sent's "Open Sent like this each time" (C-144), checked once made. */
+  keep?: FilterKeep;
 }
 
 export interface InboxKindsProps {
@@ -29,10 +37,18 @@ export interface InboxKindsProps {
 
 /** The filter, which chip opens and what a choice does: the bar's and the menu's. */
 const menuOf = (p: InboxKindsProps, k: InboxKindFilter, t: ReturnType<typeof useT>) => ({
-  filters: [{ id: 'kind', label: t('app.inbox.kind.filter'), options: k.options, value: k.value }],
+  filters: [
+    {
+      id: 'kind',
+      label: k.words?.label ?? t('app.inbox.kind.filter'),
+      options: k.options,
+      value: k.value,
+    },
+  ],
   openId: k.open ? 'kind' : null,
   onOpen: (id: string | null) => p.onKindMenu?.(id === 'kind'),
   onChange: (_: string, option: string | null) => p.onKind?.(option),
+  keep: k.keep,
 });
 
 /**
@@ -43,7 +59,8 @@ export function InboxKindsMenu(p: InboxKindsProps) {
   const t = useT();
   const k = p.kinds;
   if (!k?.open || k.options.length === 0) return null;
-  return <FilterMenu {...menuOf(p, k, t)} any={t('app.inbox.kind.any')} at="end" place="over" />;
+  const any = k.words?.any ?? t('app.inbox.kind.any');
+  return <FilterMenu {...menuOf(p, k, t)} any={any} at="end" place="over" />;
 }
 
 /**
@@ -63,12 +80,13 @@ export function InboxKinds(p: InboxKindsProps) {
         status={p.none && chosen ? 'empty' : 'ready'}
         at={p.atEnd ? 'bar-end' : 'rows'}
         words={{
-          any: t('app.inbox.kind.any'),
+          any: k.words?.any ?? t('app.inbox.kind.any'),
           clear: t('app.inbox.kind.clear'),
           loading: t('app.load.title'),
           loadingBody: t('app.load.body'),
-          emptyTitle: t('app.inbox.kind.emptyTitle'),
-          emptyBody: t('app.inbox.kind.emptyBody', { kind: chosen?.label ?? '' }),
+          emptyTitle: k.words?.emptyTitle ?? t('app.inbox.kind.emptyTitle'),
+          emptyBody:
+            k.words?.emptyBody ?? t('app.inbox.kind.emptyBody', { kind: chosen?.label ?? '' }),
           errorTitle: t('app.load.error.title'),
           errorBody: t('app.load.error.body'),
           retry: t('app.load.retry'),

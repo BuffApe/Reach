@@ -203,7 +203,10 @@ describe('a reply knows what it answered (C-023)', () => {
     const copy = await sendTo('own@example.com', false);
     const own = await call('GET', `/v1/ext/channels/messages/${copy.id}`);
     expect(own.statusCode, own.body).toBe(200);
-    expect(own.json()).toEqual({ message: { id: copy.id, lineId, direction: 'out' } });
+    // With its subject, which a reply answers (C-139).
+    expect(own.json()).toEqual({
+      message: { id: copy.id, lineId, direction: 'out', subject: SUBJECT },
+    });
     // A message of another workspace is 404, whatever its ID.
     const em = t.app.orm.em.fork();
     const theirs = em.create(MessageEntity, {

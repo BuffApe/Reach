@@ -69,6 +69,13 @@ export function FaceShowcase() {
           <Face {...priya} size={56} badge={maya} />
         </View>
       </State>
+      <State caption={t('design.state.face.mark')}>
+        <View style={styles.row}>
+          {SIZES.map((size) => (
+            <Face key={size} name={t('design.workspace.team')} mark size={size} />
+          ))}
+        </View>
+      </State>
       <State caption={t('design.state.face.replying')}>
         <View style={styles.row}>
           <LiveDots />

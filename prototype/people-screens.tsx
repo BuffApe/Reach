@@ -12,6 +12,7 @@ import { type Channel, type ConsentState, type Counts, hueFor } from './data/peo
 import { askable } from './data/roster.ts';
 import { dayAt } from './day-words.ts';
 import { askAudience } from './flow-audience.ts';
+import { fromProduct } from './inbox-model.ts';
 import { inChip, kindWord, peopleChips, personKindOf } from './kind-props.ts';
 import { kindNow } from './kinds-store.ts';
 import { peopleNow, personNow } from './people-now.ts';
@@ -19,6 +20,7 @@ import { personGrid } from './person-grid.ts';
 import { recentFor } from './person-recent.ts';
 import { readsOnly } from './reads.ts';
 import type { Common, Dispatch } from './screen-common.ts';
+import { productRowsFor } from './send-one-now.ts';
 import type { Page } from './store.ts';
 
 const LOOK: Record<ConsentState, Consent> = {
@@ -99,7 +101,8 @@ export function PersonScreen({ page, dispatch, c }: { page: Page; dispatch: Disp
   // Whoever she opened, from her list as it is now; the first in it when nobody was.
   const person = personNow(page.people, page.people.personId) ?? peopleNow(page.people)[0];
   if (!person) return null;
-  const recent = recentFor(person.name, t, locale);
+  // Her product's emails to them sit among their conversations (C-137).
+  const recent = recentFor(person.name, t, locale, productRowsFor(page, c, person.name));
   const source = (e: (typeof person.consent)[Channel]) =>
     e.from && e.at
       ? t('app.consent.source', {
@@ -119,7 +122,11 @@ export function PersonScreen({ page, dispatch, c }: { page: Page; dispatch: Disp
       zone={zoneInWords(locale, person.zone.name)}
       zoneFrom={t(`app.zone.${person.zone.from}`)}
       since={recent.since}
-      recent={recent.recent ? { ...recent.recent, onOpen: c.go('inbox') } : undefined}
+      recent={
+        recent.recent
+          ? { ...recent.recent, onOpen: openRecent(page, dispatch, c), onAddMoney: c.go('balance') }
+          : undefined
+      }
       consent={CHANNELS.map((ch) => ({
         channel: t(`app.channel.${ch}`),
         consent: LOOK[person.consent[ch].state],
@@ -195,3 +202,13 @@ export function ConsentScreen({ page, c }: { page: Page; dispatch: Dispatch; c: 
     />
   );
 }
+
+/**
+ * A Recent row opens where it is read: a conversation in the inbox; an email her product sent
+ * (C-137) in Sent, open.
+ */
+const openRecent = (page: Page, dispatch: Dispatch, c: Common) => (id: string) => {
+  if (!page.inbox.convs.some((x) => x.id === id && fromProduct(x))) return c.go('inbox')();
+  dispatch({ type: 'inbox-view', view: 'sent' });
+  dispatch({ type: 'inbox-open', id });
+};

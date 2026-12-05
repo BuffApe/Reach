@@ -8,6 +8,7 @@ export default {
   'design.state.face.noHue': 'No hue yet: one from the name',
   'design.state.face.presence': 'Online, on a pane and on the canvas',
   'design.state.face.badge': 'With a small face',
+  'design.state.face.mark': 'The business itself: the workspace’s mark, at each size',
   'design.state.face.replying': 'Replying',
 
   // Conversation row, views column, the desk, the person panel

@@ -54,7 +54,7 @@ export default {
   'flows.playbook.beta-feedback.words': generic,
   'flows.playbook.beta-feedback.step.when': 'Someone joins your beta',
   'flows.playbook.beta-feedback.step.when.detail': fromNow,
-  'flows.playbook.beta-feedback.step.wait': 'Wait two weeks',
+  'flows.playbook.beta-feedback.step.wait': 'Then, 2 weeks later',
   'flows.playbook.beta-feedback.step.mail': 'Send "One question about {business}"',
   'flows.playbook.beta-feedback.step.mail.body':
     "Hi '{first name}', you have used '{product}' for two weeks. What is the one thing you wish it did? One line back is plenty.",
@@ -68,7 +68,7 @@ export default {
   'flows.playbook.review.reach.short': 'Who pays from now on',
   'flows.playbook.review.words': generic,
   'flows.playbook.review.step.when': 'A payment arrives',
-  'flows.playbook.review.step.wait': 'Wait three days',
+  'flows.playbook.review.step.wait': 'Then, 3 days later',
   'flows.playbook.review.step.mail': 'Send "Would you tell a friend about {business}?"',
 
   'flows.playbook.winback.name': 'Win back who stopped paying',

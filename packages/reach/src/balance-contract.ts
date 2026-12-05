@@ -37,6 +37,8 @@ export const getBalance = route({
     entries: z.array(memberEntry),
   }),
   name: 'get_balance',
+  // A flow her product starts meters its sends (C-135).
+  flow: true,
   description:
     "Read what is left of the workspace's prepaid balance in cents, whether it is fine, running low or at zero, how many sends to its own address are still free, and its latest credits and draws. A new workspace starts with a $2.00 credit.",
   closedBecause:
@@ -113,6 +115,7 @@ export const reserveBalance = route({
   response: reserved,
   name: 'reserve_balance',
   action: { risk: 'low' },
+  flow: true,
   description:
     "Hold what something will cost before it goes, so the balance cannot be spent twice. Answers reserved, with the hold to settle, or short, with how much is missing and nothing held. A send to the caller's own address is free while the first ones last.",
   closedBecause: 'Other packages hold money by key before a send; the AI and machines never do',
@@ -129,6 +132,7 @@ export const settleBalance = route({
   response: z.object({ drawnCents: z.number().int(), balanceCents: z.number().int() }),
   name: 'settle_balance',
   action: { risk: 'high' },
+  flow: true,
   description:
     'Settle a hold with what it really cost: the hold is given back and the cost drawn, never more than was held. Settling again answers the first settlement. Answers 404 for a hold the workspace does not have.',
   closedBecause:

@@ -15,6 +15,7 @@ import { OFFERS_ASKABLE, type PlaybookRec, playbooks } from './data/playbooks.ts
 import { PER_TEXT_CENTS } from './data/playbooks-later.ts';
 import { allPlaybooks as all, playbookById, shared, triggers } from './data/playbooks-own.ts';
 import { inItNow } from './flow-now.ts';
+import { playbookStops, readWaits } from './flows-timing-steps.ts';
 import { nudgeOf } from './nudges-props.ts';
 import { flowOf, numbersOf } from './playbook-home.ts';
 import { needsOf, reachOf } from './playbooks-flow.ts';
@@ -147,7 +148,7 @@ export function PlaybookScreen({ page, dispatch, c }: Props) {
       name={unread ? c.t('app.playbooks.sentence') : asking ? c.t('app.playbooks.shared') : p.name}
       line={unread ? c.t('app.playbooks.sentenceHelp') : asking ? '' : p.line}
       status={status}
-      steps={steps}
+      steps={readWaits(p.id, steps, c, page.reaches.flows)}
       summary={unread ? undefined : summaryOf(p, reach.short, c)}
       who={reach.who}
       words={p.words}
@@ -223,6 +224,8 @@ export function PlaybookScreen({ page, dispatch, c }: Props) {
       // The waitlist's own part (C-035), and the nudges' (C-037).
       {...waitlistOf(page, p, c, dispatch)}
       {...nudgeOf(page, p, c, dispatch)}
+      // When it stops for someone (C-138).
+      {...playbookStops(page, p.id, dispatch)}
       // Beta feedback asking each one who joins (C-036, PLAY-06).
       {...betaOf(page, p, c, dispatch)}
     />

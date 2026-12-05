@@ -3,7 +3,7 @@ import { defineProduct } from '@buffcore/config';
 /** What reach uses from BuffCore. Turning a feature on is a plan decision: `pnpm ape enable <feature>`. */
 export default defineProduct({
   name: 'reach',
-  buffcore: '0.8.39',
+  buffcore: '0.8.47',
   platforms: ['web', 'ios', 'android'],
   locales: ['en', 'es'],
   // `push` is C-024's: the team's phones buzz through BuffCore's push (tokens, providers, quiet hours).

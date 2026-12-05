@@ -26,6 +26,7 @@ import {
 } from './entity.ts';
 import { deleteContacts, exportContacts } from './privacy.ts';
 import extension from './server.ts';
+import { StripeConnectionEntity } from './stripe-entity.ts';
 import { identity, seedMembers } from './test/members.ts';
 import { STRIPE_GRANT } from './test/stripe.ts';
 
@@ -130,6 +131,12 @@ describe('contacts', () => {
       expect(await em.execute('select to_regclass(?) as name', [table])).toEqual([{ name: null }]);
     }
     expect(await migrateUp(em, [set])).toEqual(down.reverse());
+    // C-135: what an event carried is kept small, whatever writes it.
+    expect(
+      await em.execute(`select conname from pg_constraint where conname = ?`, [
+        'contacts_event_props_size_check',
+      ]),
+    ).toHaveLength(1);
   });
 
   it('makes the columns its entities describe, each as null or not null as they say', async () => {
@@ -145,6 +152,8 @@ describe('contacts', () => {
       [ImportRowEntity, 'contacts_import_row'],
       [EventSourceEntity, 'contacts_event_source'],
       [EventEntity, 'contacts_event'],
+      // C-136: the last event read and the last payment are kept with her connection.
+      [StripeConnectionEntity, 'contacts_stripe_connection'],
     ] as const) {
       const described = t.app.orm
         .getMetadata()
@@ -181,6 +190,8 @@ describe('contacts', () => {
       'contacts.has_sign_ups',
       'contacts.event_facts',
       'contacts.get_stripe_numbers',
+      // Her waitlist records who joined, so her flows start (C-136).
+      'contacts.record_start',
     ];
     expect(extension.extension?.offers).toEqual(keys);
     for (const key of keys) expect(offered(t.app, key)).toBe(true);
@@ -193,6 +204,7 @@ describe('contacts', () => {
           "customer's name",
           "customer's email",
           'captured charge totals and Stripe customer IDs',
+          "payments' amounts and plans, and the trials and subscriptions that end",
         ],
       }),
     ]);

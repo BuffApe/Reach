@@ -34,8 +34,8 @@ export const providerRow = z.object({
 /**
  * The services Reach depends on, for its Owners: each one's state from BuffCore's own Status answer
  * (email out, the AI and Payments by BuffCore's rule; Email in is Reach's line on that same
- * answer), the service in use, test or live, and when it last worked. It only reads and sends
- * nothing; no key or token is in the answer.
+ * answer), the service in use, test or live, and when it last worked, and the server's mail settings
+ * (C-139). It only reads and sends nothing; no key or token is in the answer.
  */
 export const getProviders = route({
   method: 'GET',
@@ -44,10 +44,19 @@ export const getProviders = route({
     rows: z.array(providerRow),
     /** When Status was read, so "1 minute ago" counts from it. */
     checkedAt: z.iso.datetime(),
+    /**
+     * The server's mail settings, as its host set them (C-139): whether every email carries "Sent
+     * with BuffApe Reach", and the shared domain, said as development's own when the host set none.
+     */
+    mail: z.object({
+      footer: z.boolean(),
+      sharedDomain: z.string(),
+      devDefault: z.boolean().optional(),
+    }),
   }),
   roles: ['owner'],
   name: 'get_providers',
   description:
-    "Show the services Reach depends on (email out, email in, payments and the AI): each one's state from Operations › Status (healthy, degraded, down, unknown, or off while not set up), the service in use, whether it runs in test or live mode, and when it last worked. For Reach's operators, to know a service has failed before founders write in; it only reads, and never returns a key or a token.",
+    "Show the services Reach depends on (email out, email in, payments and the AI): each one's state from Operations › Status (healthy, degraded, down, unknown, or off while not set up), the service in use, whether it runs in test or live mode, and when it last worked; and the server's mail settings (the footer on or off, and the shared domain). For Reach's operators, to know a service has failed before founders write in; it only reads, and never returns a key or a token.",
   closedBecause: "Reach's operators' console only; machines and the AI do not reach it",
 });

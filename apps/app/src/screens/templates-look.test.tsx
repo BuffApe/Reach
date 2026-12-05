@@ -39,7 +39,7 @@ describe('templates and layouts, as the flow screen reads them (C-069, C-088, C-
     expect(heldBy(fallback.reaches.tpl)).toBeUndefined();
     expect(changed(fallback.reaches.tpl)).toBe(true);
     const saved = play(fallback, { type: 'tpl-save' });
-    expect(saved.reaches.tpl.fallbacks['trial-nudge']).toBe('current');
+    expect(saved.reaches.tpl.fallbacks['trial-nudge']).toEqual({ 'plan name': 'current' });
     expect(fillSample('your {plan name} trial', 'current')).toBe('your current trial');
     expect(fillSample('your {plan name} trial')).toBe('your {plan name} trial');
   });

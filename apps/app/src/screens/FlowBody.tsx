@@ -3,6 +3,8 @@ import { Button, SettingRow, Switch, Text } from '@buffcore/ui';
 import { StateLine } from '../../../../design/components/StateLine.tsx';
 import { FlowFold, FlowSince } from './FlowFold.tsx';
 import { FlowRecipe } from './FlowRecipe.tsx';
+import { FlowStops } from './FlowStops.tsx';
+import { StopsLine, useStopsTarget } from './FlowStopsLine.tsx';
 import type { FlowViewProps } from './FlowView.tsx';
 import { Head } from './PlaybookFold.tsx';
 
@@ -18,11 +20,26 @@ function OnOff({ p }: { p: FlowViewProps }) {
   );
 }
 
-/** What stands in its way, each one calm line: held sends, events not connected, a twin that is on. */
+/**
+ * What stands in its way, each one calm line: changed since it was on (C-135), held sends, events
+ * not connected, a twin that is on.
+ */
 function Notes({ p }: { p: FlowViewProps }) {
   const t = useT();
   return (
     <>
+      {p.turnOnAgain && p.state === 'off' ? (
+        <StateLine
+          tone="held"
+          title={t('app.flows.onAgain.title')}
+          body={t('app.flows.onAgain.body')}
+          action={
+            p.connected && !p.offline
+              ? { label: t('app.flows.onAgain.action'), onPress: p.onToggle }
+              : undefined
+          }
+        />
+      ) : null}
       {p.hold ? (
         <StateLine
           tone="held"
@@ -36,9 +53,12 @@ function Notes({ p }: { p: FlowViewProps }) {
         <StateLine
           tone="low"
           icon="circle-alert"
-          title={t('app.flows.notConnected.title')}
-          body={t('app.flows.notConnected.body')}
-          action={{ label: t('app.flows.notConnected.action'), onPress: p.onSource }}
+          title={p.notConnected?.title ?? t('app.flows.notConnected.title')}
+          body={p.notConnected?.body ?? t('app.flows.notConnected.body')}
+          action={{
+            label: p.notConnected?.action ?? t('app.flows.notConnected.action'),
+            onPress: p.onSource,
+          }}
         />
       )}
       {p.duplicate ? (
@@ -53,16 +73,39 @@ function Notes({ p }: { p: FlowViewProps }) {
   );
 }
 
+/** The rest, behind the fold: who, skipped, where from, when they leave, cost. */
+function Rest({ p }: { p: FlowViewProps }) {
+  const t = useT();
+  const a = p.audience;
+  return (
+    <FlowFold
+      label={p.stops ? t('app.flows.more.stops') : undefined}
+      facts={[
+        { id: 'who', label: t('app.flows.fold.who'), value: a.rule, help: a.counts },
+        ...(a.skipped.length > 0
+          ? [{ id: 'skipped', label: t('app.flows.fold.skipped'), value: a.skipped.join('\n') }]
+          : []),
+        { id: 'source', label: t('app.flows.source'), value: p.source, onPress: p.onSource },
+        // Stop when… says when they leave, so the fold doesn't say it again (C-138).
+        ...(p.stops ? [] : [{ id: 'exit', label: t('app.flows.exit'), value: p.exit }]),
+        { id: 'cost', label: t('app.flows.cost.label'), value: p.cost },
+      ]}
+    />
+  );
+}
+
 /**
  * One flow's content, in a playbook's frame (SEND-03): one line of who, cost and checks, what
  * stands in its way, the switch, what it did since it went on, the recipe (it only reads while it
- * is on), and the rest behind one fold row. On a phone the frame names it; in a desk pane, the
- * pane's head does, its section heads are labels and the recipe runs between hairlines.
+ * is on; under what starts it, one line sums up when it stops and leads to "Stop when…"), when it
+ * stops for someone (C-138), and the rest behind one fold row. On a phone the frame names it; in a
+ * desk pane, the pane's head does, its section heads are labels and the recipe runs between
+ * hairlines.
  */
 export function FlowBody({ p, desk = false }: { p: FlowViewProps; desk?: boolean }) {
   const t = useT();
   const on = p.state !== 'off';
-  const a = p.audience;
+  const stops = useStopsTarget();
   return (
     <>
       <Text variant="body-sm" color="text-muted">
@@ -92,19 +135,13 @@ export function FlowBody({ p, desk = false }: { p: FlowViewProps; desk?: boolean
         onPreview={p.onPreview}
         onMove={p.onMove}
         onRemove={p.onRemove}
+        onChoose={p.onChoose}
         onAdd={p.onAdd}
+        add={p.add}
+        underStart={p.stops ? <StopsLine s={p.stops} onPress={stops.reveal} /> : undefined}
       />
-      <FlowFold
-        facts={[
-          { id: 'who', label: t('app.flows.fold.who'), value: a.rule, help: a.counts },
-          ...(a.skipped.length > 0
-            ? [{ id: 'skipped', label: t('app.flows.fold.skipped'), value: a.skipped.join('\n') }]
-            : []),
-          { id: 'source', label: t('app.flows.source'), value: p.source, onPress: p.onSource },
-          { id: 'exit', label: t('app.flows.exit'), value: p.exit },
-          { id: 'cost', label: t('app.flows.cost.label'), value: p.cost },
-        ]}
-      />
+      {p.stops ? <FlowStops s={p.stops} desk={desk} running={on} target={stops.ref} /> : null}
+      <Rest p={p} />
     </>
   );
 }

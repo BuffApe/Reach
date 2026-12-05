@@ -11,6 +11,8 @@ export * from './draft-contract.ts';
 export { FILE_KINDS, mail, mailBlock, mailFile } from './mail-contract.ts';
 // "Remind me if no reply" (C-116): ending one.
 export * from './reminder-contract.ts';
+// How Sent opens for each member (C-144).
+export * from './sent-view-contract.ts';
 
 // The conversation, a line of its timeline and a private note live in `thread-contract.ts`.
 export { item, note, thread } from './thread-contract.ts';

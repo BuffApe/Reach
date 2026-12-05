@@ -52,6 +52,23 @@ function nextWeekly(day: string, weekday: string, at: string, zone: string, afte
 }
 
 /**
+ * A wait until a time, their time (C-138): the first moment after `after` that the clock of `zone`
+ * reads `at`, on a weekday when `weekdays` (a Saturday or a Sunday waits for Monday). Daylight saving
+ * is the zone's own, as a flow's time is.
+ */
+export function nextClock(zone: string, at: string, weekdays: boolean, after: Date): Date {
+  const today = clockIn(zone, after);
+  const first = addDays(`${today.year}-${today.month}-${today.day}`, 0);
+  for (let step = 0; ; step += 1) {
+    const day = addDays(first, step);
+    if (weekdays && ['sat', 'sun'].includes(weekdayOf(day))) continue;
+    const moment = momentOf(zone, day, at);
+    // Today's time may have passed: tomorrow's comes, or Monday's, within four days.
+    if (moment > after) return moment;
+  }
+}
+
+/**
  * The first time after `after` that a flow's time comes on the wall clock of `zone`: once on a day, on a
  * day of the week, or some days from a date (the business's, or the one the caller gave in `data`). It says
  * why when there is none: the date was not given, or the day has passed. Daylight saving is the zone's own:

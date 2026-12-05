@@ -65,18 +65,23 @@ export function ListDetail({
   );
 }
 
-/** A pane's head: its title (`body-lg`), a quiet count, and its tools at the end. */
+/**
+ * A pane's head: its title (`body-lg`), a quiet count, and its tools at the end. A list's title starts
+ * where its rows' faces do; a detail's (`detail`) where its words do, as the thread's head (C-145).
+ */
 export function PaneHead({
   title,
   count,
   tools,
+  detail = false,
 }: {
   title: string;
   count?: string;
   tools?: ReactNode;
+  detail?: boolean;
 }) {
   return (
-    <View style={styles.head}>
+    <View style={styles.head(detail)}>
       <Text variant="body-lg" weight="semibold" color="text-strong" numberOfLines={1}>
         {title}
       </Text>
@@ -90,6 +95,13 @@ export function PaneHead({
     </View>
   );
 }
+
+/**
+ * How wide a detail pane's words run on a computer, from its start edge: the thread's measure
+ * (DESIGN.md, the thread's text at most about 640 px). Past it the pane's white runs on empty, so a
+ * flow's switch stays near its words on a wide window (C-145).
+ */
+export const READING = 640;
 
 /** The columns' widths on a computer (DESIGN.md, ListDetail); a tablet's list is narrower. */
 const LIST = 368;
@@ -125,13 +137,16 @@ const styles = StyleSheet.create((theme) => ({
     gap: theme.space['space-3'],
     padding: theme.space['space-6'],
   },
-  /** 56 px tall; its title starts where the rows' faces and the chips do, 16 px in (SYS-18). */
-  head: {
+  /**
+   * 56 px tall; a list's title starts where the rows' faces and the chips do, 16 px in (SYS-18), a
+   * detail's 24 px in, where its words start.
+   */
+  head: (detail: boolean) => ({
     flexDirection: 'row',
     alignItems: 'center',
     gap: theme.space['space-2'],
     height: theme.size.target + theme.space['space-3'],
-    paddingStart: theme.space['space-4'],
+    paddingStart: theme.space[detail ? 'space-6' : 'space-4'],
     paddingEnd: theme.space['space-3'],
-  },
+  }),
 }));

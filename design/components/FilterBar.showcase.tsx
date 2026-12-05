@@ -61,6 +61,27 @@ export function FilterBarShowcase() {
       holder={{ name: t('design.holder.maya'), hue: 32, team: true }}
     />
   );
+  // Under an open menu, enough of a list that the menu floats over its own tile's rows.
+  const list = (
+    <>
+      {row}
+      <ConversationRow
+        channel="text"
+        name={t('design.row.leo')}
+        hue={260}
+        snippet={t('design.row.leoPreview')}
+        time={t('design.row.time2')}
+        divider
+      />
+      <ConversationRow
+        channel="voicemail"
+        name={t('design.row.caller')}
+        snippet={t('design.row.callerPreview')}
+        time={t('design.row.time3')}
+        divider
+      />
+    </>
+  );
   const views = [
     { id: 'beta', label: t('design.filter.viewBeta') },
     { id: 'paying', label: t('design.filter.viewPaying') },
@@ -89,7 +110,17 @@ export function FilterBarShowcase() {
       </State>
       <State caption={t('design.state.filterOpen')}>
         <FilterBar {...common} filters={filters('beta')} openId="tag">
-          {row}
+          {list}
+        </FilterBar>
+      </State>
+      <State caption={t('design.state.filterKeep')}>
+        <FilterBar
+          {...common}
+          filters={filters('beta')}
+          openId="tag"
+          keep={{ label: t('design.filter.keep'), kept: true, onPress: noop }}
+        >
+          {list}
         </FilterBar>
       </State>
       <State caption={t('design.state.filterEmpty')}>

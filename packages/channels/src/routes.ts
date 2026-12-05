@@ -16,6 +16,7 @@ import {
   receive,
   receiveHere,
   send,
+  sendingFrom,
   setCatchAll,
   testSplit,
   undoSplit,
@@ -44,6 +45,7 @@ import {
 import { giveAddressTo } from './own-address.ts';
 import { fromProvider } from './provider-door.ts';
 import { mailToday, startReceiving, setCatchAll as turnCatchAll } from './receive.ts';
+import { recordSourceInUse } from './record-source.ts';
 import { may } from './rights.ts';
 import { grantFor, sendAsOf, takeBack } from './send-as.ts';
 import { giveAddress, grantSendAs, listSendAs, takeBackSendAs } from './send-as-contract.ts';
@@ -117,6 +119,12 @@ export const routes = [
   })),
 
   handle(listDomains, async ({ query }, ctx) => pageOfDomains(ctx, account(ctx), query)),
+
+  // What the server sends from when it is never her own address (C-144), before any domain is named.
+  handle(sendingFrom, async (_req, ctx) => {
+    account(ctx);
+    return { server: (await recordSourceInUse(ctx)).sender ?? null };
+  }),
 
   handle(checkDomain, async ({ params }, ctx) => ({
     domain: await lookAtDomain(ctx, await may(ctx, 'channels.check_domain'), params.id),

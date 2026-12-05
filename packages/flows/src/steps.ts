@@ -1,4 +1,5 @@
-import { type Ctx, useAction } from '@buffcore/server';
+import type { Ctx, useAction } from '@buffcore/server';
+import { act } from './flow-system.ts';
 import { kindOf, type Message, missing } from './message.ts';
 import { quietHours } from './quiet.ts';
 import type { Check, Kind, Reason, Result } from './vocabulary.ts';
@@ -38,7 +39,7 @@ export async function ask<T>(
   key: string,
   input: Parameters<typeof useAction>[2],
 ): Promise<T | null> {
-  const used = await useAction(ctx, key, input);
+  const used = await act(ctx, key, input);
   return 'done' in used ? (used.done as T) : null;
 }
 
@@ -112,11 +113,12 @@ export async function consentStep(
 /**
  * The words a message must carry. A marketing email needs its unsubscribe link and a text its STOP
  * line, so one without is held for its sender to fix. Marketing in disguise is said, once it has them.
+ * `loopback`: development and tests take the app's own http address as the link (C-139).
  */
-export function contentStep(message: Checked): Step {
+export function contentStep(message: Checked, loopback = false): Step {
   const { kind, disguised } = kindOf(message);
   const detail = { channel: message.channel };
-  const lacking = missing(message, kind);
+  const lacking = missing(message, kind, loopback);
   if (lacking === 'noUnsubscribe') return step('content', 'hold', 'contentNoUnsubscribe', detail);
   if (lacking === 'noStop') return step('content', 'hold', 'contentNoStop', detail);
   if (disguised) {

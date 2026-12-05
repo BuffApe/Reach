@@ -27,10 +27,13 @@ export const bxProfile = {
   edited: false,
 };
 
-/** Its two domains: the company's, and its product's, where Reach's founders hear from it. */
+/**
+ * Its two domains: the company's, and its product's, where Reach's founders hear from it. Each
+ * keeps the email service its records came from (`channels_domain`'s service, C-139): our cloud's.
+ */
 export const bxDomains = [
-  { id: 'bx-company', name: 'buffape.example' },
-  { id: 'bx-product', name: 'buffapereach.example' },
+  { id: 'bx-company', name: 'buffape.example', service: 'ses' },
+  { id: 'bx-product', name: 'buffapereach.example', service: 'ses' },
 ] as const;
 export type BxDomainId = (typeof bxDomains)[number]['id'];
 

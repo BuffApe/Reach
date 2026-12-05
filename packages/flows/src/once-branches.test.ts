@@ -9,7 +9,8 @@ import { forgetFlows } from './forget.ts';
 import { investorPeople, investorSender } from './investor-people.ts';
 import { previewUpdate } from './once-update.ts';
 import { BETA_FEEDBACK, BETA_JOINED, type InvestorEdition } from './once-vocabulary.ts';
-import { hear } from './trigger-event.ts';
+import { PendingEntity } from './pending-entity.ts';
+import { hear, startFromEvent } from './trigger-event.ts';
 import { UpdateEntity } from './update-entity.ts';
 import { sendUpdateStep } from './update-send.ts';
 import { FINISH_JOB } from './update-vocabulary.ts';
@@ -55,6 +56,7 @@ function fixture() {
     create: vi.fn((_entity, fields: object) => ({ ...fields, id: 'run' })),
     findOneOrFail: vi.fn(),
     nativeUpdate: vi.fn(),
+    nativeDelete: vi.fn().mockResolvedValue(0),
   };
   const ctx = {
     em,
@@ -163,29 +165,38 @@ const betaFlow = {
   triggerSettings: { event: BETA_JOINED, betaStartsAt: now.toISOString() },
 };
 
-it.each([
-  {
-    scenario: 'before activation',
-    at: new Date(now.getTime() - 1),
-    members: [owner],
-    starts: false,
-  },
-  {
-    scenario: 'without an Owner',
-    at: now,
-    members: [{ ...owner, role: 'teammate' }],
-    starts: false,
-  },
-  { scenario: 'at activation with an Owner', at: now, members: [owner], starts: true },
-])('handles a beta join $scenario', async ({ at, members, starts }) => {
+it('only records an event in the request that took it, for the worker to start its runs', async () => {
   const { ctx, em } = fixture();
-  em.find.mockImplementation(async (entity) => {
-    if (entity === FlowEntity) return [betaFlow];
-    if (entity === AccountMember) return members;
-    return [];
-  });
-
   await hear(ctx, {
+    accountId,
+    name: BETA_JOINED,
+    personId: contact.id,
+    eventId: 'beta-join',
+    created: true,
+    at: now,
+    properties: { plan: 'Pro' },
+  });
+  expect(em.create).toHaveBeenCalledExactlyOnceWith(
+    PendingEntity,
+    expect.objectContaining({
+      kind: 'event',
+      personId: contact.id,
+      payload: expect.objectContaining({ name: BETA_JOINED, properties: { plan: 'Pro' } }),
+    }),
+  );
+  expect(em.find).not.toHaveBeenCalled();
+  expect(enqueue).not.toHaveBeenCalled();
+});
+
+// C-135: the worker starts it as the product, so a workspace with no Owner starts it too.
+it.each([
+  { scenario: 'before activation', at: new Date(now.getTime() - 1), starts: false },
+  { scenario: 'at activation', at: now, starts: true },
+])('handles a beta join $scenario', async ({ at, starts }) => {
+  const { ctx, em } = fixture();
+  em.find.mockImplementation(async (entity) => (entity === FlowEntity ? [betaFlow] : []));
+
+  await startFromEvent(ctx, {
     accountId,
     name: BETA_JOINED,
     personId: contact.id,
@@ -200,7 +211,7 @@ it.each([
       expect.objectContaining({ flowId: betaFlow.id, subjectId: contact.id }),
     );
     expect(enqueue).toHaveBeenCalledWith(
-      expect.objectContaining({ actor: { kind: 'member', id: ownerId, accountIds: [accountId] } }),
+      ctx,
       'flows.run',
       { run: 'run', position: 0, why: 'start' },
       { key: 'run:0:start' },

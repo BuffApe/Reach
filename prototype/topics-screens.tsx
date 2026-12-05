@@ -10,7 +10,7 @@ import { workspace } from './data/maya.ts';
 import { moreNames } from './data/more-people.ts';
 import { type Channel, type ConsentEntry, type Person, people } from './data/people.ts';
 import { askableFor } from './data/roster.ts';
-import { fatiguedAt, IMPORT_ON, IMPORT_YES, LIMITS, type Topic } from './data/topics.ts';
+import { fatiguedAt, IMPORT_ON, IMPORT_YES, LIMITS } from './data/topics.ts';
 import { line, SEND_HOUR } from './data/update.ts';
 import { dayAt } from './day-words.ts';
 import { emailParts } from './email-parts.ts';
@@ -20,21 +20,13 @@ import { readsOnly } from './reads.ts';
 import type { Common, Dispatch } from './screen-common.ts';
 import { hourText } from './send-card.ts';
 import type { Page } from './store.ts';
+import { topicAbout, topicInSentence, topicLabel } from './topic-words.ts';
 import { answerNow, topicsNow } from './topics-now.ts';
 import { canAdd } from './topics-store.ts';
 
 type Props = { page: Page; dispatch: Dispatch; c: Common };
 
-/** A topic in words: a starter's name through `t()`, or the name she gave it. */
-export const topicLabel = (x: Topic, c: Common) => x.name ?? c.t(`app.topics.name.${x.id}`);
-
-/** A topic's name inside a sentence: lowercase, the way she would say it ("product updates"). */
-export const topicInSentence = (x: Topic, c: Common) =>
-  topicLabel(x, c).toLocaleLowerCase(c.locale);
-
-/** The line a person reads about a topic: hers, or the default for a starter. */
-export const topicAbout = (x: Topic, c: Common) =>
-  x.about ?? (x.added ? '' : c.t(`app.topics.about.${x.id}`));
+export { topicAbout, topicInSentence, topicLabel } from './topic-words.ts';
 
 /**
  * What one person said about one channel now, as her list has them: someone who unsubscribed from

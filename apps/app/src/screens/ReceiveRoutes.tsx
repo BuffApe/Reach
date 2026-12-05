@@ -3,14 +3,20 @@ import { Icon, SettingRow, Switch, Text } from '@buffcore/ui';
 import { View } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
 import { Face } from '../../../../design/components/Face.tsx';
+import { Mark } from '../../../../design/parts/Mark.tsx';
 import { reachRadius } from '../../../../design/reach-tokens.ts';
 
-/** Where mail to some addresses lands: `maya@` to Maya with her face, `hello@, support@` to Shared. */
+/**
+ * Where mail to some addresses lands: `maya@` to Maya with her face, `hello@, support@` to Shared
+ * with the workspace's mark, as the sender list above draws those addresses (C-144).
+ */
 export interface ReceiveRoute {
   addresses: string;
   to: string;
-  /** A member's face, before their name; Shared has none. */
+  /** A member's face, before their name. */
   face?: { name: string; hue: number };
+  /** The team's: the workspace's name, drawn as its 20 px mark before Shared. */
+  mark?: string;
 }
 
 /** The destination column, arrow included: one width on every row, so the arrows line up. */
@@ -34,7 +40,11 @@ export function RouteRows(p: { routes: readonly ReceiveRoute[] }) {
           <View style={styles.to}>
             <Icon name="arrow-right" size="sm" color="text-subtle" />
             <View style={styles.dest}>
-              {r.face ? <Face size={20} team name={r.face.name} hue={r.face.hue} /> : null}
+              {r.mark ? (
+                <Mark name={r.mark} size={20} />
+              ) : r.face ? (
+                <Face size={20} team name={r.face.name} hue={r.face.hue} />
+              ) : null}
               <View style={styles.name}>
                 <Text variant="body-sm" weight="semibold" color="text-strong">
                   {r.to}
@@ -61,11 +71,14 @@ export function ReceiveRoutes(p: {
   onCatchAll: (on: boolean) => void;
 }) {
   const t = useT();
+  // Caught, an address nobody made lands in Shared too, with the same mark.
+  const mark = p.catchAll ? p.routes.find((r) => r.mark)?.mark : undefined;
   const rows: ReceiveRoute[] = [
     ...p.routes,
     {
       addresses: t('app.domain.receive.anyOther'),
       to: t(p.catchAll ? 'app.domain.receive.to.shared' : 'app.domain.receive.to.back'),
+      ...(mark ? { mark } : {}),
     },
   ];
   return (

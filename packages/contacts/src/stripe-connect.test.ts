@@ -93,7 +93,7 @@ describe('connecting her Stripe account', () => {
   afterAll(h.close);
 
   it('starts with nothing connected, and reading before she connects says to connect first', async () => {
-    expect(await h.state()).toEqual({ available: true, connection: null });
+    expect(await h.state()).toEqual({ available: true, connection: null, payments: null });
     const read = await h.call('POST', '/imports/stripe', member, {});
     expect(read.statusCode).toBe(409);
     expect(read.json()).toMatchObject({ messageKey: 'contacts.errors.stripeNotConnected' });
@@ -117,7 +117,7 @@ describe('connecting her Stripe account', () => {
     expect(page.searchParams.get('code')).toBeTruthy();
     expect(page.searchParams.get('state')).toBeTruthy();
     expect(await h.rows()).toHaveLength(0);
-    expect(await h.state()).toEqual({ available: true, connection: null });
+    expect(await h.state()).toEqual({ available: true, connection: null, payments: null });
   });
 
   it('connects on her way back, with her account and the moment, and never the token', async () => {
@@ -126,7 +126,12 @@ describe('connecting her Stripe account', () => {
       status: 'connected',
       connection: { account: 'Lumen Notes', connectedAt: NOON.toISOString(), readAt: null },
     });
-    expect(await h.state()).toEqual({ available: true, connection: back.connection });
+    // Payments start her flows from now on (C-136): nothing read yet.
+    expect(await h.state()).toEqual({
+      available: true,
+      connection: back.connection,
+      payments: { state: 'reading', last: null, readAt: null },
+    });
     // The screen's answers never carry the token; the table holds it sealed, never as Stripe gave it.
     expect(JSON.stringify(await h.state())).not.toContain('sim-token');
     const [row] = await h
@@ -194,7 +199,7 @@ describe('connecting her Stripe account', () => {
     const stopped = await h.call('DELETE', '/stripe', { ...member, id: ZOE });
     expect(stopped.json()).toEqual({ status: 'disconnected', account: 'Lumen Notes', kept: 6 });
     expect(await h.rows()).toHaveLength(0);
-    expect(await h.state()).toEqual({ available: true, connection: null });
+    expect(await h.state()).toEqual({ available: true, connection: null, payments: null });
     expect(await h.app().orm.em.fork().count(ContactEntity, { originSource: 'stripe' })).toBe(6);
     const read = await h.call('POST', '/imports/stripe', member, {});
     expect(read.json()).toMatchObject({ messageKey: 'contacts.errors.stripeNotConnected' });
@@ -268,7 +273,11 @@ describe('where her Stripe account is not connected from', () => {
     const caller = { accountId: ACCOUNT, userId: member.id, role: 'owner' as const };
     const production = where('production');
     expect(await beginStripe(production, caller)).toEqual({ status: 'unavailable' });
-    expect(await readStripe(production, caller)).toEqual({ available: false, connection: null });
+    expect(await readStripe(production, caller)).toEqual({
+      available: false,
+      connection: null,
+      payments: null,
+    });
     expect(
       await returnFromStripe(production, caller, { code: 'sim_code', state: fresh(caller) }),
     ).toEqual({ status: 'failed', connection: null });

@@ -182,11 +182,14 @@ describe('channels', () => {
       'channels.list_workspace_activity',
       // What each workspace sent, bounced and was marked as spam for, by day, for the sending health (C-130).
       'channels.list_sending_counts',
+      // Whether the server sends only from its own address, before any domain is named (C-144).
+      'channels.sending_from',
     ];
     expect(extension.extension?.offers).toEqual(keys);
     for (const key of keys) expect(offered(t.app, key)).toBe(true);
     expect(extension.extension?.hosts).toEqual([]);
-    // It asks other packages only to make what arrives a conversation (C-074) and to say what a reply answered (C-023), each optional.
+    // It asks other packages only to make what arrives a conversation (C-074), to say what a reply answered
+    // (C-023) and for the business's name a shared address's mail carries (C-139), each optional.
     expect(extension.extension?.uses).toEqual([
       'contacts.find',
       'contacts.is_not_spam',
@@ -195,6 +198,7 @@ describe('channels', () => {
       'contacts.record_consent',
       'conversations.open',
       'conversations.link_reply',
+      'reach.get_site',
     ]);
   });
 
@@ -252,7 +256,18 @@ describe('channels', () => {
       status: 'active',
     });
     const listed = await call('GET', '/v1/ext/channels/lines');
-    expect(listed.json()).toEqual({ items: [line], nextCursor: null });
+    // Its domain is ready above, so it reaches anyone.
+    expect(listed.json()).toEqual({ items: [{ ...line, ready: true }], nextCursor: null });
+  });
+
+  it("lists an email line on a domain that isn't ready as not reaching anyone yet (Q7)", async () => {
+    const made = (await addLine('waiting@not-ready.example')).json().line;
+    const listed = (await call('GET', '/v1/ext/channels/lines')).json().items;
+    expect(listed.find((one: { id: string }) => one.id === made.id)).toMatchObject({
+      ready: false,
+    });
+    expect(listed.find((one: { id: string }) => one.id === lineId)).toMatchObject({ ready: true });
+    await t.app.orm.em.fork().nativeDelete(LineEntity, { id: made.id });
   });
 
   it('shows one line, and lets only its owner name its purpose and set its hours (C-060)', async () => {

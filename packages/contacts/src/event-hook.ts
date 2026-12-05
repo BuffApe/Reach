@@ -1,5 +1,5 @@
 import { type Ctx, hookPoint } from '@buffcore/server';
-import { EVENT_TAKEN } from './vocabulary.ts';
+import { EVENT_TAKEN, type EventOrigin } from './vocabulary.ts';
 
 /** An event her product sent, as whoever listens gets it: what it is called, who it is about, which row it is, and when. */
 export interface EventTaken {
@@ -11,6 +11,10 @@ export interface EventTaken {
   /** The event's own ID in `contacts_event`. */
   eventId: string;
   at: Date;
+  /** What it carried (C-135): facts her emails can use, a number kept as one. */
+  properties: Readonly<Record<string, string | number | boolean>>;
+  /** Who it came from (C-136): her product, Stripe or her waitlist. A flow's start names one. */
+  origin: EventOrigin;
 }
 
 /**

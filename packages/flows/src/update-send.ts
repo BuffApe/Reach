@@ -36,6 +36,8 @@ interface Composed {
   to: string;
   body: string;
   unsubscribeLink?: string;
+  /** The mailbox's one-click unsubscribe address, off the update's topic (C-139). */
+  oneClick?: string;
 }
 
 /** What `channels.send` answers once the email has gone: its record of it. */
@@ -139,8 +141,14 @@ async function compose(ctx: Ctx, ready: Ready): Promise<Composed | Outcome> {
     transactional: false,
     contentType: 'update',
     body: framed,
+    topic: update.topic,
   });
-  return { to: found.done.email, body: mail.body, unsubscribeLink: mail.unsubscribeLink };
+  return {
+    to: found.done.email,
+    body: mail.body,
+    unsubscribeLink: mail.unsubscribeLink,
+    ...(mail.oneClick ? { oneClick: mail.oneClick } : {}),
+  };
 }
 
 /**
@@ -195,7 +203,12 @@ async function trySend(ctx: Ctx, ready: Ready, mail: Composed): Promise<Tried> {
     subject: update.subject,
     body: mail.body,
     personId: copy.contactId,
-    ...(update.investor ? { deliveryRef: waitlistDeliveryRef(update.id, copy.contactId) } : {}),
+    // Each person's copy its own reference, the same on every try (C-142); a round sent again is new mail.
+    deliveryRef: waitlistDeliveryRef(
+      update.investor ? update.id : `${update.id}:${update.holdRef}`,
+      copy.contactId,
+    ),
+    ...(mail.oneClick ? { unsubscribe: mail.oneClick } : {}),
   };
   await ctx.em.execute('savepoint update_send');
   try {

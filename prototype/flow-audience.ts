@@ -11,8 +11,8 @@ import type { Person } from './data/people.ts';
 import { topicEntry } from './data/roster.ts';
 import type { Common } from './screen-common.ts';
 import type { Page } from './store.ts';
+import { topicInSentence } from './topic-words.ts';
 import { topicsNow } from './topics-now.ts';
-import { topicInSentence } from './topics-screens.tsx';
 
 /**
  * Why someone is skipped, in the words their record uses: by email, or about one topic (a topic's

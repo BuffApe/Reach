@@ -8,6 +8,7 @@ import { route, zId } from '@buffcore/contracts';
 import { uuidv7 } from '@buffcore/db';
 import { buffcoreModules } from '@buffcore/modules';
 import type { AiConfig } from '@buffcore/modules/ai';
+import { defaultRules } from '@buffcore/modules/rules';
 import {
   actAs,
   createProductTestApp,
@@ -20,13 +21,13 @@ import contacts from 'contacts-extension';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 import { FlowEntity, RunEntity, StepEntity } from './flow-entity.ts';
-import { advance } from './flow-run.ts';
 import playbooks from './migrations/0014-playbooks.ts';
 import welcomeSeries from './migrations/0017-welcome-series.ts';
 import { subjectOf } from './playbook-flow.ts';
 import flows from './server.ts';
 import { TemplateEntity, TemplateVersionEntity } from './template-entity.ts';
 import { checkinEn, checkinEs } from './test/checkin-catalog.ts';
+import { takeNow, wakeNow } from './test/product-flows.ts';
 import { wallet, welcomeWallet } from './test/welcome-wallet.ts';
 
 const LINE = '01928c6e-0000-7000-8000-0000000000b1';
@@ -43,6 +44,8 @@ const channels = defineExtension({
   reads: ['content', 'contact'],
   hosts: [],
   offers: ['channels.list_lines', 'channels.send', 'channels.message_opens'],
+  // As `channels` does (C-135): a flow her product started may send.
+  contributes: [defaultRules.add({ action: 'channels.send', who: ['machines'], do: 'run' })],
   routes: [
     handle(
       route({
@@ -51,6 +54,7 @@ const channels = defineExtension({
         query: z.object({ ids: z.string() }),
         response: z.object({ opened: z.array(zId) }),
         name: 'message_opens',
+        flow: true,
         description: 'Returns opened IDs from the fixture for this request.',
         closedBecause: 'A test stand-in.',
       }),
@@ -73,6 +77,7 @@ const channels = defineExtension({
           nextCursor: z.string().nullable(),
         }),
         name: 'list_lines',
+        flow: true,
         description: 'A test stand-in that lists one active email line.',
         carries: ['contact'],
         closedBecause: 'A test stand-in',
@@ -95,6 +100,7 @@ const channels = defineExtension({
         }),
         response: z.object({ message: z.object({ status: z.string(), id: zId }) }),
         name: 'send',
+        flow: true,
         action: { risk: 'high' },
         description: 'A test stand-in that keeps what it is asked to send and answers sent.',
         carries: ['content', 'contact'],
@@ -214,8 +220,9 @@ describe('the welcome series', () => {
     return res.json();
   };
   let key: string;
-  const signup = async (name: string, consent?: 'agreed' | 'not-agreed', zone = 'UTC') =>
-    (
+  // A sign-up her product sent starts its runs on the worker's own job (C-135).
+  const signup = async (name: string, consent?: 'agreed' | 'not-agreed', zone = 'UTC') => {
+    const id = (
       await ok(
         'POST',
         '/v1/ext/contacts/events',
@@ -229,22 +236,20 @@ describe('the welcome series', () => {
         false,
       )
     ).personId as string;
+    await takeNow(test.app);
+    return id;
+  };
   const runOf = (id: string) => test.app.orm.em.fork().findOneOrFail(RunEntity, { subjectId: id });
   const wake = async (id: string, now?: Date) => {
     const run = await runOf(id);
     const clock = now ?? run.nextAt;
     if (clock) vi.setSystemTime(clock);
-    const ctx = test.app.ctx({ actor: member });
-    await ctx.em.transactional(async (em) =>
-      advance(
-        { ...ctx, em, extension: 'flows' },
-        {
-          run: run.id,
-          position: run.position,
-          why: run.nextAt ? 'time' : 'start',
-        },
-      ),
-    );
+    // A run her product started goes on only on the worker, as the flow (C-135).
+    await wakeNow(test.app, {
+      run: run.id,
+      position: run.position,
+      why: run.nextAt ? 'time' : 'start',
+    });
     return runOf(id);
   };
 
@@ -310,6 +315,8 @@ describe('the welcome series', () => {
     expect((await ok('GET', welcome)).playbook.welcome.takeover).toBe('Welcome new people');
     const on = (await ok('PUT', `${welcome}/state`, { state: 'on' })).playbook;
     expect(on.welcome.takenOver).toBe('Welcome new people');
+    // The series stops when they reply now (C-138), as every flow does unless she says.
+    expect(on.stops).toEqual({ reply: true, events: [] });
     expect(on.counts.sent).toBe(0);
     const flow = (await ok('GET', `/v1/ext/flows/flows/${on.flow}`)).flow;
     const templates = flow.steps
@@ -329,14 +336,15 @@ describe('the welcome series', () => {
     const night = await signup('Night', 'agreed', 'Pacific/Honolulu');
     await signup('Before', 'agreed');
     expect(await test.app.orm.em.fork().count(RunEntity, { flowId: on.flow })).toBe(4);
-    expect((await wake(regular)).nextAt?.toISOString()).toBe('2026-11-30T14:00:00.000Z');
+    // Each went as far as it could when the worker took its sign-up (C-135).
+    expect((await runOf(regular)).nextAt?.toISOString()).toBe('2026-11-30T14:00:00.000Z');
     expect(await wake(regular, new Date('2026-11-28T14:01:00Z'))).toMatchObject({
       state: 'waiting',
       nextAt: new Date('2026-11-30T14:00:00Z'),
     });
-    await wake(unopened);
-    expect((await wake(withoutYes)).state).toBe('ended');
-    expect((await wake(night)).nextAt?.toISOString()).toBe('2026-11-28T18:00:00.000Z');
+    expect((await runOf(unopened)).state).toBe('waiting');
+    expect((await runOf(withoutYes)).state).toBe('ended');
+    expect((await runOf(night)).nextAt?.toISOString()).toBe('2026-11-28T18:00:00.000Z');
     expect(sent.map((one) => one.subject)).toEqual(['Welcome', 'Welcome']);
 
     const firstId = messageIds.get('regular@example.com');
@@ -395,7 +403,7 @@ describe('the welcome series', () => {
     wallet.cents = 0;
     const id = await signup('Waiting', 'agreed');
     const prior = sent.length;
-    const held = await wake(id);
+    const held = await runOf(id);
     expect(held).toMatchObject({ state: 'waiting', data: { waitWhy: 'costZero' } });
     expect(sent).toHaveLength(prior);
     wallet.cents = 200;
@@ -746,12 +754,12 @@ describe('the playbook frame', () => {
         { id: 'tell', title: 'Tell me' },
       ]),
     ).toMatch(/at least one step/);
-    // An email that names something that is no variable.
+    // An email that names something that cannot be a variable (C-135: any name of letters, digits and spaces can).
     const weird = await setState('checkin', {
       state: 'on',
       steps: [
         { id: 'when', title: 'Joins' },
-        { id: 'mail', title: 'Send "Hi"', body: 'Hello {nickname}' },
+        { id: 'mail', title: 'Send "Hi"', body: 'Hello {nick-name}' },
       ],
     });
     expect(weird.statusCode).toBe(400);

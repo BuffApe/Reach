@@ -1,8 +1,8 @@
 import { useT } from '@buffcore/i18n/react';
-import { Button, Sheet, Text, TextField } from '@buffcore/ui';
-import { View } from 'react-native';
-import { StyleSheet } from 'react-native-unistyles';
+import { Button, Sheet, Text } from '@buffcore/ui';
+import { KeyboardSafeSheet } from '../../../../design/components/KeyboardSafe.tsx';
 import { StateLine } from '../../../../design/components/StateLine.tsx';
+import { WritingField } from '../../../../design/components/WritingField.tsx';
 
 /** The reward's sheet: her words, and the warning once people joined for another. */
 export interface WaitlistRewardSheet {
@@ -18,7 +18,8 @@ export interface WaitlistRewardSheet {
 
 /**
  * Changing the reward (C-035, Q10): what the business gives in its own words, never money from
- * Reach. Once people joined for another, it says so first and asks again; nobody is emailed.
+ * Reach. Once people joined for another, it says so first and asks again; nobody is emailed. The
+ * sheet rises with the keyboard, Save under her words (C-134).
  */
 export function WaitlistReward({ s }: { s: WaitlistRewardSheet }) {
   const t = useT();
@@ -28,14 +29,15 @@ export function WaitlistReward({ s }: { s: WaitlistRewardSheet }) {
       title={t('app.waitlist.reward.sheet')}
       onClose={s.onClose}
       closeLabel={t('app.waitlist.close')}
-      footer={
-        <Button size="lg" disabled={s.disabled || s.value.trim() === ''} onPress={s.onSave}>
-          {t(s.warn ? 'app.waitlist.reward.anyway' : 'app.waitlist.reward.save')}
-        </Button>
-      }
     >
-      <View style={styles.box}>
-        <TextField
+      <KeyboardSafeSheet
+        action={
+          <Button size="lg" disabled={s.disabled || s.value.trim() === ''} onPress={s.onSave}>
+            {t(s.warn ? 'app.waitlist.reward.anyway' : 'app.waitlist.reward.save')}
+          </Button>
+        }
+      >
+        <WritingField
           label={t('app.waitlist.reward.label')}
           value={s.value}
           onChange={s.onChange}
@@ -50,11 +52,7 @@ export function WaitlistReward({ s }: { s: WaitlistRewardSheet }) {
             {t('app.waitlist.reward.nobody')}
           </Text>
         )}
-      </View>
+      </KeyboardSafeSheet>
     </Sheet>
   );
 }
-
-const styles = StyleSheet.create((theme) => ({
-  box: { gap: theme.space['space-3'] },
-}));

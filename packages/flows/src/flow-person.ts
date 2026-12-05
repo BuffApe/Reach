@@ -1,6 +1,7 @@
 import type { z } from 'zod';
 import type { alertSettings, tagSettings, updateSettings } from './flow-contract.ts';
 import { type Outcome, type StepContext, type StepKind, skippedFor, want } from './flow-step.ts';
+import { memberOf } from './flow-system.ts';
 import { nudgeRun } from './nudge-run.ts';
 
 /**
@@ -46,8 +47,8 @@ export const updateStep: StepKind = async (given) => {
  * An alert step: the team is told through `conversations.alert`, by key, with the step's own words and who
  * the run is about (no one else's words). Until that is offered (C-024) the run keeps a plain note of what it
  * would have said, which is where the team reads it. The reference is the run and the step, so a retry
- * never alerts twice. A run an event started has no member, so once `conversations` answers it is skipped as
- * `noAccess` like any step that asks another package; the plain note needs no one and is left either way.
+ * never alerts twice. A nudge tells one member: the one signed in, or for a run her product started
+ * (C-135), the one who turned the flow on. The plain note needs no one and is left either way.
  */
 export const alertStep: StepKind = async ({ ctx, run, step }) => {
   const { text } = step.settings as z.infer<typeof alertSettings>;
@@ -56,7 +57,7 @@ export const alertStep: StepKind = async ({ ctx, run, step }) => {
       text,
       ref: `flow-run-${run.id}-${step.position}`,
       ...(run.subjectKind === 'contact' ? { personId: run.subjectId } : {}),
-      ...(nudgeRun(run) && ctx.actor?.kind === 'member' ? { memberId: ctx.actor.id } : {}),
+      ...(nudgeRun(run) && memberOf(ctx) ? { memberId: memberOf(ctx) } : {}),
     },
   });
   if ('missing' in told) {

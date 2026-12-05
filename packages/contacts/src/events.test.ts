@@ -67,6 +67,8 @@ interface Listed {
   said: Record<string, string> | null;
   test: boolean;
   at: string;
+  email: string | null;
+  properties: Record<string, string | number | boolean>;
 }
 
 describe("her product's events", () => {
@@ -148,7 +150,8 @@ describe("her product's events", () => {
   let key = '';
 
   it('has no key until she makes one, and the events screen says so', async () => {
-    expect(await listed()).toEqual({ source: null, events: [] });
+    // It says the business's own zone too, the last a person's time falls back to (C-138).
+    expect(await listed()).toEqual({ source: null, events: [], zone: 'America/New_York' });
     expect(await signUpsConnected()).toEqual({ connected: false });
     const early = await call('POST', `${base}/events/test`, member, {});
     expect(early.statusCode).toBe(409);
@@ -230,10 +233,17 @@ describe("her product's events", () => {
     expect(got.statusCode, got.body).toBe(200);
     const event = got.json();
     expect(event).toMatchObject({ created: true });
+    // What it carried goes with it (C-135), for a flow's email to fill from.
     expect(heard.find((answer) => answer.eventId === event.id)).toMatchObject({
       name: 'signed_up',
       personId: event.personId,
       created: true,
+      properties: { plan: 'free', seats: 3, trial: true },
+    });
+    const row = (await listed()).events.find((one) => one.id === event.id);
+    expect(row).toMatchObject({
+      email: 'priya.nair@example.com',
+      properties: { plan: 'free', seats: 3, trial: true },
     });
     expect(await signUpsConnected()).toEqual({ connected: true });
     const priya = await person('priya.nair@example.com');
@@ -367,13 +377,35 @@ describe("her product's events", () => {
       send({ key, name: 'signed_up', person: { email: 'x@example.com' }, properties });
     for (const properties of [
       { note: 'Priya said she would love an early look at the new editor' },
+      { message: 'Pro' },
       { 'Bad Name': 'ok' },
       { nested: { a: 1 } },
       { list: ['a'] },
       Object.fromEntries(Array.from({ length: 21 }, (_, i) => [`p${i}`, i])),
+      // C-135: a fact up to 200 characters on one line, and a link only when it is https.
+      { plan: 'x'.repeat(201) },
+      { plan: '  ' },
+      { plan: 'Pro\nplan' },
+      { link: 'javascript:alert(1)' },
+      { link: 'data:text/html,hi' },
+      { link: 'http://example.com/reset' },
+      { link: 'ftp://example.com/file' },
+      { link: 'https://exa mple.com/%%' },
     ]) {
       expect((await bad(properties)).statusCode, JSON.stringify(properties)).toBe(400);
     }
+    const fine = await send({
+      key,
+      name: 'signed_up',
+      person: { email: 'facts@example.com' },
+      properties: {
+        plan: 'Pro plan',
+        order_total: '$24.00',
+        reset_link: 'https://app.example.com/reset/abc',
+        seats: 3,
+      },
+    });
+    expect(fine.statusCode, fine.body).toBe(200);
     for (const body of [
       { name: 'Signed Up' },
       { name: 'signed up' },
@@ -449,6 +481,13 @@ describe("her product's events", () => {
       who: 'Hana Okafor',
       said: { email: 'stopped' },
     });
+    // C-135: each says the address it was about and what it carried; a template reads up to 50.
+    expect(rows.every((row) => typeof row.properties === 'object')).toBe(true);
+    expect(rows.filter((row) => row.test).every((row) => row.email === null)).toBe(true);
+    const more = await call('GET', `${base}/events?limit=50`, member);
+    expect(more.statusCode).toBe(200);
+    expect((more.json() as { events: unknown[] }).events.length).toBeGreaterThan(10);
+    expect((await call('GET', `${base}/events?limit=51`, member)).statusCode).toBe(400);
   });
 
   it('follows a merged person to the one they became', async () => {
@@ -501,7 +540,7 @@ describe("her product's events", () => {
       person: { email: 'ana.ruiz@example.com' },
     });
     expect(late.statusCode).toBe(401);
-    expect(await listed()).toEqual({ source: null, events: [] });
+    expect(await listed()).toEqual({ source: null, events: [], zone: 'America/New_York' });
     expect((await call('DELETE', `${base}/events/source`, member)).json()).toEqual({
       source: null,
     });
@@ -537,6 +576,24 @@ describe("her product's events", () => {
       expect(facts.statusCode, facts.body).toBe(200);
       expect(facts.json()).toEqual({ connected: false, people: [personId] });
       expect((await call('GET', `${url}&ids=bad`, member)).statusCode).toBe(400);
+      // Any event of hers, by name (C-138: a flow's stop rules), and only after a moment when asked.
+      const setup = await signup(eventKey, 'note-facts@example.com', { name: 'setup_done' });
+      expect(setup.statusCode, setup.body).toBe(200);
+      const asked = (query: string) =>
+        call('GET', `${base}/events/facts?name=setup_done&ids=${personId}${query}`, member);
+      expect((await asked('')).json().people).toEqual([personId]);
+      const before = new Date(Date.now() - 3_600_000).toISOString();
+      expect((await asked(`&since=${before}`)).json().people).toEqual([personId]);
+      const after = new Date(Date.now() + 3_600_000).toISOString();
+      expect((await asked(`&since=${after}`)).json().people).toEqual([]);
+      for (const bad of ['Setup Done', '1setup', '']) {
+        const refused = await call(
+          'GET',
+          `${base}/events/facts?name=${encodeURIComponent(bad)}`,
+          member,
+        );
+        expect(refused.statusCode, bad).toBe(400);
+      }
     } finally {
       await call('DELETE', `${base}/events/source`, member);
     }

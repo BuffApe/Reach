@@ -68,6 +68,7 @@ export function useWaitlistVisitor(slug: string): Screen {
   const join = useAction(api, joinWaitlist);
   const visit = useAction(api, changeWaitlistVisit);
   const [email, setEmail] = useState('');
+  const [first, setFirst] = useState('');
   const [company, setCompany] = useState('');
   const [answer, setAnswer] = useState<Page>();
   const [receipt, setReceipt] = useState<string>();
@@ -115,6 +116,9 @@ export function useWaitlistVisitor(slug: string): Screen {
     view: {
       ...page,
       state,
+      // Their first name beside their email, which they may leave empty; their place greets them by it (C-136).
+      firstName: position ? position.firstName : first,
+      onFirstName: setFirst,
       email,
       onEmail: (s) => {
         setEmail(s);
@@ -137,6 +141,7 @@ export function useWaitlistVisitor(slug: string): Screen {
             params: { slug },
             body: {
               email: address,
+              ...(first.trim() ? { firstName: first.trim() } : {}),
               company,
               ...(ref ? { ref } : {}),
               ...(device ? { device } : {}),
@@ -185,6 +190,7 @@ export function useWaitlistVisitor(slug: string): Screen {
       onAgain: () => {
         setAnswer(undefined);
         setEmail('');
+        setFirst('');
         setReceipt(undefined);
         setResent(false);
         setAgain(true);

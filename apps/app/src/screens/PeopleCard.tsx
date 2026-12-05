@@ -13,6 +13,8 @@ export interface PeopleCardRow {
   name: string;
   /** Why they are on this list, in words ("Signup form, Oct 3, 2026"); left out, the name alone. */
   note?: string;
+  /** When, at the row's end in tabular figures, as an inbox row ends ("Nov 25"); kept short. */
+  time?: string;
   /** Their face's hue, the same on every screen; left out, one is drawn from the name. */
   hue?: number;
 }
@@ -50,7 +52,7 @@ export function PeopleCard(p: PeopleCardProps) {
               name={x.name}
               hue={x.hue}
               snippet={x.note}
-              time=""
+              time={x.time ?? ''}
               density={density}
               divider={i > 0}
               onPress={onPress}
@@ -77,15 +79,22 @@ export function PeopleCard(p: PeopleCardProps) {
   );
 }
 
-/** A name with no reason under it: the face and the name, centered in a shorter row. */
+/** A name with no reason under it: the face, the name and when, centered in a shorter row. */
 function NameRow(p: { x: PeopleCardRow; divider: boolean; onPress?: () => void }) {
   const body = (
     <>
       <Face name={p.x.name} hue={p.x.hue} size={40} />
       <View style={styles.name(p.divider)}>
-        <Text weight="semibold" color="text-strong" numberOfLines={1}>
-          {p.x.name}
-        </Text>
+        <View style={styles.grow}>
+          <Text weight="semibold" color="text-strong" numberOfLines={1}>
+            {p.x.name}
+          </Text>
+        </View>
+        {p.x.time ? (
+          <Text variant="caption" color="text-muted" tabular>
+            {p.x.time}
+          </Text>
+        ) : null}
       </View>
     </>
   );
@@ -108,13 +117,16 @@ const styles = StyleSheet.create((theme) => ({
   name: (divider: boolean) => ({
     flex: 1,
     minWidth: 0,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: theme.space['space-2'],
     alignSelf: 'stretch',
-    justifyContent: 'center',
     minHeight: 56,
     marginEnd: theme.space['space-4'],
     borderTopWidth: divider ? theme.border['border-width-hairline'] : 0,
     borderTopColor: theme.color['border-hairline'],
   }),
+  grow: { flex: 1, minWidth: 0 },
   /** With no head, the flush card's top padding, halved to match its foot. */
   rows: (head: boolean) => ({
     marginTop: head ? 0 : -theme.space['space-2'],

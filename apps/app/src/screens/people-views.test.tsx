@@ -538,7 +538,7 @@ describe('DomainView', () => {
   it('says it is ready and closes back on More', () => {
     const onDone = vi.fn();
     show(<DomainView {...domain} state="ready" onDone={onDone} />);
-    expect(screen.getByText('Done, your domain is ready.')).toBeTruthy();
+    expect(screen.getByText('Mail now goes from maya@lumennotes.example.')).toBeTruthy();
     tap('Done');
     expect(onDone).toHaveBeenCalledOnce();
   });

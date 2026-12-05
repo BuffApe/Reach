@@ -64,6 +64,11 @@ export interface InboxMessage {
   cc?: readonly string[];
   /** Sent from a teammate's own address, with their yes (C-113): "Sent by Sam as Maya". */
   as?: Mate;
+  /**
+   * Her product sent it with one call (C-137): the template's name. Its conversation is that one
+   * email, in Sent only, and a person's Recent lists it apart from their conversations.
+   */
+  product?: string;
 }
 
 /** What only the team sees. "@Sam" in the words mentions him. */

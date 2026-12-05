@@ -1,6 +1,6 @@
 import { createI18n } from '@buffcore/i18n';
 import { I18nProvider } from '@buffcore/i18n/react';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { elsewhere } from '../../../../prototype/data/domain-receive.ts';
@@ -104,6 +104,9 @@ describe('her own domain receives (C-101): the model', () => {
       ['hello@ and support@', 'Shared'],
     ]);
     expect(routes[1]?.face?.name).toBe('Sam Okafor');
+    // The team's shared addresses wear the workspace's mark, as the sender list draws them (C-144).
+    expect(routes[2]?.mark).toBe('Lumen Notes');
+    expect(routes[2]?.face).toBeUndefined();
   });
 
   it('seeds each named state from the real actions', () => {
@@ -234,7 +237,9 @@ describe('her own domain receives (C-101): the screen', () => {
     show(<DomainView {...scene('domain-receives-on')} />);
     expect(screen.getByText('Mail to lumennotes.example now comes here')).toBeTruthy();
     expect(screen.getByText('sam@')).toBeTruthy();
-    expect(screen.getByRole('img', { name: 'Sam Okafor' })).toBeTruthy();
+    // His face where his mail lands, and beside his address in the sender list above (C-139).
+    expect(screen.getAllByRole('img', { name: 'Sam Okafor' })).toHaveLength(2);
+    expect(screen.getByText('sam@lumennotes.example')).toBeTruthy();
     expect(screen.getByText('hello@ and support@')).toBeTruthy();
     expect(screen.getByText('Back to the sender')).toBeTruthy();
     expect(screen.getByText(/^Off: mail to an address nobody made, like jobs@/)).toBeTruthy();
@@ -259,5 +264,11 @@ describe('her own domain receives (C-101): the screen', () => {
     // Any other address now lands in Shared (the scene's own routes are its English props).
     expect(screen.getByText('Cualquier otra dirección')).toBeTruthy();
     expect(screen.getByText('Compartido')).toBeTruthy();
+    // Shared, and what the catch-all sends there, each with the workspace's mark (C-144): one
+    // more mark than with the catch-all off, where any other address goes back with none.
+    const caught = screen.getAllByText('L').length;
+    cleanup();
+    show(<DomainView {...scene('domain-receives-on')} />, 'es');
+    expect(screen.getAllByText('L').length).toBe(caught - 1);
   });
 });

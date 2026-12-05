@@ -21,6 +21,7 @@ import {
   WELCOME_WEEK,
   type WelcomeEmail,
 } from './data/welcome.ts';
+import { readWaits } from './flows-timing-steps.ts';
 import { stepsOf } from './playbooks-store.ts';
 import type { Common, Dispatch } from './screen-common.ts';
 import { overlapOf } from './sign-up-week.ts';
@@ -76,7 +77,7 @@ const isEmail = (id: string): id is WelcomeEmail =>
  * repeats them (PLAY-09).
  */
 const stepsWithNumbers = (page: Page, c: Common) =>
-  stepsOf(page.reaches.playbooks).map((step) =>
+  readWaits('welcome', stepsOf(page.reaches.playbooks), c, page.reaches.flows).map((step) =>
     isEmail(step.id) ? { ...step, detail: numbersOf(step.id, c) } : step,
   );
 

@@ -30,10 +30,22 @@ export function kindOf(message: Message): { kind: Kind; disguised: boolean } {
     : { kind: 'transactional', disguised: false };
 }
 
-/** Whether a link is a real https address, the kind a person can follow. */
-const isLink = (link: string) => {
+/** The machine's own names: development's app answers on one of them. */
+const LOOPBACK = new Set(['localhost', '127.0.0.1', '[::1]']);
+
+/** Whether an environment is one where development's own address counts as a link (C-139). */
+export const loopbackAllowed = (env: { APE_ENV?: string }) =>
+  env.APE_ENV === 'development' || env.APE_ENV === 'test';
+
+/**
+ * Whether a link is a real https address, the kind a person can follow; or, in development and tests
+ * only (`loopback`), the app's own http address on this machine (C-139).
+ */
+const isLink = (link: string, loopback: boolean) => {
   try {
-    return new URL(link).protocol === 'https:';
+    const url = new URL(link);
+    if (url.protocol === 'https:') return true;
+    return loopback && url.protocol === 'http:' && LOOPBACK.has(url.hostname);
   } catch {
     return false;
   }
@@ -43,11 +55,15 @@ const isLink = (link: string) => {
  * What a message that is not transactional is missing: an email needs its unsubscribe link in the
  * body, a text needs the STOP line. A transactional message carries neither (it links to preferences).
  */
-export function missing(message: Message, kind: Kind): 'noUnsubscribe' | 'noStop' | null {
+export function missing(
+  message: Message,
+  kind: Kind,
+  loopback = false,
+): 'noUnsubscribe' | 'noStop' | null {
   if (kind === 'transactional') return null;
   if (message.channel === 'email') {
     const link = message.unsubscribeLink;
-    return link && isLink(link) && message.body.includes(link) ? null : 'noUnsubscribe';
+    return link && isLink(link, loopback) && message.body.includes(link) ? null : 'noUnsubscribe';
   }
   return STOP_LINE.test(message.body) ? null : 'noStop';
 }

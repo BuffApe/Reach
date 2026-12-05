@@ -11,11 +11,13 @@ import { WaitlistLetIn, type WaitlistLetSheet } from './WaitlistLetIn.tsx';
 import { WaitlistLine, type WaitlistLineProps } from './WaitlistLine.tsx';
 import { WaitlistPreview, type WaitlistPreviewProps } from './WaitlistPreview.tsx';
 import { WaitlistReward, type WaitlistRewardSheet } from './WaitlistReward.tsx';
+import { WaitlistWelcome, type WaitlistWelcomeSheet } from './WaitlistWelcome.tsx';
 
 export type { WaitlistLetSheet } from './WaitlistLetIn.tsx';
 export type { WaitlistTop } from './WaitlistLine.tsx';
 export type { WaitlistPreviewProps } from './WaitlistPreview.tsx';
 export type { WaitlistRewardSheet } from './WaitlistReward.tsx';
+export type { WaitlistWelcomeSheet } from './WaitlistWelcome.tsx';
 
 /**
  * The waitlist's own part of its playbook page (C-035), around the frame's recipe: what waits, the
@@ -41,6 +43,17 @@ export interface WaitlistPartsProps {
   preview?: WaitlistPreviewProps;
   /** Who she let in, and until when their invites work. */
   letIn?: string;
+  /**
+   * Welcome them when they join (C-136): what her welcome does, or would, in one line, and its one
+   * button. Before it is made, the button opens its sheet (`sheet`), whose "Turn it on" makes it on
+   * in one step; once made, it opens its flow.
+   */
+  welcome?: {
+    line: string;
+    action: string;
+    onOpen: () => void;
+    sheet?: WaitlistWelcomeSheet;
+  };
   /** For a Teammate: what only the Owner does here. */
   only?: string;
   rewardSheet?: WaitlistRewardSheet;
@@ -159,6 +172,29 @@ function RewardPart({ r, desk }: { r: WaitlistPartsProps['reward']; desk: boolea
   );
 }
 
+/** Her welcome to each person who joins: what it says to them, and the flow that sends it. */
+function WelcomePart({
+  w,
+  desk,
+}: {
+  w: NonNullable<WaitlistPartsProps['welcome']>;
+  desk: boolean;
+}) {
+  const t = useT();
+  return (
+    <Rows desk={desk} title={t('app.waitlist.welcome.title')}>
+      <Text variant="body-sm" color="text-body">
+        {w.line}
+      </Text>
+      <View style={styles.start}>
+        <Button size="sm" variant="secondary" onPress={w.onOpen}>
+          {w.action}
+        </Button>
+      </View>
+    </Rows>
+  );
+}
+
 export function WaitlistParts({ w, desk = false }: { w: WaitlistPartsProps; desk?: boolean }) {
   const t = useT();
   return (
@@ -196,6 +232,7 @@ export function WaitlistParts({ w, desk = false }: { w: WaitlistPartsProps; desk
           <WaitlistPreview v={w.preview} />
         </Rows>
       ) : null}
+      {w.welcome ? <WelcomePart w={w.welcome} desk={desk} /> : null}
       <RewardPart r={w.reward} desk={desk} />
       {w.only ? (
         <Text variant="body-sm" color="text-muted">
@@ -203,6 +240,7 @@ export function WaitlistParts({ w, desk = false }: { w: WaitlistPartsProps; desk
         </Text>
       ) : null}
       {w.rewardSheet ? <WaitlistReward s={w.rewardSheet} /> : null}
+      {w.welcome?.sheet ? <WaitlistWelcome s={w.welcome.sheet} /> : null}
       {w.letSheet ? <WaitlistLetIn s={w.letSheet} /> : null}
     </>
   );

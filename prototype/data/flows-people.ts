@@ -29,8 +29,14 @@ export const eventWords: Record<string, string> = {
   week_active: 'someone has used your app for a week',
 };
 
-/** What one event said happened, for the list of the latest events. */
+/**
+ * What one event said happened, as her product describes it: for the list of the latest events, and
+ * why a flow stopped for someone (C-138, "Finished setup").
+ */
 export const eventDone: Record<string, string> = {
   order_paid: 'Paid for an order',
   trial_ended: 'Trial ended without paying',
+  setup_done: 'Finished setup',
+  note_created: 'Made a first note',
+  upgraded: 'Upgraded',
 };

@@ -1,7 +1,7 @@
 import { AiInputRejected, AiUnavailable, run } from '@buffcore/modules/ai';
 import type { Ctx } from '@buffcore/server';
 import { want } from './flow-step.ts';
-import { fill } from './template-page.ts';
+import { fill, knownFrom } from './template-page.ts';
 import type { WriteInput, WrittenUpdate } from './update-purpose.ts';
 import { SUBJECT_MAX } from './update-vocabulary.ts';
 
@@ -50,7 +50,7 @@ export async function draftWords(
   const site = await want<Site>(ctx, 'reach.get_site', {});
   const profile = 'done' in site ? site.done.profile : null;
   const business = profile?.businessName ?? '';
-  const neutral = (text: string) => fill(text, { product: business || undefined }, 'there');
+  const neutral = (text: string) => fill(text, knownFrom({ product: business }), {}, 'there');
   const input: WriteInput = {
     intent: given.intent,
     note: given.note,

@@ -126,6 +126,8 @@ describe('reach', () => {
       'channels.list_lines',
       'channels.list_messages',
       'channels.list_domains',
+      // Whether the server sends only from its own address (C-144).
+      'channels.sending_from',
       // How many addresses and when each workspace last sent and received: the console's list (C-128).
       'channels.list_workspace_activity',
       'channels.add_line',

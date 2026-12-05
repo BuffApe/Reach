@@ -45,6 +45,7 @@ export default {
   'app.playbook.numbers.sent': '{sent} sent{skipped, plural, =0 {} other { · # skipped}}',
   'app.playbook.tell.title': 'Tell me if they reply',
   'app.playbook.tell.detail': 'A note on Home',
+  'app.playbook.tell.reply': 'A reply stops it for them, and puts a note on Home',
   'app.playbook.numbers.spent': 'So far: {spent}.',
   'app.playbook.numbers.free': 'It costs nothing until someone gets in.',
   'app.playbook.locked': 'To change its steps, turn it off first.',

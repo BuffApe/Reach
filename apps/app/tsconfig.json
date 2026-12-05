@@ -1,5 +1,5 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": { "lib": ["es2024", "DOM"] },
-  "include": ["index.ts", "src"]
+  "include": ["index.ts", "src", "../../prototype/invariants.test.ts"]
 }

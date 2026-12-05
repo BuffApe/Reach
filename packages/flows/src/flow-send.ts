@@ -109,6 +109,7 @@ export const sendStep: StepKind = async (given) => {
         transactional: content.transactional,
         contentType: s.contentType,
         body: framed,
+        topic: s.topic,
       });
   const checked = await gate(ctx, {
     message: {
@@ -153,11 +154,19 @@ export const sendStep: StepKind = async (given) => {
       body: mail.body,
       personId: person,
       ...(look ? { layoutStyle: look.style } : {}),
-      ...(look || nudge ? { deliveryRef: ref } : {}),
+      // Every email its own reference (C-142), the same on every try: the mail service's key comes from
+      // it, so two emails in one job are never taken for one, and a retry never sends twice.
+      deliveryRef: ref,
+      // The mailbox's own Unsubscribe button (C-139): marketing mail only.
+      ...('oneClick' in mail && mail.oneClick ? { unsubscribe: mail.oneClick } : {}),
     },
     [person],
   );
   if ('missing' in sent) return skippedFor(sent.missing);
+  // Refused for good (someone's own address, in a run her product started): said, and the run goes on.
+  if ('refused' in sent) {
+    return { do: 'next', result: 'skipped', reason: 'refused', detail: { refusal: sent.refused } };
+  }
   return {
     do: 'next',
     result: 'done',

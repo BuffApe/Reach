@@ -84,6 +84,22 @@ describe('FilterBar', () => {
     expect(onOpen).toHaveBeenCalledWith(null);
   });
 
+  it('ends its menu with a row that keeps the choice, and leaves the menu open', () => {
+    const onPress = vi.fn();
+    const onOpen = vi.fn();
+    const used = { ...bar, filters: [{ ...bar.filters[0], value: 'beta' }] } as FilterBarProps;
+    const keep = { label: 'Open like this each time', kept: false, onPress };
+    const first = show(<FilterBar {...used} openId="tag" onOpen={onOpen} keep={keep} />);
+    const row = screen.getByRole('checkbox', { name: 'Open like this each time' });
+    expect(row.getAttribute('aria-checked')).toBe('false');
+    fireEvent.click(row);
+    expect(onPress).toHaveBeenCalledTimes(1);
+    expect(onOpen).not.toHaveBeenCalled();
+    first.unmount();
+    show(<FilterBar {...used} openId="tag" keep={{ ...keep, kept: true }} />);
+    expect(screen.getByRole('checkbox').getAttribute('aria-checked')).toBe('true');
+  });
+
   it('shows each filter as a chip, with the list under it', () => {
     show(
       <FilterBar {...bar}>

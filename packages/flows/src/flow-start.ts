@@ -4,12 +4,14 @@ import { queueRun } from './flow-queue.ts';
 import type { SubjectKind } from './flow-vocabulary.ts';
 import { isNudge } from './nudge-vocabulary.ts';
 import { WELCOME } from './playbook-welcome.ts';
+import type { RunData } from './run-data.ts';
 
 /** What a run is about and what it is called: the caller's own name for it (`ref`) makes starting safe to repeat. */
 export interface StartInput {
   subject: { kind: SubjectKind; id: string };
   ref?: string | undefined;
-  data: Record<string, string>;
+  /** What started it: a member's small values, or the event's properties and its ID (C-135). */
+  data: RunData;
   /** A run for a flow that starts at a time waits for it; without one the run goes now. */
   at?: Date | undefined;
 }

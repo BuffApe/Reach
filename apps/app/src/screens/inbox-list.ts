@@ -19,6 +19,7 @@ import type { InboxBulk } from './InboxRows.tsx';
 import { type Listed, type Member, PAGE, queryOf, useMembers } from './inbox-data.ts';
 import { type KindId, useKindFilter, useSenderKinds } from './inbox-kinds.ts';
 import { sinceDay } from './inbox-remind.ts';
+import { useSentBy } from './inbox-sent-by.ts';
 import { useRowSorts } from './inbox-sorts.ts';
 import type { InboxRow, InboxToastProps } from './inbox-types.ts';
 import { backAt, firstLine, rowTime, snoozeTimes } from './inbox-words.ts';
@@ -144,8 +145,11 @@ export function useInboxList(key: string) {
     written,
   );
   const kinds = useKindFilter(key, items.map(kindOf), written);
+  // Sent's own filter (C-144): by who sent it, her team or her product, opening on her default.
+  const sentBy = useSentBy(key === 'sent', mine.rows);
+  const filter = key === 'sent' ? sentBy : kinds;
   const rows = written
-    ? mine.rows
+    ? sentBy.rows
     : items
         .filter((x) => !kinds.chosen || kindOf(x) === kinds.chosen)
         .map((x) => ({
@@ -154,9 +158,9 @@ export function useInboxList(key: string) {
         }));
   return {
     rows,
-    kinds: kinds.filter,
-    onKind: kinds.onKind,
-    onKindMenu: kinds.onKindMenu,
+    kinds: filter.filter,
+    onKind: filter.onKind,
+    onKindMenu: filter.onKindMenu,
     selected,
     handTo: handTo?.first,
     toast,

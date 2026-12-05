@@ -17,7 +17,9 @@ export * from './flow-contract.ts';
 export * from './playbook-contract.ts';
 export * from './recipe-contract.ts';
 export * from './recipe-vocabulary.ts';
+export * from './send-contract.ts';
 export * from './starter-contract.ts';
+export * from './waiting-contract.ts';
 
 /** Who may call the gate: the packages that send, as the signed-in member; never a machine or the AI. */
 export const CLOSED =

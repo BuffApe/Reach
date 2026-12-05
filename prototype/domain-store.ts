@@ -4,7 +4,7 @@
  * DNS: most names are found at once, and `notyet.example` shows up late, then with one record
  * wrong, then right.
  */
-import { type EmailService, recordsFor, wrongFor } from './data/domain-records.ts';
+import { type EmailService, recordsFor, WRONG_RECORD } from './data/domain-records.ts';
 import { domain as sample } from './data/people.ts';
 import {
   checkReceive,
@@ -31,8 +31,10 @@ export interface Domain {
   status: DomainStatus;
   /** How many times she asked us to check. */
   checks: number;
-  /** The email service sending her mail: SES gives its records, plain SMTP gives none (C-097). */
+  /** The email service sending her mail: SES gives its records; Resend and SMTP none (C-139). */
   service: EmailService;
+  /** On a server that sends from its own address, she has seen what that means (C-144). */
+  serverSeen: boolean;
   /** Mail to it coming in to Reach (C-101): off until she turns it on. */
   receive: Receive;
   /** Its provider kept for some inboxes, the rest passed on to Reach (C-117). */
@@ -44,6 +46,7 @@ export const noDomain: Domain = {
   status: 'none',
   checks: 0,
   service: 'ses',
+  serverSeen: false,
   receive: noReceive,
   split: noSplit,
 };
@@ -53,8 +56,19 @@ export type DomainAction =
   | { type: 'domain-start' }
   | { type: 'domain-check' }
   | { type: 'domain-skip' }
+  /** She closed the page that says her mail goes from the server's address (C-144). */
+  | { type: 'domain-seen' }
   | ReceiveAction
   | SplitAction;
+
+/** The server sends only from its own address (Resend or a mail server): hers never connects (C-139). */
+export const fromServer = (d: Domain) => d.service !== 'ses';
+
+/**
+ * Her address step is done: her domain is ready, or, on a server that sends from its own address,
+ * she has seen the page that says so (C-144). Skipped is not done: it still sends only to her.
+ */
+export const addressDone = (d: Domain) => d.status === 'ready' || (fromServer(d) && d.serverSeen);
 
 /** The fake DNS: what the check finds for this name, this time. */
 function found(d: Domain): DomainStatus {
@@ -68,7 +82,7 @@ function found(d: Domain): DomainStatus {
  */
 export function seen(status: DomainStatus, id: string, service: EmailService = 'ses'): boolean {
   if (status === 'ready') return true;
-  if (status === 'wrong') return id !== wrongFor(service);
+  if (status === 'wrong') return id !== WRONG_RECORD;
   return status === 'waiting' && id === recordsFor(service)[0]?.id;
 }
 
@@ -95,6 +109,8 @@ export function reduceDomain(d: Domain, a: DomainAction): Domain {
     }
     case 'domain-skip':
       return { ...d, status: 'skipped' };
+    case 'domain-seen':
+      return fromServer(d) ? { ...d, serverSeen: true } : d;
     default:
       // The test mail goes only once sending is ready: Reach takes mail for a domain it found.
       if (a.type.startsWith('domain-split-'))
@@ -114,7 +130,10 @@ export function reduceDomain(d: Domain, a: DomainAction): Domain {
   }
 }
 
-/** Skipping closes the task, back on More, where "Skipped for now" shows (home says the rest). */
+/**
+ * Skipping closes the task, back on More, where "Skipped for now" shows (home says the rest); so
+ * does closing the server's page, where More says her mail goes from the server's address.
+ */
 export function domainScreen(a: DomainAction): Screen | undefined {
-  return a.type === 'domain-skip' ? 'more' : undefined;
+  return a.type === 'domain-skip' || a.type === 'domain-seen' ? 'more' : undefined;
 }

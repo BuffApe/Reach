@@ -5,6 +5,7 @@ import { standingOf, standingsOf } from './consent.ts';
 import { AddressEntity, type Contact } from './entity.ts';
 import type { linkPage, makeLink } from './link-contract.ts';
 import { type PreferenceToken, PreferenceTokenEntity } from './link-entity.ts';
+import { oneClickPath } from './link-one-click.ts';
 import { resolve, resolveOrNull } from './people.ts';
 import { type Caller, refuse } from './roles.ts';
 import { topicAnswersOf, topicStanding } from './topic-consent.ts';
@@ -52,7 +53,12 @@ export async function makeOne(ctx: Ctx, caller: Caller, body: z.infer<typeof mak
     createdAt: now,
   });
   await flushOrConflict(ctx.em, AGAIN);
-  return { token, path: `/u/${token}`, confirmPath: `/confirmed/${token}` };
+  return {
+    token,
+    path: `/u/${token}`,
+    confirmPath: `/confirmed/${token}`,
+    oneClickPath: oneClickPath(token, body.topic),
+  };
 }
 
 /** What every call says for a link that was never ours: no name, no address, no topic. */

@@ -19,7 +19,7 @@ import {
   type PersonKind,
 } from './KindPicker.tsx';
 import { NetBanner } from './NetBanner.tsx';
-import { PageBar } from './PageBar.tsx';
+import { PageBar, UnderBar } from './PageBar.tsx';
 import { type Load, PageFrame } from './PageFrame.tsx';
 import { PaneBody, Section, useDesk } from './PeopleSection.tsx';
 import { PersonRecent, type PersonRecentProps } from './PersonRecent.tsx';
@@ -219,7 +219,7 @@ function Frame({ p, children }: { p: PersonViewProps; children: ReactNode }) {
     <>
       <AppFrame topBar={back} banner={<NetBanner offline={p.offline} />}>
         <Page width="narrow" gap="space-4">
-          {children}
+          {back ? <UnderBar gap="space-4">{children}</UnderBar> : children}
         </Page>
       </AppFrame>
       <Toasts {...p} />

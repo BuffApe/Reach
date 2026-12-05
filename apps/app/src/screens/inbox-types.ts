@@ -5,9 +5,11 @@
  * every word of the app's own comes through `t()` in the views. How a mail reads (C-112) is
  * `ThreadMail`; the new email (C-111) is `write-types.ts`.
  */
+import type { ConsentState } from '../../../../design/components/ConsentGrid.tsx';
 import type { FacePerson } from '../../../../design/components/Face.tsx';
 import type { MailBlock, MailImages } from '../../../../design/components/MailBody.tsx';
 import type { Load } from './PageFrame.tsx';
+import type { RecentRow } from './PersonRecent.tsx';
 
 /** What a file is: images and PDFs open in the app's viewer; the others are saved. */
 export type FileKind = 'pdf' | 'image' | 'sheet' | 'video' | 'file';
@@ -103,6 +105,8 @@ export interface InboxRow {
   backAt?: string;
   /** In Sent: who on the team sent it, by first name, and as whom (C-111, C-113). */
   sentBy?: { name: string; as?: string; you?: boolean };
+  /** In Sent: her product sent it with one call (C-137), the template's name. */
+  product?: string;
   /** In Drafts: where it was started, and when it goes if she picked Send later (C-111). */
   draft?: { started: 'phone' | 'tablet' | 'computer'; sendAt?: string };
   /** What the AI sorted it as (C-022): its kind, not sure, or filed quietly; or that it thinks it is hers. */
@@ -160,6 +164,8 @@ export type ThreadEntry =
       sender?: string;
       /** Sent from a teammate's address with his yes: by whom, as whom (first names). */
       sentAs?: { by: string; as: string };
+      /** Her product sent it with one call (C-137): the template's name. */
+      product?: string;
       /** Who else it went to, by name, formatted as a list. */
       cc?: string;
       /** How it reads, when there is more to it than words (C-112). */
@@ -209,6 +215,27 @@ export interface ThreadPerson extends FacePerson {
   conversations?: string;
   /** What they said about email, in `t()`'s words by the route. */
   consent?: string;
+  /** Under About on a computer (C-145): their newest conversations, as their page lists them. */
+  recent?: PanelRecent;
+  /** What they agreed to hear about, as their page says it (C-145); nothing yet, left out. */
+  agreed?: readonly PanelAgreed[];
+}
+
+/** The person panel's Recent (C-145): up to three of their page's rows, and the way to the rest. */
+export interface PanelRecent {
+  rows: readonly RecentRow[];
+  /** "See all 6", when they have more than the rows show; it opens their page. */
+  more?: string;
+  onOpen?: (id: string) => void;
+  onMore?: () => void;
+}
+
+/** One thing they agreed to (or the stop that answers all), with where and when under it. */
+export interface PanelAgreed {
+  key: string;
+  state: ConsentState;
+  label: string;
+  source?: string;
 }
 
 export type { ThreadComposerProps } from './reply-types.ts';

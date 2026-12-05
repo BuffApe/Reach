@@ -1,6 +1,7 @@
 import { route, zId } from '@buffcore/contracts';
 import { z } from 'zod';
 import {
+  EVENT_NAME,
   FLOW_SOURCES,
   FLOW_STATES,
   MAX_DATA,
@@ -12,6 +13,7 @@ import {
   STEP_RESULTS,
   SUBJECT_KINDS,
 } from './flow-vocabulary.ts';
+import { MAX_STOP_EVENTS } from './stop-rules.ts';
 import { triggerInput } from './trigger-settings.ts';
 import { CHANNELS, CONTENT_TYPES } from './vocabulary.ts';
 
@@ -22,32 +24,46 @@ const CLOSED =
 const eventName = z.string().trim().min(1).max(100);
 const subject = z.object({ kind: z.enum(SUBJECT_KINDS), id: zId });
 
-/** Wait until a time, for a while, or until something happens (with a time it gives up at, if it has one). */
+/**
+ * Wait until a time, for a while, until something happens (with a time it gives up at, if it has one), or
+ * (C-138) until the next HH:MM on the person's own clock, on a weekday only when it says so.
+ */
 export const waitSettings = z.union([
   z.object({ minutes: z.number().int().min(1).max(525_600) }),
   z.object({ until: z.iso.datetime() }),
   z.object({ event: eventName, withinMinutes: z.number().int().min(1).max(525_600).optional() }),
+  z.object({
+    at: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
+    weekdays: z.boolean().default(false),
+  }),
 ]);
 
-/** A rule, for now: a value the starter gave, or a tag the person has; either way, go on or end the run. */
+/**
+ * A rule, for now: a value the starter gave, a tag the person has, the last email unopened, or (C-138)
+ * whether they did what the wait before it waited for; either way, go on or end the run.
+ */
 export const decideSettings = z.object({
   when: z.union([
     z.object({ data: z.string().trim().min(1).max(100), equals: z.string().max(200) }),
     z.object({ unopened: z.literal(true) }),
     z.object({ tag: z.string().trim().min(1).max(100) }),
+    z.object({ waited: z.literal(true) }),
   ]),
   ifMatch: z.enum(['go', 'end']).default('go'),
   otherwise: z.enum(['go', 'end']).default('go'),
 });
 
 /**
- * What a send step says; its message passes the gate before anything leaves. It names no line: it
- * sends on the workspace's own line for the channel, found when it sends, so a flow never holds an ID
- * from anywhere else.
+ * What a send step says; its message passes the gate before anything leaves. It goes from the line
+ * she chose in its Sent from (C-144), else the line its template names, else the workspace's own line
+ * for the channel, found when it sends. A line she chooses must be one of the workspace's own when the
+ * flow is kept, so a flow never holds an ID from anywhere else.
  */
 export const sendSettings = z
   .object({
     channel: z.enum(CHANNELS),
+    /** The address it goes from (C-144): one of the workspace's own lines; none, its template's or the default. */
+    line: zId.optional(),
     topic: z.string().trim().min(1).max(64).optional(),
     transactional: z.boolean().default(false),
     contentType: z.enum(CONTENT_TYPES).optional(),
@@ -95,9 +111,18 @@ export const stepInput = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('alert'), settings: alertSettings }),
 ]);
 
+/** When a flow stops for someone (C-138): they reply, or her product says they did one of these. */
+export const stopRules = z.object({
+  reply: z.boolean(),
+  /** Each event once: the same one twice is kept once (`keptStops`). */
+  events: z.array(z.string().regex(EVENT_NAME)).max(MAX_STOP_EVENTS),
+});
+
 export const flowRow = z.object({
   id: zId,
   name: z.string(),
+  /** Its stop rules: hers, or what it starts with. They unsubscribe always stops it, so it isn't here. */
+  stops: stopRules,
   /** What starts it: manual, an event by name, or a time (`trigger-settings.ts`). */
   trigger: triggerInput,
   state: z.enum(FLOW_STATES),
@@ -110,6 +135,17 @@ export const flowRow = z.object({
       settings: z.record(z.string(), z.unknown()),
     }),
   ),
+  /**
+   * Its activation (C-135): when it was last turned on and who did it (none when nobody was kept), and
+   * whether it was changed since, so it asks to be turned on again. None before it was first turned on.
+   */
+  activation: z
+    .object({
+      at: z.iso.datetime(),
+      by: zId.nullable(),
+      changedSince: z.boolean(),
+    })
+    .nullable(),
 });
 
 export const createFlow = route({
@@ -120,12 +156,14 @@ export const createFlow = route({
     steps: z.array(stepInput).min(1).max(MAX_STEPS),
     /** What starts it; a person or a package starting it (`manual`) unless said. */
     trigger: triggerInput.default({ kind: 'manual' }),
+    /** Its stop rules, when she set them before it was made; else a reply stops it. */
+    stops: stopRules.optional(),
   }),
   response: z.object({ flow: flowRow }),
   name: 'create_flow',
   action: { risk: 'low' },
   description:
-    'Make a flow: a name, an ordered list of steps (wait, decide, send, tag, update, alert), run one after another and never a graph, and what starts it (a person or a package, an event by name, or a time; manual unless said). It starts as a draft and does nothing until it is turned on. Answers the flow with its steps in order.',
+    'Make a flow: a name, an ordered list of steps (wait, decide, send, tag, update, alert), run one after another and never a graph, what starts it (a person or a package, an event by name, or a time; manual unless said), and when it stops for someone (a reply unless said, and any of her product’s events). It starts as a draft and does nothing until it is turned on. Answers the flow with its steps in order.',
   closedBecause: CLOSED,
 });
 

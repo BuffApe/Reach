@@ -1,4 +1,5 @@
 import { Banner, Button, Chip, IconButton, Text } from '@buffcore/ui';
+import type { ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
 import type { RecipeStep, RecipeWords } from './types.ts';
@@ -15,6 +16,8 @@ export interface StepProps {
   onRead?: () => void;
   onEdit: () => void;
   onChoose: (option: string) => void;
+  /** One more line under its words: what starts it says when it stops (C-138). */
+  children?: ReactNode;
 }
 
 /**
@@ -51,7 +54,8 @@ function Options({ step, locked, onChoose }: Pick<StepProps, 'step' | 'locked' |
  * its variables as chips, its choices and what is wrong with it, and one pencil, which opens the
  * step's sheet (its words, moving it and removing it).
  */
-export function Step({ step, first, words, locked, fixed, onRead, onEdit, onChoose }: StepProps) {
+export function Step(p: StepProps) {
+  const { step, first, words, locked, fixed, onRead, onEdit, onChoose } = p;
   const kind = [words[step.kind], step.confidenceLabel].filter(Boolean).join(' · ');
   return (
     <View style={styles.row(first)}>
@@ -89,6 +93,7 @@ export function Step({ step, first, words, locked, fixed, onRead, onEdit, onChoo
             }
           />
         ) : null}
+        {p.children}
       </View>
       {onRead ? (
         <IconButton icon="mail" label={step.title} onPress={onRead} />

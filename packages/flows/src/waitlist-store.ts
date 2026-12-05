@@ -155,7 +155,7 @@ export const waitlistError = (suffix: string) =>
 export function newEntry(
   ctx: Ctx,
   list: Waitlist,
-  data: Pick<WaitlistEntry, 'email' | 'device' | 'reason' | 'referrerId'>,
+  data: Pick<WaitlistEntry, 'email' | 'firstName' | 'device' | 'reason' | 'referrerId'>,
 ) {
   list.revision += 1;
   return ctx.em.create(WaitlistEntryEntity, {
@@ -178,5 +178,6 @@ export function newEntry(
     inviteToken: null,
     invitedAt: null,
     contactId: null,
+    personId: null,
   });
 }

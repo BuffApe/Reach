@@ -302,6 +302,21 @@ it('says what isn’t set up in one neutral tone, with nothing in use, no mode a
   expect(screen.getAllByText('—').length).toBeGreaterThan(0);
 });
 
+it('says no payments plainly on a server with no balances by design, never as a fault (C-144)', () => {
+  show(<ProvidersView {...base} rows={working.map(stripeOff)} noBalances />);
+  expect(
+    screen.getByText(
+      'This server has no balances, so it takes no payments. Whoever runs it pays its services.',
+    ),
+  ).toBeTruthy();
+  expect(screen.queryByText(/founders can’t add money/)).toBeNull();
+  // The row says the same, and the foot names no Stripe event.
+  expect(screen.getByText('Not used on this server')).toBeTruthy();
+  expect(screen.queryByText('Not set up')).toBeNull();
+  expect(screen.queryByText(/Stripe event/)).toBeNull();
+  expect(scenarios.ownServer.balances).toBe(false);
+});
+
 it('says which runs in test mode among live ones, Email in never; Unknown is a word', () => {
   const { unmount } = show(
     <ProvidersView

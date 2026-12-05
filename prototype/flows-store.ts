@@ -12,6 +12,7 @@ import {
   sentenceRecipe,
   starters,
 } from './data/flows.ts';
+import type { Stops, WaitDraft } from './data/timing.ts';
 import type { Screen } from './screen-names.ts';
 
 export interface Flows {
@@ -32,6 +33,14 @@ export interface Flows {
   removed: { step: StepRec; index: number } | null;
   /** The running flow she turned off from a new one, because both would send. */
   stopped: string | null;
+  /** The flow she turned off while it was on: changed, it asks to be turned on again (C-135). */
+  wasOn: string | null;
+  /** Each flow's stop rules once she changed them (C-138, `flows-timing-store.ts`). */
+  stops: Stops;
+  /** A wait being set that can't be kept yet: its sheet shows it, the recipe keeps the last (C-138). */
+  waitDraft?: WaitDraft;
+  /** Add a step's sheet is open (C-144): a wait, a decide or telling her. */
+  adding?: boolean;
 }
 
 export const noFlows: Flows = {
@@ -46,6 +55,8 @@ export const noFlows: Flows = {
   matches: 0,
   removed: null,
   stopped: null,
+  wasOn: null,
+  stops: { rules: {}, adding: '' },
 };
 
 export type FlowsAction =
@@ -60,14 +71,13 @@ export type FlowsAction =
   | { type: 'flows-undo-remove' }
   /** The removed step's toast left by itself: Undo is gone with it. */
   | { type: 'flows-removed-seen' }
-  | { type: 'flows-add' }
   | { type: 'flows-confirm' }
   | { type: 'flows-step'; step: string }
   | { type: 'flows-step-close' }
   | {
       type: 'flows-set';
       step: string;
-      key: 'template' | 'line' | 'wait' | 'who' | 'how';
+      key: 'template' | 'line' | 'wait' | 'who' | 'how' | 'check';
       value: string;
     }
   | { type: 'flows-on' }
@@ -79,6 +89,9 @@ export type FlowsAction =
 
 /** The sample flow a new one is like: the trial for a sentence, or the template she picked. */
 export const likeOf = (s: Flows) => (s.origin === 'sentence' ? 'trial' : s.template);
+
+/** Where a new flow's people would come from, until she picks its start (C-136). */
+export const likeSource = (s: Flows) => sampleFlows().find((f) => f.id === likeOf(s))?.source;
 
 /**
  * The flow that does the same job as the new one, while it is on or she just turned it off here:
@@ -112,7 +125,7 @@ const move = (steps: StepRec[], id: string, delta: -1 | 1): StepRec[] => {
 };
 
 /** Changes the steps being worked on: the new flow's draft, or the open flow's. */
-function onSteps(s: Flows, onNew: boolean, change: (steps: StepRec[]) => StepRec[]): Flows {
+export function onSteps(s: Flows, onNew: boolean, change: (steps: StepRec[]) => StepRec[]): Flows {
   if (onNew) return { ...s, draft: change(s.draft) };
   return {
     ...s,
@@ -205,18 +218,6 @@ export function reduceFlows(s: Flows, a: FlowsAction, onNew: boolean): Flows {
     }
     case 'flows-removed-seen':
       return { ...s, removed: null };
-    case 'flows-add':
-      return onSteps(s, onNew, (steps) => [
-        ...steps,
-        {
-          id: `step-${steps.length + 1}`,
-          kind: 'do',
-          act: 'tell',
-          text: 'Tell me',
-          who: 'maya',
-          how: 'push',
-        },
-      ]);
     case 'flows-confirm': {
       // A recipe with nothing in it is not made yet.
       if (s.draft.length === 0) return s;
@@ -256,7 +257,7 @@ export function reduceFlows(s: Flows, a: FlowsAction, onNew: boolean): Flows {
       const f = s.list.find((x) => x.id === s.open);
       // A flow whose events are not connected has nobody to start it, so it stays off.
       if (!f?.source.connected) return s;
-      return setStatus(s, f.holds > 0 ? 'waiting' : 'running');
+      return { ...setStatus(s, f.holds > 0 ? 'waiting' : 'running'), wasOn: null };
     }
     case 'flows-step':
       return { ...s, stepOpen: a.step };
@@ -266,8 +267,10 @@ export function reduceFlows(s: Flows, a: FlowsAction, onNew: boolean): Flows {
       return onSteps(s, onNew, (steps) =>
         steps.map((x) => (x.id === a.step ? { ...x, [a.key]: a.value } : x)),
       );
-    case 'flows-off':
-      return setStatus(s, 'off');
+    case 'flows-off': {
+      const on = s.list.some((f) => f.id === s.open && f.status !== 'off');
+      return { ...setStatus(s, 'off'), wasOn: on ? s.open : s.wasOn };
+    }
   }
 }
 

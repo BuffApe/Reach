@@ -1,6 +1,7 @@
 // Topics (C-059): the topics she starts with and adds, one topic with who agreed by name and the ask,
 // the limit on emails per person, and one person's consent by topic. Sample text, in English.
 
+import { gridOf, STARTERS } from './consent-grid.ts';
 import { shortFrom } from './consent-short.ts';
 import {
   agreesTo,
@@ -17,7 +18,7 @@ import { dayAt } from './day-words.ts';
 import { stopped } from './people-now.ts';
 import { one, type Scene, shell, tap, withStates } from './scene-kit.ts';
 import { askFor } from './scenes-flow-parts.ts';
-import { consentRows, gridOf, people, person, priyaId, STARTERS } from './scenes-list.ts';
+import { consentRows, people, person, priyaId } from './scenes-list.ts';
 
 /** The ask as it arrives: from her main line, in her layout, with the footer. */
 const askEmail = (topic: string, about: string) => ({
@@ -125,7 +126,7 @@ const offers = {
     ),
   },
 };
-const mine = {
+export const mine = {
   ...offers,
   title: 'Beta invites',
   editName: 'Beta invites',
@@ -138,7 +139,7 @@ const mine = {
   },
 };
 
-const adding = { ...shell, name: '', about: '', onName: tap, onAbout: tap, onSave: tap };
+export const adding = { ...shell, name: '', about: '', onName: tap, onAbout: tap, onSave: tap };
 const framed = (
   f: 'tablet' | 'desktop',
   key: string,

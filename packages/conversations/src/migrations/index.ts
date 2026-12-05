@@ -9,6 +9,7 @@ import reminders from './0008-reminders.ts';
 import ai from './0009-ai.ts';
 import aiRecord from './0010-ai-record.ts';
 import aiFlags from './0011-ai-flags.ts';
+import sentView from './0012-sent-view.ts';
 
 export default [
   init,
@@ -22,4 +23,5 @@ export default [
   ai,
   aiRecord,
   aiFlags,
+  sentView,
 ];

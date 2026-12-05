@@ -331,13 +331,32 @@ describe('/setup/domain: receive mail here (C-101)', () => {
     expect(screen.getByText(`Mail to ${D} now comes here`)).toBeTruthy();
     expect(screen.getByText('maya@')).toBeTruthy();
     expect(screen.getByText('sam@')).toBeTruthy();
-    expect(screen.getByRole('img', { name: 'Sam Okafor' })).toBeTruthy();
+    // His face where his mail lands, and over his address with the name its mail carries (C-139).
+    expect(screen.getAllByRole('img', { name: 'Sam Okafor' })).toHaveLength(2);
+    expect(screen.getByText(`sam@${D}`)).toBeTruthy();
     expect(screen.getByText('hello@')).toBeTruthy();
     // Another domain's address is not here, and what is nobody's goes back.
     expect(screen.queryByText('x@')).toBeNull();
     expect(screen.getByText('Back to the sender')).toBeTruthy();
     expect(screen.queryByText('Change')).toBeNull();
     expect(screen.getByText('Done')).toBeTruthy();
+  });
+
+  it('draws the business’s mark beside Shared once it has a name, as the sender list does (C-144)', async () => {
+    const { routesOf } = await import('./screens/receive-data.ts');
+    const people = [{ id: 'u2', name: 'Sam Okafor' }];
+    // Only what routesOf reads of a line.
+    const listed = lines as unknown as Parameters<typeof routesOf>[0];
+    const shared = (business?: string) =>
+      routesOf(listed, D, people, 'Shared', 'en', business).find((r) => r.to === 'Shared');
+    expect(shared('Lumen Notes')).toMatchObject({ addresses: 'hello@', mark: 'Lumen Notes' });
+    // With no name yet there is no mark, rather than a wrong one.
+    expect(shared()?.mark).toBeUndefined();
+    // On the page, from the business's own name.
+    await open([domain(receiving({ state: 'ready', checked: true }))], {
+      get_site: { profile: { businessName: 'Lumen Notes' } },
+    });
+    expect(screen.getAllByText('L').length).toBeGreaterThan(0);
   });
 
   it('keeps the provider’s records as the undo after mail comes in', async () => {

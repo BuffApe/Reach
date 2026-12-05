@@ -1,4 +1,5 @@
 import { route, zId } from '@buffcore/contracts';
+import { defaultRules } from '@buffcore/modules/rules';
 import { defineExtension, handle } from '@buffcore/server';
 import { z } from 'zod';
 
@@ -12,6 +13,16 @@ export const welcomeWallet = defineExtension({
   reads: [],
   hosts: [],
   offers: ['reach.get_balance', 'reach.reserve_balance', 'reach.settle_balance'],
+  // As `reach` does (C-135): a flow her product started may meter its sends.
+  contributes: [
+    defaultRules.add(
+      ...['reach.reserve_balance', 'reach.settle_balance'].map((action) => ({
+        action,
+        who: ['machines' as const],
+        do: 'run' as const,
+      })),
+    ),
+  ],
   routes: [
     handle(
       route({
@@ -19,6 +30,7 @@ export const welcomeWallet = defineExtension({
         path: '/v1/ext/reach/balance',
         response: z.object({ balanceCents: z.number(), freeLeft: z.number() }),
         name: 'get_balance',
+        flow: true,
         description: 'Return the balance of the test wallet in cents.',
         closedBecause: 'Test wallet.',
       }),
@@ -48,6 +60,7 @@ export const welcomeWallet = defineExtension({
           }),
         ]),
         name: 'reserve_balance',
+        flow: true,
         description: 'Reserve the cost in the test wallet or report a shortfall.',
         action: { risk: 'low' },
         closedBecause: 'Test wallet.',
@@ -73,6 +86,7 @@ export const welcomeWallet = defineExtension({
         body: z.record(z.string(), z.unknown()),
         response: z.object({ drawnCents: z.number(), balanceCents: z.number() }),
         name: 'settle_balance',
+        flow: true,
         description: 'Acknowledge the settlement of a held send in the test wallet.',
         action: { risk: 'low' },
         closedBecause: 'Test wallet.',

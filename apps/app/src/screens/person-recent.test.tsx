@@ -8,6 +8,7 @@ import { recentFor } from '../../../../prototype/person-recent.ts';
 import en from '../i18n/en.ts';
 import es from '../i18n/es.json' with { type: 'json' };
 import type { Listed, Member } from './inbox-data.ts';
+import { rowTime } from './inbox-words.ts';
 import { PersonView, type PersonViewProps } from './PersonView.tsx';
 import { recentOf } from './person-recent.ts';
 import { type Size, SizeProvider } from './size.tsx';
@@ -100,9 +101,11 @@ describe('A person, lately (PEOPLE-06)', () => {
     expect(got.recent?.rows[0]).toEqual({
       id: 'a',
       words: 'Maya, great progress.',
-      when: 'Nov 20',
+      // Today's at its hour, as the Inbox's row says it (C-144).
+      when: rowTime('en', '2026-11-20T13:02:00Z', NOW),
       holder: { name: 'Maya Torres', team: true },
     });
+    expect(got.recent?.rows[1]?.when).toBe('Nov 19');
     expect(got.recent?.rows[1]?.holder).toBeUndefined();
     // Another year says its year; nobody written to, nothing at all.
     const old = recentOf(t, 'en', [listed('z', '2025-06-02T10:00:00Z', 'Hi')], members, NOW);

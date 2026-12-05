@@ -413,6 +413,8 @@ describe('the first email through BuffCore’s email service', () => {
         subject: drafted.subject,
         text: `${drafted.draft}\n\n${FOOTER}`,
         html: expect.stringContaining(drafted.draft),
+        // Her business's name as the sender's (C-139).
+        fromName: 'Lumen Notes',
         replyTo: her,
         template: 'channels.message',
         // The workspace it is sent for: Amazon SES makes it its own tenant (C-096).

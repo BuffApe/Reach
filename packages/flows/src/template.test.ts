@@ -20,6 +20,7 @@ import contacts from 'contacts-extension';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import templates from './migrations/0008-templates.ts';
+import productData from './migrations/0021-product-data.ts';
 import { deleteFlows, exportFlows } from './privacy.ts';
 import flows from './server.ts';
 import { TemplateEntity, TemplateVersionEntity } from './template-entity.ts';
@@ -202,7 +203,7 @@ interface Version {
   n: number;
   subject: string;
   body: string;
-  fallback: string;
+  fallbacks: Record<string, string>;
   variables: string[];
 }
 interface Template {
@@ -213,6 +214,7 @@ interface Template {
   current: number;
   last: { at: string; count: number } | null;
   usedBy: { id: string; name: string }[];
+  opening: string;
 }
 interface View {
   template: Template;
@@ -334,26 +336,32 @@ describe('templates', () => {
   };
 
   it('makes a template, keeps each save as a version, and goes back to an earlier one', async () => {
-    const made = await make(t, { purpose: 'transactional', name: 'Receipt', fallback: ' ' });
+    const made = await make(t, {
+      purpose: 'transactional',
+      name: 'Receipt',
+      fallbacks: { 'first name': ' ' },
+    });
     expect(made.template).toMatchObject({ purpose: 'transactional', name: 'Receipt', current: 1 });
     expect(made.template.last).toBeNull();
     expect(made.template.usedBy).toEqual([]);
+    expect(made.template.opening).toBe('Hi {first name}, welcome.');
     expect(made.versions).toHaveLength(1);
     expect(made.versions[0]).toMatchObject({
       n: 1,
       variables: ['product', 'first name'],
-      fallback: '',
+      fallbacks: {},
     });
 
+    // Each variable keeps its own word; one for a variable the words don't use is not kept.
     const second = await save(t, made.template.id, {
       subject: 'Your receipt',
       body: 'Hi {first name}, you paid {order total}.',
-      fallback: 'your total',
+      fallbacks: { 'order total': 'your total', 'first name': 'there', plan: 'Pro' },
     });
     expect(second.template.current).toBe(2);
     expect(second.versions.map((v) => v.n)).toEqual([1, 2]);
     expect(second.versions[1]).toMatchObject({
-      fallback: 'your total',
+      fallbacks: { 'first name': 'there', 'order total': 'your total' },
       variables: ['first name', 'order total'],
     });
     // The first stays as it was.
@@ -390,26 +398,34 @@ describe('templates', () => {
     expect(listed.templates.map((x) => x.id)).toContain(made.template.id);
   });
 
-  it('refuses a variable that does not exist, says which in both languages, and answers 404 for a template that is not there', async () => {
+  it('refuses a variable that cannot be one, says which in both languages, and answers 404 for a template that is not there', async () => {
+    // Any name of letters, digits and spaces is a variable (C-135); a dash or a dot is not.
+    const fine = await call(t, 'POST', '/v1/ext/flows/templates', {
+      purpose: 'sales',
+      name: 'Plan',
+      subject: 'Hi',
+      body: 'Hi {nickname}, on {plan 2}',
+    });
+    expect(fine.statusCode, fine.body).toBe(200);
     const bad = await call(t, 'POST', '/v1/ext/flows/templates', {
       purpose: 'sales',
       name: 'Hello',
       subject: 'Hi',
-      body: 'Hi {nickname}',
+      body: 'Hi {nick-name}',
     });
     expect(bad.statusCode).toBe(400);
-    expect(bad.body).toContain('“nickname”');
+    expect(bad.body).toContain('“nick-name”');
     const spanish = await call(
       t,
       'POST',
       '/v1/ext/flows/templates',
-      { purpose: 'sales', name: 'Hola', subject: 'Hi', body: 'Hi {nickname}' },
+      { purpose: 'sales', name: 'Hola', subject: 'Hi', body: 'Hi {nick-name}' },
       'es',
     );
     expect(spanish.body).toContain('No existe una variable');
     const made = await make(t);
     const worse = await call(t, 'POST', `/v1/ext/flows/templates/${made.template.id}/versions`, {
-      subject: '{nope}',
+      subject: '{no.pe}',
       body: 'Hi',
     });
     expect(worse.statusCode).toBe(400);
@@ -495,7 +511,7 @@ describe('templates', () => {
     await save(t, made.template.id, {
       subject: 'Reset your password',
       body: 'Hi {first name}, use this link: {reset link}',
-      fallback: 'the link on the page',
+      fallbacks: { 'reset link': 'the link on the page' },
     });
     const filled = await goes(
       t,
@@ -697,7 +713,7 @@ describe('templates', () => {
     await save(t, made.template.id, {
       subject: 'Hello',
       body: 'Hi {first name}.',
-      fallback: 'there',
+      fallbacks: { 'first name': 'there' },
     });
     const filled = await goes(t, { template: made.template.id, contentType: 'receipt' }, nameless);
     expect(filled.run.state).toBe('done');
@@ -735,12 +751,11 @@ describe('templates', () => {
       name: 'Receipt',
       subject: 'Saved',
       body: 'Saved words',
-      fallback: 'x',
     });
     for (const [words, subject, body] of [
       [{ subject: 'Edited' }, 'Test: Edited', 'Saved words'],
-      [{ body: 'Edited {plan name}' }, 'Test: Saved', 'Edited x'],
-      [{ fallback: 'none' }, 'Test: Saved', 'Saved words'],
+      [{ body: 'Edited {plan name}', fallbacks: { 'plan name': 'x' } }, 'Test: Saved', 'Edited x'],
+      [{ fallbacks: { 'plan name': 'none' } }, 'Test: Saved', 'Saved words'],
     ] as const) {
       sent.length = 0;
       await ok(t, 'POST', `/v1/ext/flows/templates/${made.template.id}/test`, words);
@@ -825,8 +840,8 @@ describe('templates', () => {
     // The table refuses a version number twice, and the migration takes the tables down and brings them back.
     await expect(
       em.execute(
-        `insert into flows_template_version (id, account_id, template_id, number, subject, body, variables, fallback, at)
-         values (gen_random_uuid(), ?, ?, 1, '', 'x', '[]', '', now())`,
+        `insert into flows_template_version (id, account_id, template_id, number, subject, body, variables, fallbacks, at)
+         values (gen_random_uuid(), ?, ?, 1, '', 'x', '[]', '{}', now())`,
         [stored.accountId, stored.id],
       ),
     ).rejects.toThrow();
@@ -836,10 +851,38 @@ describe('templates', () => {
           `select table_name from information_schema.tables where table_name like 'flows\\_template%' order by table_name`,
         )
       ).map((row) => row.table_name);
+    // C-135's migration goes down to one word per version and back to one per variable it uses.
+    const named = await make(t, {
+      name: 'One word',
+      subject: 'Hi',
+      body: 'Hi {first name}',
+      fallbacks: { 'first name': 'there' },
+    });
+    const kept = async (column: string) =>
+      (
+        await em.execute<Record<string, unknown>[]>(
+          `select ${column} as kept from flows_template_version where template_id = ?`,
+          [named.template.id],
+        )
+      )[0]?.kept;
+    await em.execute(productData.down);
+    expect(await kept('fallback')).toBe('there');
+    await em.execute(productData.up);
+    expect(await kept('fallbacks')).toEqual({ 'first name': 'there' });
+    // The one word's column stays for the release before (a deploy's migrations only add), and the
+    // release before writes a version without naming the new column.
+    expect(await kept('fallback')).toBe('there');
+    await em.execute(
+      `insert into flows_template_version (id, account_id, template_id, number, subject, body, variables, fallback, at)
+       values (gen_random_uuid(), ?, ?, 99, '', 'Old release', '[]', '', now())`,
+      [stored.accountId, stored.id],
+    );
+    await em.execute(productData.down);
     expect(await tables()).toEqual(['flows_template', 'flows_template_version']);
     await em.execute(templates.down);
     expect(await tables()).toEqual([]);
     await em.execute(templates.up);
+    await em.execute(productData.up);
     expect(await tables()).toEqual(['flows_template', 'flows_template_version']);
     // Deleting the account deletes its templates.
     await deleteFlows(ctx, { accountId: stored.accountId } as never);

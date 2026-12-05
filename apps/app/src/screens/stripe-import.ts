@@ -1,5 +1,5 @@
 import { useShell } from '@buffcore/app-shell';
-import { useLocale } from '@buffcore/i18n/react';
+import { useLocale, useT } from '@buffcore/i18n/react';
 import { useAction, useRoute } from '@buffcore/sdk/react';
 import {
   beginStripe,
@@ -9,11 +9,13 @@ import {
   stopStripe,
 } from 'contacts-extension/contract';
 import { useLocalSearchParams } from 'expo-router';
+import { listFlows } from 'flows-extension/contract';
 import { useEffect, useRef, useState } from 'react';
 import { whenShort } from './inbox-words.ts';
 import { openPage } from './open-page.ts';
 import type { Load } from './PageFrame.tsx';
 import type { StripeViewProps } from './StripeView.tsx';
+import { paymentsOf } from './stripe-payments.ts';
 
 /** Where the page stands beyond what the server says: on her way, back with an answer, or just disconnected. */
 type Phase = 'idle' | 'opening' | 'declined' | 'failed' | 'found' | 'disconnected';
@@ -30,6 +32,7 @@ const loadOf = (pending: boolean, failed: boolean): Load =>
 export function useStripeImport(
   openReview: (importId: string) => void,
 ): Omit<StripeViewProps, 'onBack' | 'onClose'> {
+  const t = useT();
   const { locale } = useLocale();
   const { api } = useShell();
   const back = useLocalSearchParams<{ code?: string; state?: string; error?: string }>();
@@ -80,6 +83,36 @@ export function useStripeImport(
   const connection = stripe.data?.connection;
   const status: NonNullable<StripeViewProps['status']> =
     phase === 'idle' ? (connection ? 'connected' : 'connect') : phase;
+  const payments = stripe.data?.payments;
+  const flows = useRoute(api, listFlows, {}, { enabled: Boolean(payments) });
+
+  /** Open Stripe's own page, to connect. */
+  const connect = () => {
+    if (begin.isPending || phase === 'opening') return;
+    setPhase('opening');
+    begin.mutate(
+      { body: {} },
+      {
+        onSuccess: (answer) => {
+          if (answer.status === 'started' && answer.url) return openPage(answer.url);
+          // Already connected: nothing to open. Anything else, Stripe cannot be reached from here.
+          setPhase(answer.status === 'connected' ? 'idle' : 'failed');
+        },
+        onError: () => setPhase('failed'),
+      },
+    );
+  };
+  /** A connection Stripe won't list payments for (C-136): let it go, then connect again; her people stay. */
+  const reconnect = () => {
+    if (stop.isPending) return;
+    stop.mutate(
+      {},
+      {
+        onSuccess: (answer) => (answer.status === 'failed' ? setProblem(true) : connect()),
+        onError: () => setProblem(true),
+      },
+    );
+  };
   // Short, as the inbox says a time (START-23): today's is the hour, never the year and "AM" alone.
   const when = connection?.readAt ? whenShort(locale, connection.readAt, Date.now()) : undefined;
 
@@ -99,21 +132,18 @@ export function useStripeImport(
       stop.reset();
       if (stripe.isError) void stripe.refetch();
     },
-    onConnect: () => {
-      if (begin.isPending || phase === 'opening') return;
-      setPhase('opening');
-      begin.mutate(
-        { body: {} },
-        {
-          onSuccess: (answer) => {
-            if (answer.status === 'started' && answer.url) return openPage(answer.url);
-            // Already connected: nothing to open. Anything else, Stripe cannot be reached from here.
-            setPhase(answer.status === 'connected' ? 'idle' : 'failed');
-          },
-          onError: () => setPhase('failed'),
-        },
-      );
-    },
+    onConnect: connect,
+    // Payments start her flows (C-136), once she is connected.
+    ...(payments && status === 'connected'
+      ? {
+          payments: paymentsOf(
+            { t, locale, now: Date.now() },
+            payments,
+            flows.data?.items ?? [],
+            reconnect,
+          ),
+        }
+      : {}),
     onReview: () => found && openReview(found.id),
     onRead: () => {
       if (read.isPending) return;

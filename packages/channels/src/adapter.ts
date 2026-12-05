@@ -5,9 +5,9 @@ import type { Capability, ConsentKind, LineKind, Reported } from './vocabulary.t
 
 /**
  * What a send carries to a provider. `footer` is the host's line, when it set one. `fromName` is the
- * name the mail should show beside the line's address (BuffCore's `sendMail` has no place for it
- * until it takes a display name per mail), and `replyTo` where a reply goes instead of the line.
- * `inReplyTo` and `references` (oldest first) are the Message-IDs of the conversation it continues.
+ * name the mail shows beside its address (C-139), and `replyTo` where a reply goes instead of the
+ * line. `unsubscribe` is a marketing or update email's one-click address (RFC 8058). `inReplyTo` and
+ * `references` (oldest first) are the Message-IDs of the conversation it continues.
  */
 export interface Outgoing {
   to: string;
@@ -17,6 +17,7 @@ export interface Outgoing {
   fromName: string | null;
   layoutStyle?: 'plain' | 'bold' | 'soft';
   deliveryRef?: string;
+  unsubscribe?: string;
   replyTo: string | null;
   inReplyTo: string | null;
   references: readonly string[];

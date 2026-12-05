@@ -1,10 +1,11 @@
 import { useT } from '@buffcore/i18n/react';
 import { Button, TextField } from '@buffcore/ui';
+import { WritingField } from '../../../../design/components/WritingField.tsx';
 import { type Load, PageFrame } from './PageFrame.tsx';
 
 export interface TopicAddViewProps {
   name: string;
-  /** The one line people read under the name on the preference page. */
+  /** A sentence people read under the name on the preference page. */
   about: string;
   /** She already has a topic with this name. */
   taken?: boolean;
@@ -17,11 +18,15 @@ export interface TopicAddViewProps {
   onSave: () => void;
 }
 
-/** Add a topic (C-059): a name in her words and one line for her people. Nobody has agreed to it yet. */
+/**
+ * Add a topic (C-059): a name in her words and a sentence for her people, kept above the keyboard
+ * while she writes it (C-134). Nobody has agreed to it yet.
+ */
 export function TopicAddView(p: TopicAddViewProps) {
   const t = useT();
   return (
     <PageFrame
+      writing
       title={t('app.topics.add')}
       intro={t('app.topics.addBody')}
       onBack={p.onBack}
@@ -46,7 +51,7 @@ export function TopicAddView(p: TopicAddViewProps) {
         placeholder={t('app.topics.namePlaceholder')}
         help={p.taken ? t('app.topics.taken') : t('app.topics.nameHelp')}
       />
-      <TextField
+      <WritingField
         label={t('app.topics.about')}
         value={p.about}
         onChange={p.onAbout}

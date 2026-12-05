@@ -22,7 +22,7 @@ export default function Flow() {
         onTemplates: () => router.push('/flows/templates'),
       }}
       onBack={() => (router.canGoBack() ? router.back() : router.replace('/flows'))}
-      onSource={() => router.push('/people/sources')}
+      onSource={() => router.push(view.sourcePath ?? '/people/sources')}
       onPlaybook={() => router.push(`/flows/playbooks/${view.managed ?? 'welcome'}`)}
       onPeople={() => router.push(`/flows/${id}/people`)}
     />

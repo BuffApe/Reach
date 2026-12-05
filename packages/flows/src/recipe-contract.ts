@@ -1,6 +1,6 @@
 import { route, zId } from '@buffcore/contracts';
 import { z } from 'zod';
-import { flowRow, stepInput } from './flow-contract.ts';
+import { flowRow, stepInput, stopRules } from './flow-contract.ts';
 import { MAX_STEPS } from './flow-vocabulary.ts';
 import { MAX_SENTENCE, STARTERS } from './recipe-vocabulary.ts';
 import { triggerInput } from './trigger-settings.ts';
@@ -19,6 +19,10 @@ export const flowCounts = z.object({
   held: z.number().int().nonnegative(),
   /** Emails and texts its send steps sent. */
   sent: z.number().int().nonnegative(),
+  /** Runs a reply stopped (C-138). */
+  replied: z.number().int().nonnegative(),
+  /** Runs another stop rule ended early: her product's event, unsubscribing, or a Decide after a wait. */
+  stopped: z.number().int().nonnegative(),
 });
 
 /** A flow and its counts. */
@@ -54,16 +58,38 @@ export const getFlowPeople = route({
   params: z.object({ id: zId }),
   response: z.object({
     /** Those in it now, latest first: where each is, and when the next step goes if it waits for a time. */
-    inIt: z.array(flowPerson.extend({ held: z.boolean(), nextAt: z.iso.datetime().nullable() })),
+    inIt: z.array(
+      flowPerson.extend({
+        held: z.boolean(),
+        /**
+         * The value a held send waits for, its template's variable by name ("plan name"), when that is
+         * what holds it (C-144); null when something else holds it or it isn't held.
+         */
+        heldFor: z.string().nullable(),
+        nextAt: z.iso.datetime().nullable(),
+        /** Their own time zone (C-138), for when the next step goes in their time; none without contacts. */
+        zone: z.string().nullable(),
+      }),
+    ),
     /** Those who reached its last step, latest first. */
     finished: z.array(flowPerson),
     /** How many more finished than are listed. */
     finishedMore: z.number().int().nonnegative(),
+    /** Those a reply stopped it for (C-138), latest first, with when. */
+    replied: z.array(flowPerson.extend({ at: z.iso.datetime() })),
+    /** Those another stop rule took out early, latest first: why, the event it names, and when. */
+    stopped: z.array(
+      flowPerson.extend({
+        why: z.enum(['event', 'unsubscribed', 'waited']),
+        event: z.string().nullable(),
+        at: z.iso.datetime(),
+      }),
+    ),
   }),
   name: 'get_flow_people',
   audit: 'sensitive-read',
   description:
-    'Who is in a flow and who finished it, by name (from contacts, the latest few of each), with where each one is and when the next step goes. Use it for the screen of who is in a flow. Answers 404 for a flow that is not this workspace’s.',
+    'Who is in a flow, who finished it, and who it stopped for early and why (they replied, her product said they did one of its stop events, they unsubscribed, or they did what a wait waited for), by name (from contacts, the latest few of each), with where each one is and when the next step goes. Use it for the screen of who is in a flow. Answers 404 for a flow that is not this workspace’s.',
   carries: ['contact'],
   closedBecause: CLOSED,
 });
@@ -85,6 +111,19 @@ export const updateFlow = route({
   action: { risk: 'low' },
   description:
     'Change a flow’s name, what starts it, or its steps (the whole list, in the order wanted, which replaces the steps it has). It keeps its state: a flow that is on keeps going with the new steps, and a run goes on from the place it is at. Answers 404 for a flow that is not this workspace’s.',
+  closedBecause: CLOSED,
+});
+
+export const setFlowStops = route({
+  method: 'PUT',
+  path: '/v1/ext/flows/flows/:id/stops',
+  params: z.object({ id: zId }),
+  body: stopRules,
+  response: z.object({ flow: flowWithCounts }),
+  name: 'set_flow_stops',
+  action: { risk: 'low' },
+  description:
+    'Change when a flow stops for someone (C-138): when they reply (on or off), and which of her product’s events stop it (up to 10, by name). They unsubscribe always stops it. It can change while the flow is on, a playbook’s flow too, and reaches the people in it from their next step; it never asks for the flow to be turned on again. Answers 404 for a flow that is not this workspace’s.',
   closedBecause: CLOSED,
 });
 

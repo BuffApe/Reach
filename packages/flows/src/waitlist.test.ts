@@ -19,6 +19,7 @@ import {
   type WaitlistEntry,
   WaitlistEntryEntity,
 } from './waitlist-entity.ts';
+import { recordJoined } from './waitlist-joined.ts';
 import { waitlistLine, waitlistMailJob } from './waitlist-mail.ts';
 import { changeVisit, listBySlug, readPublic, signUp } from './waitlist-public.ts';
 import { INVITE_MS } from './waitlist-rank.ts';
@@ -83,6 +84,8 @@ function entry(fields: Partial<WaitlistEntry> = {}): WaitlistEntry {
     inviteToken: null,
     invitedAt: null,
     contactId: null,
+    firstName: '',
+    personId: null,
     ...fields,
   };
 }
@@ -127,6 +130,9 @@ function fixture() {
     canCreateContact: true,
     canSettle: true,
     lines: [line],
+    upserted: [] as unknown[],
+    upsertError: null as Error | null,
+    started: [] as unknown[],
     send: vi.fn(
       async (_body: unknown): ReturnType<typeof useAction> => ({
         done: { message: { id: 'email' } },
@@ -209,7 +215,14 @@ function fixture() {
       case 'contacts.find':
         return state.canLookUpContact ? { done: { forgotten: state.forgotten } } : missing;
       case 'contacts.upsert':
-        return state.canCreateContact ? { done: { person: { id: 'contact' } } } : missing;
+        if (state.upsertError) throw state.upsertError;
+        state.upserted.push(input?.body);
+        return state.canCreateContact
+          ? { done: { person: { id: 'contact' }, created: true } }
+          : missing;
+      case 'contacts.record_start':
+        state.started.push(input?.body);
+        return { done: { kept: true } };
       case 'reach.get_site':
         return state.site ? { done: { profile: state.profile } } : missing;
       case 'reach.get_balance':
@@ -319,6 +332,96 @@ describe('waitlist visitors', () => {
       position: null,
     });
     expect(rows).toHaveLength(0);
+  });
+
+  it('makes a person and records waitlist_joined only on confirm, with who referred them by first name (C-136)', async () => {
+    const { ctx, list, rows, state } = fixture();
+    const ana = entry({ firstName: 'Ana', confirmedAt: new Date(), position: 1 });
+    rows.push(ana);
+    await signUp(ctx, list, {
+      email: 'priya@example.test',
+      firstName: '  Priya \n ',
+      ref: ana.referral,
+    });
+    const priya = rows.find((row) => row.email === 'priya@example.test');
+    if (!priya) throw new Error('Missing sign-up');
+    // Her first name is kept on one line; nothing is recorded before she confirms.
+    expect(priya.firstName).toBe('Priya');
+    expect(state.started).toEqual([]);
+    await changeVisit(ctx, list, priya.confirmation, 'confirm');
+    expect(state.upserted).toContainEqual({
+      email: 'priya@example.test',
+      name: 'Priya',
+      origin: { source: 'waitlist', detail: 'Lumen for Teams' },
+    });
+    expect(priya.personId).toBe('contact');
+    expect(state.started).toEqual([
+      {
+        name: 'waitlist_joined',
+        origin: 'waitlist',
+        source: list.id,
+        ref: `waitlist:${priya.id}`,
+        personId: 'contact',
+        created: true,
+        properties: { position: priya.position, waitlist: 'Lumen for Teams', referred_by: 'Ana' },
+      },
+    ]);
+    // Confirming again records nothing more.
+    await changeVisit(ctx, list, priya.confirmation, 'confirm');
+    expect(state.started).toHaveLength(1);
+  });
+
+  it('keeps her place when People can’t add her, and records nothing', async () => {
+    const { ctx, list, rows, state } = fixture();
+    state.canCreateContact = false;
+    await signUp(ctx, list, { email: 'visitor@example.test' });
+    const [row] = rows;
+    if (!row) throw new Error('Missing sign-up');
+    await expect(changeVisit(ctx, list, row.confirmation, 'confirm')).resolves.toMatchObject({
+      state: 'confirmed',
+    });
+    expect(row.personId).toBeNull();
+    expect(state.started).toEqual([]);
+  });
+
+  it('keeps the place of an address People refuses, and never hides an unexpected failure', async () => {
+    const { ctx, list, rows, state } = fixture();
+    // A referrer who gave no first name is not named.
+    const quiet = entry({ confirmedAt: new Date(), position: 1 });
+    rows.push(quiet);
+    await signUp(ctx, list, { email: 'forgotten@example.test', ref: quiet.referral });
+    const forgotten = rows.find((row) => row.email === 'forgotten@example.test');
+    if (!forgotten) throw new Error('Missing sign-up');
+    state.upsertError = new AppError('conflict');
+    await expect(changeVisit(ctx, list, forgotten.confirmation, 'confirm')).resolves.toMatchObject({
+      state: 'confirmed',
+    });
+    expect(state.started).toEqual([]);
+    state.upsertError = null;
+    const again = entry({ confirmedAt: new Date(), position: 2, referrerId: quiet.id });
+    rows.push(again);
+    await recordJoined(ctx, list, again);
+    expect(state.started.at(-1)).toMatchObject({
+      properties: { position: 2, waitlist: 'Lumen for Teams' },
+    });
+    expect((state.started.at(-1) as { properties: object }).properties).not.toHaveProperty(
+      'referred_by',
+    );
+    state.upsertError = new Error('database gone');
+    await expect(recordJoined(ctx, list, again)).rejects.toThrow('database gone');
+  });
+
+  it('keeps her place and records nothing in a workspace with no owner', async () => {
+    const { ctx, list, rows, state } = fixture();
+    vi.mocked(accountMembers).mockResolvedValue([]);
+    await signUp(ctx, list, { email: 'visitor@example.test' });
+    const [row] = rows;
+    if (!row) throw new Error('Missing sign-up');
+    await expect(changeVisit(ctx, list, row.confirmation, 'confirm')).resolves.toMatchObject({
+      state: 'confirmed',
+    });
+    expect(state.upserted).toEqual([]);
+    expect(state.started).toEqual([]);
   });
 
   it('refuses both new names and unconfirmed links when closed or full, and retains existing places', async () => {
@@ -517,6 +620,18 @@ describe('waitlist mail', () => {
       else expect(row.mailPending).toBe(false);
     },
   );
+
+  it('greets them by the first name they gave, else “there” (C-136)', async () => {
+    const { ctx, rows, state } = fixture();
+    const named = entry({ mailPending: true, firstName: 'Priya' });
+    const plain = entry({ mailPending: true, email: 'other@example.test' });
+    rows.push(named, plain);
+    await run(ctx, named);
+    await run(ctx, plain);
+    const bodies = state.send.mock.calls.map(([body]) => (body as { body: string }).body);
+    expect(bodies[0]).toContain('Hi Priya,\n\n');
+    expect(bodies[1]).toContain('Hi there,\n\n');
+  });
 
   it('ignores stale and deleted work, and waits safely when a workspace has no owner', async () => {
     const { ctx, rows, state } = fixture();

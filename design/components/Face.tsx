@@ -3,6 +3,7 @@ import { type ElementType, useEffect, useRef } from 'react';
 import { Image, View } from 'react-native';
 import Svg, * as svg from 'react-native-svg';
 import { StyleSheet } from 'react-native-unistyles';
+import { Mark } from '../parts/Mark.tsx';
 
 /**
  * The initials are SVG text, the one text a product color (`face-*-ink`) can fill: `@buffcore/ui`'s
@@ -26,6 +27,11 @@ export interface FacePerson {
   photo?: string;
   /** One of the team: a solid face with white initials. Everyone else is a soft tint. */
   team?: boolean;
+  /**
+   * The business itself, not a person (its shared addresses, what her product sent): the
+   * workspace's mark in the face's place, its first letter on ink (DESIGN, the Mark, C-144).
+   */
+  mark?: boolean;
 }
 
 /** The ground a face sits on: its presence dot and badge are ringed in it. */
@@ -93,7 +99,10 @@ function useData() {
   return ref;
 }
 
-/** Initials in a circle on the person's hue, or their photo; with an optional dot and badge. */
+/**
+ * Initials in a circle on the person's hue, or their photo, or the workspace's mark for the
+ * business; with an optional dot and badge.
+ */
 export function Face({
   size = 32,
   presence = false,
@@ -104,7 +113,7 @@ export function Face({
   const data = useData();
   return (
     <View ref={data} role="img" aria-label={who.name} style={styles.box(size)}>
-      <Disc who={who} size={size} />
+      {who.mark ? <Mark name={who.name} size={size} /> : <Disc who={who} size={size} />}
       {presence ? <View style={styles.presence(ring)} /> : null}
       {badge ? (
         <View style={styles.badge(ring)}>

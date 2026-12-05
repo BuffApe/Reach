@@ -1,4 +1,5 @@
 import type { StripeCustomer, StripeProvider } from './stripe.ts';
+import { simRead } from './stripe-sim-events.ts';
 
 /**
  * The customers the simulator serves: made up, never real. Two have no email, two are new to the list
@@ -44,4 +45,5 @@ export const simulator: StripeProvider = {
     return { paying: 30 + growth, revenueCents: 90000 + growth * 3000 };
   },
   revoke: async () => true,
+  read: async (_ctx, token, path) => (token === SIM_ACCOUNT.token ? simRead(path) : null),
 };

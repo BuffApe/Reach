@@ -22,7 +22,7 @@ export default {
   'flows.playbook.welcome.step.mail-1.detail': 'Right away',
   'flows.playbook.welcome.step.mail-1.body':
     "Hi '{first name}', welcome to {business}. Try one thing you signed up to do today.\n\nIf you get stuck, reply and tell me where.",
-  'flows.playbook.welcome.step.wait-1': 'Wait two days',
+  'flows.playbook.welcome.step.wait-1': 'Then, 2 days later',
   'flows.playbook.welcome.step.opened': 'Only those who open them',
   'flows.playbook.welcome.step.opened.detail':
     'Who hasn’t opened the last one is counted, and gets no more',
@@ -30,7 +30,7 @@ export default {
   'flows.playbook.welcome.step.mail-2.detail': 'On day two',
   'flows.playbook.welcome.step.mail-2.body':
     "Hi '{first name}',\n\nTry using {business} for one small task you do often. If you’d like help getting started, reply and tell me what you’re trying to do.",
-  'flows.playbook.welcome.step.wait-2': 'Wait five days',
+  'flows.playbook.welcome.step.wait-2': 'Then, 5 days later',
   'flows.playbook.welcome.step.mail-3': 'Send “Your first week with {business}”',
   'flows.playbook.welcome.step.mail-3.detail': 'On day seven',
   'flows.playbook.welcome.step.mail-3.body':

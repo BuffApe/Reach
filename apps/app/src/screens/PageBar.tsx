@@ -30,9 +30,10 @@ export interface PageBarProps {
 }
 
 /**
- * The bar over a pushed screen or a task (polish PC-04), 44 px with no hairline. A pushed screen's
- * sits on the canvas: back at the start, then the list's name when it has one. A task's sits on the
- * panel with a soft edge: Close at the start and its name in the middle, as look C's tasks are. On a
+ * The bar over a pushed screen or a task (polish PC-04), with no hairline. A pushed screen's sits
+ * on the canvas, as tall as BuffCore's top bar so back stays where a thread's is: back at the start,
+ * then the list's name when it has one. A task's is 44 px. A task's sits on the panel with a soft
+ * edge: Close at the start and its name in the middle, as look C's tasks are. On a
  * computer its start lines up with the page's column, never the window's.
  */
 export function PageBar(p: PageBarProps) {
@@ -55,7 +56,7 @@ export function PageBar(p: PageBarProps) {
   ) : null;
   return (
     <View style={styles.bar(Boolean(p.task), Boolean(p.flat))}>
-      <View style={styles.row(p.width ?? 'narrow')}>
+      <View style={styles.row(p.width ?? 'narrow', Boolean(p.task))}>
         {p.task ? (
           <>
             <View style={styles.side}>{start}</View>
@@ -81,7 +82,20 @@ export function PageBar(p: PageBarProps) {
   );
 }
 
+/**
+ * A pushed screen's page, under its bar: it starts at the bar's edge, so there is as much room
+ * under the bar's words as over them. BuffCore's Page opens with
+ * `space-8` over its first block (frame.d.ts, comfortable); `gap` is the Page's own, kept here.
+ */
+export function UnderBar({ gap, children }: { gap: 'space-4' | 'space-6'; children: ReactNode }) {
+  return <View style={styles.under(gap)}>{children}</View>;
+}
+
 const styles = StyleSheet.create((theme) => ({
+  under: (gap: 'space-4' | 'space-6') => ({
+    marginTop: -theme.space['space-8'],
+    gap: theme.space[gap],
+  }),
   /**
    * A task's bar is the panel with a soft edge under it; a pushed one is the canvas itself. In a
    * sheet it is the sheet's own surface, so it never draws a band of its own (dark mode raises it).
@@ -99,14 +113,14 @@ const styles = StyleSheet.create((theme) => ({
    * On a computer the row is the page's column and a little more, so back's chevron starts where
    * the content does (its glyph sits inside a 44 px tap area).
    */
-  row: (width: 'narrow' | 'reading') => ({
+  row: (width: 'narrow' | 'reading', task: boolean) => ({
     flexDirection: 'row' as const,
     alignItems: 'center' as const,
     gap: theme.space['space-1'],
     width: '100%' as const,
     maxWidth:
       (width === 'reading' ? theme.size['width-page'] : NARROW) + 2 * theme.space['space-3'],
-    minHeight: theme.size.target,
+    minHeight: task ? theme.size.target : theme.size['height-top-bar'],
     alignSelf: 'center' as const,
   }),
   side: { width: theme.size.target, alignItems: 'flex-start' as const },

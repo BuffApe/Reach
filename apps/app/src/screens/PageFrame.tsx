@@ -3,11 +3,12 @@ import { ActionBar, AppFrame, Button, Page, Sheet } from '@buffcore/ui';
 import { type ReactNode, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
+import { KeyboardSafe } from '../../../../design/components/KeyboardSafe.tsx';
 import { reachRadius } from '../../../../design/reach-tokens.ts';
 import { LeaveSheet } from './LeaveSheet.tsx';
 import { LoadState } from './LoadState.tsx';
 import { NetLine } from './NetBanner.tsx';
-import { PageBar } from './PageBar.tsx';
+import { PageBar, UnderBar } from './PageBar.tsx';
 import { PageHead } from './PageHead.tsx';
 import { useSize } from './size.tsx';
 import { useTaskCoversTabs } from './task-tabs.tsx';
@@ -53,6 +54,8 @@ export interface PageFrameProps {
   overlay?: ReactNode;
   /** A pushed list read across the pane on a computer (the AI's record): the page's reading width. */
   width?: 'narrow' | 'reading';
+  /** A page she writes on (an update's draft, a template): her field stays above the keyboard. */
+  writing?: boolean;
   children: ReactNode;
 }
 
@@ -209,7 +212,7 @@ function TaskSheet({ p, parts, close }: { p: PageFrameProps; parts: Parts; close
  */
 function Framed({ p, parts, phone }: { p: PageFrameProps; parts: Parts; phone: boolean }) {
   const actions = (p.load ?? 'ready') === 'ready' && (p.primary || parts.secondary);
-  return (
+  const frame = (
     <AppFrame
       topBar={parts.bar}
       actionBar={
@@ -223,7 +226,14 @@ function Framed({ p, parts, phone }: { p: PageFrameProps; parts: Parts; phone: b
       }
     >
       <Page width={p.width ?? 'narrow'}>
-        <Body p={p} head={parts.head} />
+        {/* A section's top has no bar; a task's is the panel's: both keep BuffCore's room. */}
+        {p.top || p.onClose ? (
+          <Body p={p} head={parts.head} />
+        ) : (
+          <UnderBar gap="space-6">
+            <Body p={p} head={parts.head} />
+          </UnderBar>
+        )}
         {actions && !phone ? (
           <View style={styles.foot}>
             <View style={styles.secondary}>{parts.secondary}</View>
@@ -233,6 +243,7 @@ function Framed({ p, parts, phone }: { p: PageFrameProps; parts: Parts; phone: b
       </Page>
     </AppFrame>
   );
+  return p.writing ? <KeyboardSafe>{frame}</KeyboardSafe> : frame;
 }
 
 const styles = StyleSheet.create((theme, rt) => ({

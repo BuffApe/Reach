@@ -129,8 +129,8 @@ const written: Omit<TemplateRec, 'last'>[] = [
     name: 'Password reset',
     line: 'support@lumennotes.example',
     trigger: 'api',
-    // Her product has not connected resets yet, so none has gone.
-    link: { connected: false },
+    // Her product has its key, and has not asked for a reset yet (C-137): none has gone.
+    link: { connected: true },
     versions: [
       v(
         1,

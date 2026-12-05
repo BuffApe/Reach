@@ -8,6 +8,6 @@ export default defineConfig({
     hookTimeout: 60_000,
     testTimeout: 60_000,
     // Floors: set from the first run's numbers; when coverage rises, raise them in the same commit.
-    coverage: coverage({ lines: 99, branches: 96, functions: 99, statements: 99 }),
+    coverage: coverage({ lines: 100, branches: 96, functions: 100, statements: 99 }),
   },
 });

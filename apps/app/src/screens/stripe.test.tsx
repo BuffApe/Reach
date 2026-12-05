@@ -46,7 +46,7 @@ describe('StripeView, her real account (C-110)', () => {
     show(<StripeView {...base} onConnect={onConnect} />);
     expect(screen.getByText('What Reach reads')).toBeTruthy();
     expect(screen.getByText("Each customer's name and email")).toBeTruthy();
-    expect(screen.getByText('Payments, amounts and cards')).toBeTruthy();
+    expect(screen.getByText('Cards, and moving money')).toBeTruthy();
     expect(screen.getByText('Reading sends nobody a message and costs nothing.')).toBeTruthy();
     tap('Connect Stripe');
     expect(onConnect).toHaveBeenCalledOnce();

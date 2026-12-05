@@ -8,5 +8,22 @@ import notSpam from './0007-not-spam.ts';
 import kind from './0008-kind.ts';
 import stripe from './0009-stripe.ts';
 import forget from './0010-forget.ts';
+import eventFacts from './0011-event-facts.ts';
+import startEvents from './0012-start-events.ts';
+import keyCreator from './0013-key-creator.ts';
 
-export default [init, consent, importing, events, topics, links, notSpam, kind, stripe, forget];
+export default [
+  init,
+  consent,
+  importing,
+  events,
+  topics,
+  links,
+  notSpam,
+  kind,
+  stripe,
+  forget,
+  eventFacts,
+  startEvents,
+  keyCreator,
+];

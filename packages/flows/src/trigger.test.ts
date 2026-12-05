@@ -19,6 +19,7 @@ import { runKind } from './flow-kinds.ts';
 import flowTriggers from './migrations/0006-flow-triggers.ts';
 import { clockIn } from './quiet.ts';
 import flows from './server.ts';
+import { takeNow } from './test/product-flows.ts';
 
 const NOBODY = '01928c6e-0000-7000-8000-00000000dead';
 
@@ -133,7 +134,7 @@ describe('what starts a flow', () => {
       `update buffcore_jobs set run_at = now() where name = 'flows.run' and payload::jsonb->>'run' = ?`,
       [runId],
     );
-    await drainJobs(t.app);
+    await takeNow(t.app);
   };
   let n = 0;
   const email = () => {
@@ -147,7 +148,7 @@ describe('what starts a flow', () => {
       expect(flow.trigger).toEqual({ kind: 'event', event: 'signed_up' });
       const who = email();
       expect((await sends(who, 'signed_up')).statusCode).toBe(200);
-      await drainJobs(t.app);
+      await takeNow(t.app);
       const [run, ...more] = await runsOf(flow.id);
       expect(more).toHaveLength(0);
       expect(run?.subject_id).toBe(await personId(who));
@@ -163,11 +164,11 @@ describe('what starts a flow', () => {
       // A product that sends it again (a retry) gives the same name, person and time.
       expect((await sends(who, 'order_paid', { at })).statusCode).toBe(200);
       expect((await sends(who, 'order_paid', { at })).statusCode).toBe(200);
-      await drainJobs(t.app);
+      await takeNow(t.app);
       expect(await runsOf(flow.id)).toHaveLength(1);
       // The same name at another time is another event.
       expect((await sends(who, 'order_paid', { at: '2026-11-02T10:00:00Z' })).statusCode).toBe(200);
-      await drainJobs(t.app);
+      await takeNow(t.app);
       expect(await runsOf(flow.id)).toHaveLength(2);
     });
 
@@ -178,7 +179,7 @@ describe('what starts a flow', () => {
       const other = await flowOn([decide], { kind: 'event', event: 'trial_started' });
       const manual = await flowOn([decide], { kind: 'manual' });
       await sends(email(), 'trial_ended');
-      await drainJobs(t.app);
+      await takeNow(t.app);
       expect(await runsOf(wanted.id)).toHaveLength(1);
       for (const flow of [draft, paused, other, manual]) {
         expect(await runsOf(flow.id), flow.trigger.kind).toHaveLength(0);
@@ -189,38 +190,32 @@ describe('what starts a flow', () => {
       const first = await flowOn([decide], { kind: 'event', event: 'invited' });
       const second = await flowOn([decide], { kind: 'event', event: 'invited' });
       await sends(email(), 'invited');
-      await drainJobs(t.app);
+      await takeNow(t.app);
       expect(await runsOf(first.id)).toHaveLength(1);
       expect(await runsOf(second.id)).toHaveLength(1);
     });
 
-    it('skips a step that must ask another package, and says so, for a run no one is signed in for', async () => {
+    it('asks another package as the flow, for a run no one is signed in for', async () => {
       // An event comes from the business's product with only its key: no member is behind the run, so
-      // `contacts` refuses its calls. The step is skipped and the run goes on, instead of failing for ever.
+      // the worker runs it as the flow that was turned on (C-135), and `contacts` answers it.
       const tagged = {
         kind: 'decide',
         settings: { when: { tag: 'beta' }, ifMatch: 'go', otherwise: 'end' },
       };
       const flow = await flowOn([tagged, decide], { kind: 'event', event: 'tagged_signup' });
       await sends(email(), 'tagged_signup');
-      await drainJobs(t.app);
+      await takeNow(t.app);
       const [run] = await runsOf(flow.id);
       const seen = await getRun(run?.id as string);
-      expect(seen.state).toBe('done');
-      expect(seen.steps.map((s) => s.reason)).toEqual(['noAccess', 'decideGo']);
-      expect(seen.steps[0]?.text).toContain('no one signed in');
-      const es = await t.server.inject({
-        method: 'GET',
-        url: `/v1/ext/flows/runs/${run?.id}`,
-        headers: { ...actAs(member), 'accept-language': 'es' },
-      });
-      expect((es.json() as { run: Run }).run.steps[0]?.text).toContain('sin nadie con sesión');
+      // They have no "beta" tag, as `contacts` said: the run ends there.
+      expect(seen.state).toBe('ended');
+      expect(seen.steps.map((s) => s.reason)).toEqual(['decideEnd']);
     });
 
     it('starts nothing for a test event, which is about nobody', async () => {
       const flow = await flowOn([decide], { kind: 'event', event: 'test_event' });
       await ok('POST', '/v1/ext/contacts/events/test', {});
-      await drainJobs(t.app);
+      await takeNow(t.app);
       expect(await runsOf(flow.id)).toHaveLength(0);
     });
 
@@ -239,14 +234,14 @@ describe('what starts a flow', () => {
         ).run;
       const mine = await run(who);
       const theirs = await run(other);
-      await drainJobs(t.app);
+      await takeNow(t.app);
       expect((await getRun(mine.id)).state).toBe('waiting');
       // Another event of theirs wakes nothing; the event of the name wakes only the one it is about.
       await sends(who, 'refunded');
-      await drainJobs(t.app);
+      await takeNow(t.app);
       expect((await getRun(mine.id)).state).toBe('waiting');
       await sends(who, 'paid');
-      await drainJobs(t.app);
+      await takeNow(t.app);
       const woken = await getRun(mine.id);
       expect(woken.state).toBe('done');
       expect(woken.steps[0]).toMatchObject({ kind: 'wait', reason: 'waitedEvent' });
@@ -341,7 +336,7 @@ describe('what starts a flow', () => {
         0,
       ]);
       // Nothing runs before its time.
-      await drainJobs(t.app);
+      await takeNow(t.app);
       expect((await getRun(run.id)).state).toBe('waiting');
       await timeComes(run.id);
       const done = await getRun(run.id);

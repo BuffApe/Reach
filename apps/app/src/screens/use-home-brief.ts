@@ -88,7 +88,15 @@ function useDomainSkipped(accountId: string, atDomain: boolean) {
 }
 
 export function useHomeBrief(
-  next: 'website' | 'first-email' | 'people' | 'domain' | null | undefined,
+  next:
+    | 'website'
+    | 'first-email'
+    | 'people'
+    | 'domain'
+    | 'domain-again'
+    | 'domain-server'
+    | null
+    | undefined,
 ): { brief?: HomeBriefProps; offline: boolean; domainSkipped: boolean } {
   const { api, queryClient } = useShell();
   const t = useT();

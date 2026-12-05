@@ -29,7 +29,7 @@ const purposeOptions = [
 ].map(([id, label]) => ({ id, label }));
 
 /** What a template costs: its own sends since the workspace began, from the one balance. */
-const costLine = (count: number) =>
+export const costLine = (count: number) =>
   `Each email costs about ${perEmail('en-US')}, the same as all your emails (an update to ${UPDATE.agreed} people takes at most ${usd(SEND_CENTS)}). They add up in one running total, and a cent leaves your balance of ${usd(BALANCE)} each time it reaches one. ${count === 0 ? 'None has gone yet.' : `Since you started on Nov 14, 2026, ${count} sent: ${spentWords(count)}.`} At ${usd(0)} they wait, and go out when you add money.`;
 
 const v = (name: string, state: string, value: string, source?: string) => ({
@@ -40,6 +40,8 @@ const v = (name: string, state: string, value: string, source?: string) => ({
 });
 const person = 'From the person';
 const event = 'From the event your product sends';
+/** Password reset goes with her product's one call, so its link comes from that call (C-144). */
+const call = 'From your product’s call';
 const profile = 'From your site profile';
 
 // The footer is one rule everywhere: a receipt, a code or a reset carries a link to preferences.
@@ -58,7 +60,7 @@ const facts = {
   connected: true,
   cost: costLine(RECEIPTS_SENT),
 };
-const template = {
+export const template = {
   ...shell,
   name: 'Receipt',
   subject: 'Your receipt from {product}',
@@ -150,10 +152,12 @@ export const templateScenes: Scene[] = [
     lines: lineOptions,
     onLine: tap,
     subject: 'Reset your password',
+    // Its preview's inbox line is the reset's, not the receipt's it was drawn from (C-144).
+    previewSubject: 'Reset your password',
     body: 'Hi {first name}, use this link to choose a new password: {reset link}',
     variables: [
       v('first name', 'filled', 'Dana', person),
-      v('reset link', 'filled', 'https://lumennotes.example/reset/k7Qm', event),
+      v('reset link', 'filled', 'https://lumennotes.example/reset/k7Qm', call),
     ],
     // Not connected, so no reset has gone: its cost says none has, like the list.
     facts: {
@@ -216,7 +220,8 @@ export const templateScenes: Scene[] = [
     usedBy: 'No flow uses it yet',
     email: { ...email, unsubscribe: 'Unsubscribe or choose what you hear about' },
     saveNote: 'No flow uses it yet, so saving changes nothing scheduled.',
-    versions: [{ n: 1, at: 'Nov 18, 2026', current: true }],
+    // Not saved yet: no versions, and nothing to test until its first save (C-135).
+    versions: [],
     previewSubject: '',
   }),
   // On a tablet or a computer, the desk (SEND-13): the templates beside the open one.

@@ -1,5 +1,6 @@
 import { route, zId } from '@buffcore/contracts';
 import { z } from 'zod';
+import { stopRules } from './flow-contract.ts';
 import {
   AUDIENCES,
   MAX_BODY,
@@ -164,13 +165,18 @@ export const getPlaybook = route({
           askable: z.number().int().nonnegative(),
         })
         .nullable(),
+      /**
+       * When it stops for someone (C-138), for the welcome series and the nudges: its flow's rules, or
+       * what it starts with before it has one. None for the others.
+       */
+      stops: stopRules.nullable(),
     }),
   }),
   name: 'get_playbook',
   carries: ['contact'],
   audit: 'sensitive-read',
   description:
-    'Read one playbook as the recipe the owner sees: its steps with their words filled for her business (or as she kept them), who it reaches, where its words come from, its numbers once turned on and what is missing before it can turn on. Nothing is sent and nothing starts. Answers 404 for a key that is not a playbook.',
+    'Read one playbook as the recipe the owner sees: its steps with their words filled for her business (or as she kept them), who it reaches, where its words come from, its numbers once turned on, what is missing before it can turn on, and (for the welcome series and the nudges) when it stops for someone. Nothing is sent and nothing starts. Answers 404 for a key that is not a playbook.',
   closedBecause: CLOSED,
 });
 
@@ -189,6 +195,8 @@ export const setPlaybookState = route({
     state: z.enum(['on', 'off']),
     /** Turning on: the recipe as she has it, every step in her order with her words and her pick. */
     steps: z.array(keptStep).min(1).max(MAX_RECIPE_STEPS).optional(),
+    /** Turning on the series or a nudge: the stop rules she set before it had a flow (C-138). */
+    stops: stopRules.optional(),
   }),
   response: z.object({ playbook: getPlaybook.response.shape.playbook }),
   name: 'set_playbook_state',

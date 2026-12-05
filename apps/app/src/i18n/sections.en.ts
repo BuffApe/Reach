@@ -17,9 +17,14 @@ export default {
   'app.more.balanceHelp': 'What you can spend',
   'app.more.address': 'Your address',
   'app.more.addressHelp': 'So emails come from you',
+  // Mail from the server's own address (C-144): where it goes from, not what it can't be.
+  'app.more.addressHelp.server': 'With your name on it',
   'app.more.address.none': 'Not yet',
   'app.more.address.ready': 'Connected',
   'app.more.address.skipped': 'Skipped for now',
+  'app.more.address.again': 'Needs new records',
+  // A server that sends only from its own address (C-144): hers never connects, said as a fact.
+  'app.more.address.server': 'The server’s',
   'app.more.business': 'Your business',
   'app.more.settings': 'Settings',
   'app.more.settingsHelp': 'Language and display',

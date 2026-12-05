@@ -6,8 +6,8 @@ export function stepsFor(ctx: Ctx, flowId: string) {
   return ctx.em.find(StepEntity, { flowId }, { orderBy: { position: 'asc' } });
 }
 
-export function archivedSteps(plan: string | undefined, current: FlowStep[]): FlowStep[] {
-  return plan ? (JSON.parse(plan) as FlowStep[]) : current;
+export function archivedSteps(plan: unknown, current: FlowStep[]): FlowStep[] {
+  return typeof plan === 'string' && plan ? (JSON.parse(plan) as FlowStep[]) : current;
 }
 
 /** If the recipe changes while paused, each pending run keeps its steps and email versions. */

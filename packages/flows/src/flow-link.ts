@@ -10,7 +10,9 @@ import type { Channel, ContentType } from './vocabulary.ts';
  * marketing email says "unsubscribe" and must carry it; a transactional one (a receipt, a sign-in code,
  * a password reset) carries a link to their preferences instead, and no unsubscribe. A text has no link: its
  * STOP line is the owner's own. None when `contacts` cannot make one, and then a marketing email is held by
- * the gate for lacking it, as before.
+ * the gate for lacking it, as before. A marketing email also gets its one-click address (C-139, RFC 8058),
+ * on the API, which takes the person off its `topic` (or off email when it has none) for the mailbox's own
+ * Unsubscribe button; a transactional one gets none.
  */
 export async function withFooter(
   ctx: Ctx,
@@ -21,16 +23,22 @@ export async function withFooter(
     transactional: boolean;
     contentType: ContentType | undefined;
     body: string;
+    topic?: string | null | undefined;
   },
-): Promise<{ body: string; unsubscribeLink?: string }> {
+): Promise<{ body: string; unsubscribeLink?: string; oneClick?: string }> {
   if (mail.channel !== 'email') return { body: mail.body };
-  const made = await want<{ path: string }>(ctx, 'contacts.preference_link', {
-    body: {
-      id: person,
-      business: (await businessName(ctx)) ?? ctx.t('flows.send.business'),
-      message: ref,
+  const made = await want<{ path: string; oneClickPath?: string }>(
+    ctx,
+    'contacts.preference_link',
+    {
+      body: {
+        id: person,
+        business: (await businessName(ctx)) ?? ctx.t('flows.send.business'),
+        message: ref,
+        ...(mail.topic ? { topic: mail.topic } : {}),
+      },
     },
-  });
+  );
   if ('missing' in made) return { body: mail.body };
   const link = new URL(made.done.path, ctx.app.env.APE_APP_URL).toString();
   // A transactional message marked as being about a marketing thing is marketing, and says unsubscribe.
@@ -44,5 +52,13 @@ export async function withFooter(
     kind === 'marketing' ? 'flows.send.footer.unsubscribe' : 'flows.send.footer.preferences',
     { link },
   );
-  return { body: `${mail.body}\n\n${line}`, unsubscribeLink: link };
+  const oneClick =
+    kind === 'marketing' && made.done.oneClickPath
+      ? new URL(made.done.oneClickPath, ctx.app.env.APE_API_URL).toString()
+      : undefined;
+  return {
+    body: `${mail.body}\n\n${line}`,
+    unsubscribeLink: link,
+    ...(oneClick ? { oneClick } : {}),
+  };
 }

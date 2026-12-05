@@ -14,9 +14,12 @@ import { BUFFCORE_VERSION } from '@buffcore/server';
 import contacts from 'contacts-extension';
 import { afterAll, beforeAll, beforeEach, expect, it } from 'vitest';
 import { GateDecisionEntity } from './entity.ts';
+import { FlowEntity, RunEntity } from './flow-entity.ts';
+import waitlistNames from './migrations/0023-waitlist-names.ts';
 import { SendPauseEntity } from './results-entity.ts';
 import flows from './server.ts';
 import { asTeammate, asWatcher, identity, seedStranger, seedTeam } from './test/members.ts';
+import { takeNow } from './test/product-flows.ts';
 import { delivery, messages, waitlistChannels } from './test/waitlist-channels.ts';
 import { wallet, welcomeWallet } from './test/welcome-wallet.ts';
 import { PAUSE_DEFAULT } from './update-vocabulary.ts';
@@ -340,6 +343,72 @@ it('keeps old reward promises, expires invites and honors leaving', async () => 
   const ref = new URL(confirmed.position.url).searchParams.get('ref');
   expect((await ok('GET', `${pub}?ref=${ref}`, undefined, null)).state).toBe('closed');
   expect((await ok('GET', root)).confirmed).toBe(0);
+});
+
+it('welcomes each person who confirms by first name, once turned on, and says whom it welcomed (C-136)', async () => {
+  const before = await ok('GET', root);
+  expect(before.welcome).toBeNull();
+  expect(before.welcomeEmail.subject).toBe('You’re on the list, {first name}');
+  expect((await ok('GET', pub, undefined, null)).welcomes).toBe(false);
+  const refused = await call('POST', `${root}/welcome`, {}, asWatcher);
+  expect(refused.statusCode).toBe(403);
+  expect(refused.json().details.right).toBe('flows.turn_on_waitlist_welcome');
+  const { flow } = await ok('POST', `${root}/welcome`, {}, asTeammate);
+  // Once: turning it on again is the same flow.
+  expect((await ok('POST', `${root}/welcome`, {})).flow).toBe(flow);
+  expect((await ok('GET', root)).welcome).toEqual({ flow, on: true, sent: 0, last: null });
+  expect((await ok('GET', pub, undefined, null)).welcomes).toBe(true);
+  const email = 'priya@example.test';
+  await signup(email, { firstName: '  Priya ' });
+  await drain();
+  expect(mailTo(email)[0]?.body).toContain('Hi Priya,');
+  // Nobody is a person, and nothing starts, before they confirm.
+  expect(await ok('GET', `/v1/ext/contacts/find?email=${email}`)).toMatchObject({ id: null });
+  await visit(linkToken(email, 'key'), 'confirm');
+  await takeNow(app.app);
+  const welcome = mailTo(email).at(-1);
+  expect(welcome?.subject).toBe('You’re on the list, Priya');
+  expect((await ok('GET', root)).welcome).toEqual({
+    flow,
+    on: true,
+    sent: 1,
+    last: { name: 'Priya', place: 1 },
+  });
+  const em = app.app.orm.em.fork();
+  const run = await em.findOneOrFail(RunEntity, { flowId: flow });
+  expect(run).toMatchObject({ state: 'done', data: { position: 1 } });
+  // Every variable filled: her business from the waitlist until Reach has read her site.
+  expect(welcome?.body).toContain((await ok('GET', root)).business);
+  expect(welcome?.body).not.toMatch(/[{}]/);
+  // Off again for the tests after this one: the page's words say so.
+  await em.nativeUpdate(FlowEntity, { id: flow }, { state: 'paused' });
+  expect((await ok('GET', root)).welcome).toMatchObject({ on: false });
+  expect((await ok('GET', pub, undefined, null)).welcomes).toBe(false);
+});
+
+it('has a migration for first names that goes down and up again, keeping every place (C-136)', async () => {
+  await signup('named@example.test', { firstName: 'Noor' });
+  const em = app.app.orm.em.fork();
+  const columns = async () =>
+    (
+      await em.execute<{ column_name: string }[]>(
+        `select column_name from information_schema.columns
+         where table_name = 'flows_waitlist_entry' and column_name in ('first_name', 'person_id')
+         order by column_name`,
+      )
+    ).map((row) => row.column_name);
+  expect(await columns()).toEqual(['first_name', 'person_id']);
+  await em.execute(waitlistNames.down);
+  expect(await columns()).toEqual([]);
+  expect(await em.execute('select count(*)::int as n from flows_waitlist_entry')).toEqual([
+    { n: 1 },
+  ]);
+  await em.execute(waitlistNames.up);
+  expect(await columns()).toEqual(['first_name', 'person_id']);
+  // A place kept through it reads as having given no name.
+  expect(await em.execute('select first_name, person_id from flows_waitlist_entry')).toEqual([
+    { first_name: '', person_id: null },
+  ]);
 });
 
 it('uses BuffCore’s per-client-address limit, records each abuse reason and closes at 250', async () => {

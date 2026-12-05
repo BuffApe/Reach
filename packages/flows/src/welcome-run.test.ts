@@ -56,7 +56,7 @@ it('only locks sign-up wakes and leaves ordinary sign-up flows under their origi
   expect(findOne).toHaveBeenCalledWith(FlowEntity, { id: 'flow', accountId: 'team' });
 });
 
-it('blocks a taken-over or paused series and wakes an active series as its owner', async () => {
+it('blocks a taken-over or paused series and lets an active series go on, as the product', async () => {
   const { ctx, findOne } = context();
   findOne.mockResolvedValueOnce({ state: 'paused', triggerSettings: { welcomeTakenOver: true } });
   await expect(welcomeContext(ctx, signedUp)).resolves.toBeNull();
@@ -64,16 +64,10 @@ it('blocks a taken-over or paused series and wakes an active series as its owner
   await expect(welcomeContext(ctx, signedUp)).resolves.toBe(ctx);
   findOne.mockResolvedValueOnce({ state: 'paused', playbook: 'welcome' });
   await expect(welcomeContext(ctx, series)).resolves.toBeNull();
+  // C-135: no Owner is borrowed; the run goes on in its own context, which acts as the flow.
   findOne.mockResolvedValue({ state: 'on', playbook: 'welcome' });
-  vi.mocked(accountMembers).mockResolvedValueOnce([{ userId: 'sam', role: 'teammate' }] as never);
-  await expect(welcomeContext(ctx, series)).resolves.toBeNull();
-  vi.mocked(accountMembers).mockResolvedValue([
-    { userId: 'sam', role: 'teammate' },
-    { userId: 'maya', role: 'owner' },
-  ] as never);
-  await expect(welcomeContext(ctx, series)).resolves.toMatchObject({
-    actor: { id: 'maya', kind: 'member', accountIds: ['team'] },
-  });
+  await expect(welcomeContext(ctx, series)).resolves.toBe(ctx);
+  expect(accountMembers).not.toHaveBeenCalled();
 });
 
 it('leaves early and stale timer wakes alone after rechecking the run', async () => {

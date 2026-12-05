@@ -1,7 +1,9 @@
 // Her Stripe account as Reach keeps it (C-110), one row per workspace: its id and name at Stripe,
-// and when it was connected and last read. The key Reach holds for it stays on the server, sealed,
-// and is never in the prototype, a screen or an export. Sample data, made up.
+// when it was connected and last read, and the last event read from it and when (C-136), so each
+// event is read once. The key Reach holds for it stays on the server, sealed, and is never in the
+// prototype, a screen or an export. Sample data, made up.
 import { STRIPE_ON } from './roster.ts';
+import { lastPayment } from './start-flows.ts';
 
 export interface StripeConnection {
   id: string;
@@ -11,6 +13,10 @@ export interface StripeConnection {
   name: string;
   connectedAt: string;
   readAt: string;
+  /** The last event Reach read from her account (C-136): Stripe's own id, test mode here. */
+  lastEvent: string;
+  /** When it was read. */
+  lastEventAt: string;
 }
 
 export const stripeConnections: readonly StripeConnection[] = [
@@ -20,6 +26,8 @@ export const stripeConnections: readonly StripeConnection[] = [
     name: 'Lumen Notes',
     connectedAt: STRIPE_ON,
     readAt: STRIPE_ON,
+    lastEvent: lastPayment.id,
+    lastEventAt: lastPayment.at,
   },
 ];
 

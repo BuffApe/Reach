@@ -25,7 +25,7 @@ export type PeopleState =
   | 'domain-ready'
   | 'domain-skipped'
   | 'domain-smtp'
-  | 'domain-smtp-waiting'
+  | 'domain-smtp-seen'
   | 'people-slow'
   | 'people-error'
   | 'people-offline'
@@ -58,7 +58,7 @@ export const peopleStates = [
   { key: 'domain-ready', label: 'prototype.state.domainReady', group: D },
   { key: 'domain-skipped', label: 'prototype.state.domainSkipped', group: D },
   { key: 'domain-smtp', label: 'prototype.state.domainSmtp', group: D },
-  { key: 'domain-smtp-waiting', label: 'prototype.state.domainSmtpWaiting', group: D },
+  { key: 'domain-smtp-seen', label: 'prototype.state.domainSmtpSeen', group: D },
   { key: 'lines-shared', label: 'prototype.state.linesShared', group: L },
   { key: 'lines-waiting', label: 'prototype.state.linesWaiting', group: L },
   { key: 'lines-several', label: 'prototype.state.linesSeveral', group: L },
@@ -97,7 +97,7 @@ export const withPeople = (base: Page): Page => {
   );
 };
 
-/** Her workspace on a self-hosted Reach whose mail goes out through plain SMTP (C-097). */
+/** Her workspace on a self-hosted Reach whose mail server sends only from its own address (C-139). */
 const smtp = (page: Page): Page => ({ ...page, domain: { ...page.domain, service: 'smtp' } });
 
 /** Her domain named, then checked `n` times against the fake DNS. */
@@ -164,7 +164,7 @@ export function seedPeople(state: PeopleState, inP: Page, base: Page): Page {
       return checked(inP, sample.name, 1);
     case 'domain-skipped':
       return play(inP, { type: 'domain-skip' });
-    // A self-hosted Reach on plain SMTP: no records from the service, only SPF and DMARC checked.
+    // A self-hosted Reach on a mail server: it sends only from its own address, so no records (C-139).
     case 'domain-smtp':
       return play(
         smtp(inP),
@@ -172,8 +172,13 @@ export function seedPeople(state: PeopleState, inP: Page, base: Page): Page {
         { type: 'domain-start' },
         { type: 'go', screen: 'domain' },
       );
-    case 'domain-smtp-waiting':
-      return checked(smtp(inP), sample.slowName, 1);
+    // She closed that page: More says her mail goes from the server's address, Home moves on (C-144).
+    case 'domain-smtp-seen':
+      return play(
+        seedPeople('domain-smtp', inP, base),
+        { type: 'domain-seen' },
+        { type: 'go', screen: 'home' },
+      );
     case 'lines-shared':
       return at(inP, 'lines');
     case 'lines-waiting':

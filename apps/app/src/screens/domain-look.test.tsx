@@ -68,28 +68,47 @@ describe('your address in look C: one card of numbered steps (C-123, C-011, C-09
     expect(screen.getAllByText('Checking')).toHaveLength(4);
   });
 
-  it('names the wrong step by its number, in its place, with what to type', () => {
+  it('leads with what to do now, names the wrong step, and says how much of it was found', () => {
     show(<DomainView {...scene('domain-wrong')} />);
     expect(screen.getByText('Not right')).toBeTruthy();
-    expect(screen.getAllByText('Found')).toHaveLength(3);
-    expect(screen.getByText("One record isn't right yet")).toBeTruthy();
+    // What to do now leads the card, in place of "Add these 6 records" (C-139).
+    expect(screen.queryByText(/Add these 6 records/)).toBeNull();
+    const lead = screen.getByText(
+      'We found the other 5. Paste record 1 again where you manage lumennotes.example, exactly as it is.',
+    );
     expect(
-      screen.getByText(
-        'We found the others, but not record 1 as written. Paste it again, exactly as it is.',
-      ),
+      lead.compareDocumentPosition(screen.getByText('Not right')) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
+    expect(screen.getByText('2 of 3 found')).toBeTruthy();
+    expect(screen.getAllByText('Found')).toHaveLength(3);
+    // Only the signing record that isn't right shows, by itself: the other two were found (C-139).
+    expect(screen.getAllByText('CNAME')).toHaveLength(1);
+    expect(screen.queryByText('a1sample._domainkey.lumennotes.example')).toBeNull();
+    expect(screen.getByText('b2sample._domainkey.lumennotes.example')).toBeTruthy();
+    expect(copies().map((b) => b.getAttribute('aria-label'))).toEqual([
+      'Copy the name of record 1',
+      'Copy the value of record 1',
+    ]);
+    expect(screen.getAllByText("One record isn't right yet")).toHaveLength(1);
     expect(
       screen.getByText(/enter only the first part of the name \(b2sample\._domainkey\)/),
     ).toBeTruthy();
   });
 
-  it('when ready, shows every record found and where her emails come from', () => {
+  it('when ready, shows every record found, where mail goes from, and each name (C-139)', () => {
     const onDone = vi.fn();
     show(<DomainView {...scene('domain-ready')} onDone={onDone} />);
     expect(screen.getAllByText('Found')).toHaveLength(4);
     expect(copies()).toHaveLength(0);
-    expect(screen.getByText('Done, your domain is ready.')).toBeTruthy();
-    expect(screen.getByText('Your emails now come from maya@lumennotes.example.')).toBeTruthy();
+    expect(screen.getByText('Mail now goes from hello@lumennotes.example.')).toBeTruthy();
+    expect(screen.getByText('Inboxes show each address with its name.')).toBeTruthy();
+    // Every line on it: the shared ones carry the business's name; her own, hers.
+    expect(screen.getAllByText('Lumen Notes')).toHaveLength(2);
+    expect(screen.getByText('hello@lumennotes.example')).toBeTruthy();
+    expect(screen.getByText('support@lumennotes.example')).toBeTruthy();
+    expect(screen.getByText('Maya Torres')).toBeTruthy();
+    expect(screen.getByText('maya@lumennotes.example')).toBeTruthy();
     expect(screen.queryByText('Remind me tomorrow')).toBeNull();
     fireEvent.click(screen.getByText('Done'));
     expect(onDone).toHaveBeenCalledOnce();
@@ -127,34 +146,20 @@ describe('your address in look C: one card of numbered steps (C-123, C-011, C-09
     expect(sesRecords.some((r) => seen('records', r.id))).toBe(false);
   });
 
-  it('with a mail server that gives no records, says where they are and checks SPF and DMARC', () => {
+  it('with a mail server, says mail goes from its address and asks for no record (C-139)', () => {
     const onShare = vi.fn();
     show(<DomainView {...scene('domain-smtp')} onShare={onShare} />);
-    // Two lines that say where the records are and which two we check (START-24).
-    expect(
-      screen.getByText(
-        "Add the records from smtp.mailhost.example's help where you manage lumennotes.example. We check these two:",
-      ),
-    ).toBeTruthy();
-    expect(screen.queryByText('Not checked')).toBeNull();
-    expect(
-      screen.getByText("Your provider's own, from its help pages. It starts with v=spf1."),
-    ).toBeTruthy();
-    // Its SPF value is the provider's: only its name can be copied; DMARC's name and value can.
-    expect(copies()).toHaveLength(3);
-    expect(screen.queryByRole('button', { name: 'Copy the value of record 1' })).toBeNull();
-    fireEvent.click(screen.getByText('Send these to someone'));
-    expect(onShare.mock.calls[0]?.[0]).toContain('these 2 records');
-    expect(onShare.mock.calls[0]?.[0]).toContain('It starts with v=spf1.');
-  });
-
-  it("checks the mail server's two on the same fake DNS", () => {
-    expect(seen('waiting', 'spf', 'smtp')).toBe(true);
-    expect(seen('waiting', 'dmarc', 'smtp')).toBe(false);
-    expect(seen('wrong', 'dmarc', 'smtp')).toBe(false);
-    show(<DomainView {...scene('domain-smtp-waiting')} />);
-    expect(screen.getAllByText('Found')).toHaveLength(1);
-    expect(screen.getAllByText('Waiting')).toHaveLength(1);
+    expect(screen.getByText('Your mail goes from this server’s address')).toBeTruthy();
+    expect(screen.getByText(/sends through smtp.mailhost.example, which sends only/)).toBeTruthy();
+    // Nothing to add: no record, no copy button, no check, and never "Mail now goes from".
+    expect(copies()).toHaveLength(0);
+    expect(screen.queryByText('TXT')).toBeNull();
+    expect(screen.queryByText('Check them')).toBeNull();
+    expect(screen.queryByText(/Mail now goes from/)).toBeNull();
+    expect(screen.queryByText(/help/)).toBeNull();
+    fireEvent.click(screen.getByText('Send this to whoever runs Reach'));
+    expect(onShare.mock.calls[0]?.[0]).toContain('Amazon SES');
+    expect(onShare.mock.calls[0]?.[0]).toContain('hello@lumennotes.example');
   });
 
   it('says every status in Spanish too, with the number through Intl', () => {
@@ -162,6 +167,7 @@ describe('your address in look C: one card of numbered steps (C-123, C-011, C-09
     expect(screen.getByText('No está bien')).toBeTruthy();
     expect(screen.getByText('4')).toBeTruthy();
     expect(screen.getAllByText('Encontrado')).toHaveLength(3);
-    expect(screen.getByText(/no el registro 1 tal como está escrito/)).toBeTruthy();
+    expect(screen.getByText(/^Encontramos los otros 5\. Pega de nuevo el registro 1/)).toBeTruthy();
+    expect(screen.getByText('2 de 3 encontrados')).toBeTruthy();
   });
 });

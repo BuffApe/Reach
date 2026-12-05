@@ -156,7 +156,7 @@ export default {
   'app.stripe.readsWhat': "Each customer's name and email",
   'app.stripe.readsWhen': 'Now, and again only when you tap Read again.',
   'app.stripe.never': 'What it never touches',
-  'app.stripe.neverMoney': 'Payments, amounts and cards',
+  'app.stripe.neverMoney': 'Cards, and moving money',
   'app.stripe.neverChange': 'Anything in Stripe: nothing is changed there',
   'app.stripe.free': 'Reading sends nobody a message and costs nothing.',
   'app.stripe.opening.title': "Opening Stripe's own page",
@@ -201,7 +201,7 @@ export default {
   'app.stripe.customers': 'Customers found',
   'app.stripe.review': 'Check who comes in',
 
-  'app.events.bar': "Your product's events",
+  'app.events.bar': 'Your product',
   'app.events.empty.title': 'Connect your product',
   'app.events.empty.body':
     'Give your product a key and it can tell us about new sign-ups, so they arrive on their own.',
@@ -250,8 +250,6 @@ export default {
   'app.domain.waiting.body':
     "That's normal. It can take up to an hour. We'll keep looking and tell you.",
   'app.domain.wrong.title': "One record isn't right yet",
-  'app.domain.wrong.body':
-    'We found the others, but not record {n} as written. Paste it again, exactly as it is.',
   'app.domain.wrong.tip':
     'Some providers add your domain for you. If yours does, enter only the first part of the name ({first}).',
   'app.domain.copyName': 'Copy the name of record {n}',
@@ -268,7 +266,6 @@ export default {
   'app.domain.state.found': 'Found',
   'app.domain.state.waiting': 'Waiting',
   'app.domain.state.wrong': 'Not right',
-  'app.domain.ready.title': 'Done, your domain is ready.',
   'app.domain.sender': 'Your emails now come from {sender}.',
   'app.domain.done': 'Done',
 
@@ -282,6 +279,16 @@ export default {
   'app.home.next.domain': 'Next: connect your own address',
   'app.home.next.domain.sub': 'So your emails come from you.',
   'app.home.next.domain.action': 'Connect your address',
+  // A new email service asks for her domain's records again (C-139): Home leads her back to them.
+  'app.home.next.domain-again': 'Next: add your domain’s new records',
+  'app.home.next.domain-again.sub':
+    'We changed how we send. Mail still goes from your Reach address until they’re found.',
+  'app.home.next.domain-again.action': 'See the records',
+  // A server that sends only from its own address (C-144): seeing that page is the step.
+  'app.home.next.domain-server': 'Next: see where your mail goes from',
+  'app.home.next.domain-server.sub':
+    'This server sends from its own address, with your name on it.',
+  'app.home.next.domain-server.action': 'See where it goes from',
   'app.home.next.update': 'Next: tell your beta users something',
   'app.home.next.update.sub': 'Write one line. We’ll do the rest.',
   'app.home.next.update.action': 'Write the update',

@@ -2,6 +2,8 @@ import { useT } from '@buffcore/i18n/react';
 import { SettingRow, Switch, Text } from '@buffcore/ui';
 import { Recipe } from '../../../../design/components/Recipe.tsx';
 import { SentenceBox } from '../../../../design/recipe/SentenceBox.tsx';
+import { FlowStops } from './FlowStops.tsx';
+import { StopsLine, useStopsTarget } from './FlowStopsLine.tsx';
 import { Fold, Head, Numbers } from './PlaybookFold.tsx';
 import { LinkAsk, PlaybookNotes, TriggerAsk } from './PlaybookNotes.tsx';
 import { PlaybookSeries } from './PlaybookSeries.tsx';
@@ -49,11 +51,12 @@ function OnOff({ p }: { p: PlaybookViewProps }) {
 /**
  * One playbook's content (C-033): what it does, one line of who, cost and checks, what needs
  * saying, the switch once it has been on, its numbers, the recipe with its words filled in (it only
- * reads while it is on), and the rest folded. On a phone its name heads it; in a desk pane the
- * pane's head carries the name.
+ * reads while it is on; under what starts it, one line sums up when it stops), "Stop when…", and
+ * the rest folded. On a phone its name heads it; in a desk pane the pane's head carries the name.
  */
 export function PlaybookBody({ p, desk = false }: { p: PlaybookViewProps; desk?: boolean }) {
   const t = useT();
+  const stops = useStopsTarget();
   const locked = lockedOf(p);
   const switchable = p.status === 'on' || p.status === 'off';
   const note =
@@ -137,8 +140,12 @@ export function PlaybookBody({ p, desk = false }: { p: PlaybookViewProps; desk?:
               onEditBody={p.onEditBody}
               onSave={p.onSave}
               onCloseEdit={p.onCloseEdit}
+              underStart={p.stops ? <StopsLine s={p.stops} onPress={stops.reveal} /> : undefined}
             />
           )}
+          {p.stops ? (
+            <FlowStops s={p.stops} desk={desk} running={p.status === 'on'} target={stops.ref} />
+          ) : null}
           {p.steps.length > 0 ? <Fold f={p} desk={desk} /> : null}
         </>
       )}

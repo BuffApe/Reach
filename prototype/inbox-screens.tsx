@@ -9,12 +9,18 @@ import { mayAsOf, signerOf } from './inbox-page.ts';
 import { inboxPropsOf } from './inbox-props.ts';
 import type { Common, Dispatch } from './screen-common.ts';
 import type { Page } from './store.ts';
+import { withPanel } from './thread-person-now.ts';
 
 export function InboxScreen({ page, dispatch, c }: { page: Page; dispatch: Dispatch; c: Common }) {
   const size = useSize();
   return (
     <InboxScreenView
-      {...inboxPropsOf(page.inbox, page.screen, size, signerOf(page), c, dispatch, mayAsOf(page))}
+      {...withPanel(
+        inboxPropsOf(page.inbox, page.screen, size, signerOf(page), c, dispatch, mayAsOf(page)),
+        page,
+        c,
+        dispatch,
+      )}
     />
   );
 }

@@ -12,7 +12,7 @@ export type ComposerStatus = 'editing' | 'sending' | 'sent' | 'failed' | 'offlin
  * How it sits where it is used:
  * - `card`: inline at the foot of a thread pane, or in a page: a panel of its own, radius 12;
  * - `sheet`: docked on a phone's bottom edge, radius 16 at the top, in three rows: Reply and Note
- *   with From, then "+", the field and Send, then the quiet line;
+ *   with From, then "+" before the field's box with Send at its end, then the quiet line;
  * - `open`: the new email's sheet holds it: the subject is a line, the body fills the room left,
  *   and the quiet line and Send sit at the foot.
  */
@@ -94,7 +94,10 @@ export interface ComposerProps {
   body: string;
   /** The words in the empty field ("Reply to Priya…"). There is no label over it. */
   bodyHint: string;
-  /** How tall the field starts, in lines: 2 for a reply. A sheet's grows; an open one's fills. */
+  /**
+   * How tall the field starts, in lines: 2 for a reply. It grows with her words (`WritingField`); an
+   * open one's fills the room left.
+   */
   bodyRows?: number;
   /**
    * An open one on a page that scrolls (an update's draft, in its task): the body grows to show

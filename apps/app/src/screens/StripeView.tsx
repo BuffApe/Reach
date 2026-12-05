@@ -4,6 +4,10 @@ import { Card } from '../../../../design/components/Card.tsx';
 import { Figure } from '../../../../design/components/Figure.tsx';
 import { StateLine } from '../../../../design/components/StateLine.tsx';
 import { type Load, PageFrame } from './PageFrame.tsx';
+import { PAYMENTS_EVERY_MINUTES } from './payments-every.ts';
+import { StripePayments, type StripePaymentsProps } from './StripePayments.tsx';
+
+export type { StripePaymentsProps } from './StripePayments.tsx';
 
 /**
  * Where her Stripe account stands (C-110): before she leaves for Stripe's own page, on her way, just
@@ -48,6 +52,12 @@ export interface StripeViewProps {
   onRead?: () => void;
   /** Connected: removes Reach's access at Stripe; her people stay. */
   onDisconnect?: () => void;
+  /**
+   * Payments start her flows (C-136): what Reach listens for and the last one read, once connected.
+   * A connection that can't read them heads her account "Can't read payments", and Reconnect
+   * Stripe takes Read again's place.
+   */
+  payments?: StripePaymentsProps;
 }
 
 /** Before she leaves for Stripe: what Reach reads, and what it never touches. */
@@ -61,6 +71,11 @@ function WhatItReads() {
           icon="users"
           label={t('app.stripe.readsWhat')}
           help={t('app.stripe.readsWhen')}
+        />
+        <SettingRow
+          icon="refresh-cw"
+          label={t('app.stripe.readsPayments')}
+          help={t('app.stripe.readsPaymentsWhen', { n: PAYMENTS_EVERY_MINUTES })}
         />
       </Card>
       <Card title={t('app.stripe.never')} icon="lock">
@@ -106,37 +121,105 @@ function StatusBanner({ status }: { status: StripeStatus }) {
   return null;
 }
 
+/** The bar's buttons: Review just back, Read again once connected, else Connect or Try again. */
+function Actions({ s, p, refused }: { s: StripeStatus; p: StripeViewProps; refused: boolean }) {
+  const t = useT();
+  if (s === 'found') {
+    return (
+      <Button size="lg" disabled={p.offline} onPress={p.onReview}>
+        {t('app.stripe.review')}
+      </Button>
+    );
+  }
+  // A connection that can't read payments (C-136): connecting again is the one next step.
+  if (s === 'connected') {
+    return (
+      <Button size="lg" disabled={p.offline} onPress={refused ? p.payments?.onReconnect : p.onRead}>
+        {t(refused ? 'app.stripe.pay.reconnect' : 'app.stripe.readAgain')}
+      </Button>
+    );
+  }
+  return (
+    <Button
+      size="lg"
+      disabled={p.offline || s === 'opening'}
+      loading={s === 'opening'}
+      onPress={p.onConnect}
+    >
+      {t(s === 'declined' || s === 'failed' ? 'app.stripe.tryAgain' : 'app.stripe.connect')}
+    </Button>
+  );
+}
+
+/** Just back from Stripe: connected, and how many customers it found. */
+function Found({ p }: { p: StripeViewProps }) {
+  const t = useT();
+  return (
+    <>
+      <StateLine
+        tone="done"
+        title={
+          p.account
+            ? t('app.stripe.connectedTo', { account: p.account })
+            : t('app.stripe.connected')
+        }
+        body={t('app.stripe.foundBody')}
+      />
+      <SettingRow first label={t('app.stripe.customers')}>
+        <Figure tone="strong">{p.customers}</Figure>
+      </SettingRow>
+    </>
+  );
+}
+
+/**
+ * Her account, connected: its head says where it stands ("Can't read payments" when Reach can't,
+ * C-136), when it last read, then one line of how it reads: payments every 5 minutes by itself,
+ * customers now when she taps Read again. Unreadable, the payments card says what to do.
+ */
+function Connected({
+  p,
+  account,
+  refused,
+}: {
+  p: StripeViewProps;
+  account: string;
+  refused: boolean;
+}) {
+  const t = useT();
+  return (
+    <>
+      <Card title={account} meta={t(refused ? 'app.stripe.pay.cantRead' : 'app.stripe.connected')}>
+        {p.readAt ? (
+          <Text variant="body-sm" color="text-muted">
+            {t('app.stripe.lastRead', { when: p.readAt })}
+          </Text>
+        ) : null}
+      </Card>
+      {refused ? null : (
+        <Text color="text-muted">
+          {p.payments
+            ? t('app.stripe.pay.cadence', { n: PAYMENTS_EVERY_MINUTES })
+            : t('app.stripe.onlyWhen')}
+        </Text>
+      )}
+    </>
+  );
+}
+
 /** Bring in her Stripe customers (C-010, C-110): connect on Stripe's page, review, read again. */
 export function StripeView(p: StripeViewProps) {
   const t = useT();
   const s: StripeStatus = p.status ?? (p.connected ? 'found' : 'connect');
   const account = p.account ?? t('app.stripe.bar');
   const before = s === 'connect' || s === 'opening' || s === 'declined' || s === 'failed';
+  const refused = p.payments?.state === 'unreadable';
   const title =
     s === 'connected'
       ? t('app.stripe.connectedTitle')
       : s === 'disconnected'
         ? t('app.stripe.offTitle')
         : t('app.stripe.title');
-  const primary =
-    s === 'found' ? (
-      <Button size="lg" disabled={p.offline} onPress={p.onReview}>
-        {t('app.stripe.review')}
-      </Button>
-    ) : s === 'connected' ? (
-      <Button size="lg" disabled={p.offline} onPress={p.onRead}>
-        {t('app.stripe.readAgain')}
-      </Button>
-    ) : (
-      <Button
-        size="lg"
-        disabled={p.offline || s === 'opening'}
-        loading={s === 'opening'}
-        onPress={p.onConnect}
-      >
-        {t(s === 'declined' || s === 'failed' ? 'app.stripe.tryAgain' : 'app.stripe.connect')}
-      </Button>
-    );
   return (
     <PageFrame
       title={t('app.stripe.bar')}
@@ -146,7 +229,7 @@ export function StripeView(p: StripeViewProps) {
       load={p.load}
       offline={p.offline}
       onRetry={p.onRetry}
-      primary={primary}
+      primary={<Actions s={s} p={p} refused={refused} />}
       secondary={
         s === 'connected' ? (
           <Button size="lg" variant="secondary" disabled={p.offline} onPress={p.onDisconnect}>
@@ -162,34 +245,8 @@ export function StripeView(p: StripeViewProps) {
           <WhatItReads />
         </>
       ) : null}
-      {s === 'found' ? (
-        <>
-          <StateLine
-            tone="done"
-            title={
-              p.account
-                ? t('app.stripe.connectedTo', { account: p.account })
-                : t('app.stripe.connected')
-            }
-            body={t('app.stripe.foundBody')}
-          />
-          <SettingRow first label={t('app.stripe.customers')}>
-            <Figure tone="strong">{p.customers}</Figure>
-          </SettingRow>
-        </>
-      ) : null}
-      {s === 'connected' ? (
-        <>
-          <Card title={account} meta={t('app.stripe.connected')}>
-            {p.readAt ? (
-              <Text variant="body-sm" color="text-muted">
-                {t('app.stripe.lastRead', { when: p.readAt })}
-              </Text>
-            ) : null}
-          </Card>
-          <Text color="text-muted">{t('app.stripe.onlyWhen')}</Text>
-        </>
-      ) : null}
+      {s === 'found' ? <Found p={p} /> : null}
+      {s === 'connected' ? <Connected p={p} account={account} refused={refused} /> : null}
       {s === 'disconnected' ? (
         <>
           <Card title={account} meta={t('app.stripe.off')}>
@@ -199,6 +256,7 @@ export function StripeView(p: StripeViewProps) {
           <Text color="text-muted">{t('app.stripe.kept', { count: p.kept ?? 0 })}</Text>
         </>
       ) : null}
+      {p.payments ? <StripePayments p={p.payments} /> : null}
     </PageFrame>
   );
 }

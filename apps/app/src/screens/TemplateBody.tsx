@@ -1,3 +1,4 @@
+import type { T } from '@buffcore/i18n';
 import { useT } from '@buffcore/i18n/react';
 import { Button, Text, TextField } from '@buffcore/ui';
 import { View } from 'react-native';
@@ -5,10 +6,13 @@ import { StyleSheet } from 'react-native-unistyles';
 import { Card } from '../../../../design/components/Card.tsx';
 import { ChoiceChips } from '../../../../design/components/ChoiceRows.tsx';
 import { StateLine } from '../../../../design/components/StateLine.tsx';
+import type { HeldWord } from '../../../../design/recipe/Words.tsx';
 import { EmailPreview } from './EmailPreview.tsx';
 import { FlowFold } from './FlowFold.tsx';
 import { Head } from './PlaybookFold.tsx';
 import { Variables, Versions, WordsField } from './TemplateParts.tsx';
+import { LastSent, NoCall, ProductSend } from './TemplateSend.tsx';
+import { AddVariable, VariableFallbacks } from './TemplateVars.tsx';
 import type { TemplateVariable, TemplateViewProps } from './TemplateView.tsx';
 
 /**
@@ -20,6 +24,24 @@ export const sampled = (text: string, variables: readonly TemplateVariable[]): s
     const v = variables.find((one) => one.name === name);
     return v && v.state === 'filled' && v.value ? `{${v.value}}` : whole;
   });
+
+/** The variables with no value, by name: the preview draws each as the Variables card's chip. */
+const heldOf = (variables: readonly TemplateVariable[], t: T): Record<string, HeldWord> =>
+  Object.fromEntries(
+    variables.flatMap((v) =>
+      v.state === 'filled'
+        ? []
+        : [
+            [
+              v.name,
+              {
+                state: v.state,
+                label: t(v.state === 'empty' ? 'app.tpl.variableEmpty' : 'app.tpl.variableUnknown'),
+              },
+            ],
+          ],
+    ),
+  );
 
 /** How this email works, behind one fold row: who gets it, her product, cost, line, flows, footer. */
 function How({ p }: { p: TemplateViewProps }) {
@@ -105,8 +127,10 @@ function Editor({ p }: { p: TemplateViewProps }) {
           value={p.body}
           onChange={p.onBody}
           multiline
+          open={p.writing}
         />
-        {p.onFallback ? (
+        <AddVariable p={p} />
+        {p.onFallback && !p.onVariableFallback ? (
           <TextField
             label=""
             value={p.fallback ?? ''}
@@ -118,6 +142,29 @@ function Editor({ p }: { p: TemplateViewProps }) {
         ) : null}
       </View>
     </Card>
+  );
+}
+
+/**
+ * A test to herself, which is free; not saved yet, there is nothing to test, so it waits (Save's
+ * caption says to save it first, C-135). A template her product can't send says why under it.
+ */
+function Test({ p }: { p: TemplateViewProps }) {
+  const t = useT();
+  return (
+    <View style={styles.test}>
+      <Button
+        variant="secondary"
+        disabled={p.offline || p.versions.length === 0}
+        onPress={p.onTest}
+      >
+        {t('app.tpl.test')}
+      </Button>
+      <Text variant="body-sm" color="text-muted">
+        {t('app.tpl.testFree')}
+      </Text>
+      <NoCall send={p.send} />
+    </View>
   );
 }
 
@@ -152,16 +199,43 @@ function Picks({ p, desk }: { p: TemplateViewProps; desk: boolean }) {
   );
 }
 
+/** What holds a send, and her product not being connected: each one calm line under her words. */
+function Holds({ p }: { p: TemplateViewProps }) {
+  const t = useT();
+  const held = p.variables.find((v) => v.state !== 'filled');
+  return (
+    <>
+      {held ? (
+        <StateLine
+          tone={held.state === 'unknown' ? 'error' : 'held'}
+          icon={held.state === 'unknown' ? undefined : 'clock'}
+          title={
+            held.state === 'unknown'
+              ? t('app.tpl.held.title')
+              : (p.heldTitle ?? t('app.tpl.held.title'))
+          }
+          body={
+            held.state === 'unknown' ? t('app.tpl.held.unknown', { name: held.name }) : p.heldText
+          }
+        />
+      ) : null}
+      {p.facts && !p.facts.connected ? (
+        <StateLine tone="low" title={t('app.tpl.link.offTitle')} body={p.facts.link} />
+      ) : null}
+    </>
+  );
+}
+
 /**
- * One template's content (C-069, SEND-15): the email as it arrives leads, with each value its chip;
- * then her words as the composer's open shape, read as words with no labels and no braces, and
- * what holds a send said once under them; the variables, a test to herself, how the email works
- * behind one fold, the versions, and what saving does in one caption. In a desk pane its section
- * heads are labels.
+ * One template's content (C-069, SEND-15): the email as it arrives leads, with each value its chip
+ * (and, with C-135, whose event its values came from); then her words as the composer's open
+ * shape, read as words with no labels and no braces, and what holds a send said once under them;
+ * the variables (each with its own fallback, C-135), a test to herself, sending it from her
+ * product and how many it sent from where (C-137), how the email works behind one fold, the
+ * versions, and what saving does in one caption. In a desk pane its section heads are labels.
  */
 export function TemplateBody({ p, desk = false }: { p: TemplateViewProps; desk?: boolean }) {
   const t = useT();
-  const held = p.variables.find((v) => v.state !== 'filled');
   return (
     <>
       {/* Who gets it and when, one muted line under its name (the phone's frame says it there). */}
@@ -176,33 +250,26 @@ export function TemplateBody({ p, desk = false }: { p: TemplateViewProps; desk?:
         from={p.line}
         subject={p.previewSubject}
         body={sampled(p.body, p.variables)}
+        held={heldOf(p.variables, t)}
       />
-      <Editor p={p} />
-      {held ? (
-        <StateLine
-          tone={held.state === 'unknown' ? 'error' : 'held'}
-          icon={held.state === 'unknown' ? undefined : 'clock'}
-          title={t('app.tpl.held.title')}
-          body={
-            held.state === 'unknown' ? t('app.tpl.held.unknown', { name: held.name }) : p.heldText
-          }
-        />
-      ) : null}
-      {p.facts && !p.facts.connected ? (
-        <StateLine tone="low" title={t('app.tpl.link.offTitle')} body={p.facts.link} />
-      ) : null}
-      <Picks p={p} desk={desk} />
-      {p.variables.length > 0 ? <Variables variables={p.variables} /> : null}
-      <View style={styles.test}>
-        <Button variant="secondary" disabled={p.offline} onPress={p.onTest}>
-          {t('app.tpl.test')}
-        </Button>
+      {p.previewFrom ? (
         <Text variant="body-sm" color="text-muted">
-          {t('app.tpl.testFree')}
+          {p.previewFrom}
         </Text>
-      </View>
+      ) : null}
+      <Editor p={p} />
+      <Holds p={p} />
+      <Picks p={p} desk={desk} />
+      {p.variables.length === 0 ? null : p.onVariableFallback ? (
+        <VariableFallbacks p={p} />
+      ) : (
+        <Variables variables={p.variables} />
+      )}
+      <Test p={p} />
+      <ProductSend p={p} />
+      <LastSent card={p.lastSent} desk={desk} />
       <How p={p} />
-      <Versions versions={p.versions} onUse={p.onUse} />
+      {p.versions.length > 0 ? <Versions versions={p.versions} onUse={p.onUse} /> : null}
     </>
   );
 }

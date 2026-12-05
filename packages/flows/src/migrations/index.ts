@@ -19,6 +19,12 @@ import welcomeSeries from './0017-welcome-series.ts';
 import waitlist from './0018-waitlist.ts';
 import oncePlaybooks from './0019-once-playbooks.ts';
 import nudgePlaybooks from './0020-nudge-playbooks.ts';
+import productData from './0021-product-data.ts';
+import timing from './0022-timing.ts';
+import waitlistNames from './0023-waitlist-names.ts';
+import refusedStep from './0024-refused-step.ts';
+import sendRequest from './0025-send-request.ts';
+import waitWording from './0026-wait-wording.ts';
 
 export default [
   init,
@@ -41,4 +47,10 @@ export default [
   waitlist,
   oncePlaybooks,
   nudgePlaybooks,
+  productData,
+  timing,
+  waitlistNames,
+  refusedStep,
+  sendRequest,
+  waitWording,
 ];

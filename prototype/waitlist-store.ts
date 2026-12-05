@@ -6,6 +6,7 @@
  * and nothing else. Nothing here is sent live. Pure like the rest.
  */
 import { WEEK_MS } from './data/playbooks.ts';
+import { WAITLIST_WELCOME } from './data/start-flows.ts';
 import { costCents } from './data/update.ts';
 import { lineBack, lineTop, visitor, WAITLIST_WEEK } from './data/waitlist.ts';
 import { stepsOf } from './playbooks-store.ts';
@@ -38,6 +39,8 @@ export interface Waitlist {
   copied: '' | 'link' | 'embed';
   /** The visitor on her page, the email they typed, and confirmations since the week's sample. */
   visit: VisitorStep;
+  /** Their first name, which they may leave empty (C-136). */
+  first: string;
   email: string;
   more: number;
   /** A week on, someone confirmed comes back by their link to see their place. */
@@ -48,6 +51,8 @@ export interface Waitlist {
   resent: boolean;
   /** She opened her page as her people see it, from the playbook page (PLAY-12). */
   previewing: boolean;
+  /** The welcome's sheet is open (C-136): the email, who gets it, Turn it on. */
+  welcoming: boolean;
 }
 
 export const noWaitlist: Waitlist = {
@@ -65,12 +70,14 @@ export const noWaitlist: Waitlist = {
   letAt: '',
   copied: '',
   visit: 'open',
+  first: '',
   email: '',
   more: 0,
   returning: false,
   bad: false,
   resent: false,
   previewing: false,
+  welcoming: false,
 };
 
 export type WaitlistAction =
@@ -88,6 +95,7 @@ export type WaitlistAction =
   | { type: 'waitlist-let-close' }
   | { type: 'waitlist-visit'; ref?: boolean }
   | { type: 'waitlist-return' }
+  | { type: 'waitlist-first'; text: string }
   | { type: 'waitlist-email'; text: string }
   | { type: 'waitlist-join' }
   | { type: 'waitlist-confirm' }
@@ -134,6 +142,7 @@ function reduceVisit(w: Waitlist, a: WaitlistAction): Waitlist {
       return {
         ...w,
         visit: a.ref ? 'friend' : 'open',
+        first: '',
         email: '',
         returning: false,
         bad: false,
@@ -141,6 +150,8 @@ function reduceVisit(w: Waitlist, a: WaitlistAction): Waitlist {
       };
     case 'waitlist-return':
       return { ...w, visit: 'confirmed', email: '', returning: true };
+    case 'waitlist-first':
+      return { ...w, first: a.text };
     case 'waitlist-email':
       return { ...w, email: a.text, bad: false };
     case 'waitlist-join': {
@@ -200,6 +211,18 @@ function reduceLet(page: Page, a: WaitlistAction): Waitlist {
   }
 }
 
+/** Someone just confirmed: her welcome flow, when it is on, sends them its one email (C-136). */
+function welcomed(page: Page, before: Waitlist): Page {
+  if (before.visit !== 'sent') return page;
+  const f = page.reaches.flows;
+  const list = f.list.map((x) =>
+    x.id === WAITLIST_WELCOME && x.status !== 'off'
+      ? { ...x, sent: x.sent + 1, finished: x.finished + 1 }
+      : x,
+  );
+  return { ...page, reaches: { ...page.reaches, flows: { ...f, list } } };
+}
+
 /** Only the Owner changes the reward and lets people in; anyone else is refused here too. */
 const OWNER_ONLY = /^waitlist-(reward|let)/;
 
@@ -244,9 +267,12 @@ export function reduceWaitlist(page: Page, a: WaitlistAction): Page {
     case 'waitlist-visit':
     case 'waitlist-return':
       return set(reduceVisit(w, a), 'waitlist-page');
+    case 'waitlist-confirm':
+      // Confirmed, they are on the list: her welcome, when it is on, greets them (C-136).
+      return welcomed(set(reduceVisit(w, a)), w);
+    case 'waitlist-first':
     case 'waitlist-email':
     case 'waitlist-join':
-    case 'waitlist-confirm':
     case 'waitlist-resend':
     case 'waitlist-leave':
       return set(reduceVisit(w, a));

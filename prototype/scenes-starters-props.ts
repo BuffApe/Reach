@@ -10,6 +10,7 @@ import { perEmail } from './data/facts.ts';
 import { type PlaybookRec, playbooks } from './data/playbooks.ts';
 import { allPlaybooks, playbookById } from './data/playbooks-own.ts';
 import { inItNow } from './flow-now.ts';
+import { playbookStops, readWaits } from './flows-timing-steps.ts';
 import { flowOf, numbersOf } from './playbook-home.ts';
 import { needsOf, reachOf } from './playbooks-flow.ts';
 import { stepsOf } from './playbooks-store.ts';
@@ -68,7 +69,7 @@ export function playbookPropsOf(page: Page, c: Common): PlaybookViewProps {
     name: p.name,
     line: p.line,
     status,
-    steps,
+    steps: readWaits(p.id, steps, c),
     summary: (p.starter
       ? [reach.short, c.t(`app.playbook.short.${p.id}`)]
       : [reach.short, c.t('app.playbook.short.email', { rate }), c.t('app.playbook.short.checks')]
@@ -108,5 +109,6 @@ export function playbookPropsOf(page: Page, c: Common): PlaybookViewProps {
     onCloseEdit: tap,
     ...starterOf(page, p, c),
     ...welcomeOf(page, p, c, tap),
+    ...playbookStops(page, p.id, tap),
   };
 }

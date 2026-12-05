@@ -29,6 +29,7 @@ export const laterPlaybooks: readonly PlaybookRec[] = [
         detail: 'From hello@lumennotes.example',
       },
     ],
+    waits: { wait: '3d' },
     reach: {
       who: 'Paying customers who agreed to product updates.',
       short: 'Who pays from now on',

@@ -11,6 +11,11 @@ export interface RecipeStep {
   kind: StepKind;
   /** The step in plain words ("When someone's trial ends without paying"). */
   title: string;
+  /**
+   * What its sheet heads with when that isn't the row's title: a wait she is setting that can't be
+   * kept yet reads her draft back ("Then, 400 days later"), while the row keeps the last that fit.
+   */
+  sheetTitle?: string;
   detail?: string;
   /** A send step's whole email, read and changed in the step's sheet; `{first name}` is a variable. */
   body?: string;

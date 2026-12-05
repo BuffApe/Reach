@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { markSent } from './ai-answers.ts';
 import { ItemEntity } from './entity.ts';
 import { dueOf, remindIfNoReply } from './reminders.ts';
+import { replySubject } from './reply-subject.ts';
 import { type Caller, hearingFor, refuse } from './roles.ts';
 import { saveNew, threadOf } from './threads.ts';
 import { toItem } from './views.ts';
@@ -45,9 +46,12 @@ export async function replyTo(
   if (!('done' in gate)) throw refuse(409, 'conversations.errors.noGate');
   const decision = checked.parse(gate.done);
   if (decision.send < 1) return { sent: false, why: decision.people[0]?.text ?? null, item: null };
+  // It keeps the conversation's subject (C-139): "Re: <subject>", never an empty one.
+  const subject = await replySubject(ctx, caller.accountId, thread.id);
   const message = await send(ctx, ref, {
     lineId: thread.lineId,
     to: thread.peer,
+    ...(subject ? { subject } : {}),
     body: text,
     personId: thread.personId,
   });

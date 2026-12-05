@@ -9,7 +9,9 @@ import { homeBrief } from './brief-props.ts';
 import { BuffApeLineScreen, BuffApeLinesScreen, buffapeHome } from './buffape-screens.tsx';
 import { isBuffApe } from './buffape-store.ts';
 import { DomainScreen } from './domain-screen.tsx';
-import { FlowNewScreen, FlowPeopleScreen, FlowScreen, FlowsScreen } from './flows-screens.tsx';
+import { addressDone, fromServer } from './domain-store.ts';
+import { FlowPeopleScreen } from './flow-people-screen.tsx';
+import { FlowNewScreen, FlowScreen, FlowsScreen } from './flows-screens.tsx';
 import { ForwardScreen } from './forward-screen.tsx';
 import { homeDayOf } from './home-day.ts';
 import {
@@ -59,8 +61,10 @@ function nextStep(page: Page): NextStep {
   if (!page.profile) return 'website';
   if (!emailOut(page.firstEmail)) return 'first-email';
   if (page.people.total === 0) return 'people';
-  // Skipped, it still sends only to her: her own address stays next (START-19).
-  return homeDomain(page) === 'ready' ? 'update' : 'domain';
+  if (addressDone(page.domain)) return 'update';
+  // On a server that sends from its own address, seeing where her mail goes from is the step
+  // (C-144); skipped, it still sends only to her, so her own address stays next (START-19).
+  return fromServer(page.domain) ? 'domain-server' : 'domain';
 }
 
 interface Props {

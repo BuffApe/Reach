@@ -25,7 +25,9 @@ prototype/snapshots/**/*.png
 web-build/
 playwright-report/
 test-results/
+/apps/e2e/test-results/
 *.tsbuildinfo
 
-# Personal Claude Code settings
+# Personal Claude Code settings, and its worktrees (each holds its own biome.json)
 .claude/settings.local.json
+.claude/worktrees/

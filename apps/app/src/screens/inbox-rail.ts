@@ -1,7 +1,7 @@
 /**
  * The inbox's places as the views column and the phone's list draw them (Q18): For me, Shared and
- * Everything; one per address, with its owner's face; then Sent, Drafts, Snoozed, Done and Spam,
- * each with its count. And the team at the column's foot, with who is replying to whom.
+ * Everything; then Sent, Drafts, Snoozed, Done and Spam, each with its count; then one per address,
+ * with its owner's face (C-145). And the team at the column's foot, with who is replying to whom.
  */
 import { useT } from '@buffcore/i18n/react';
 import type { IconName } from '@buffcore/ui';
@@ -39,15 +39,17 @@ export function usePlaceItem() {
   });
 }
 
-/** The places in their three groups: the views, the addresses under their head, the folders. */
+/** The places in their three groups: the views, the folders, the addresses under their head. */
 export function useInboxGroups(places: readonly InboxPlace[]): RailGroup[] {
   const t = useT();
   const item = usePlaceItem();
   const of = (group: InboxPlace['group']) => places.filter((p) => p.group === group).map(item);
+  // The folders come before the addresses, which grow with the team: on a laptop's window Sent and
+  // Drafts stay in sight, and the last addresses scroll (C-145).
   return [
     { key: 'views', items: of('views') },
-    { key: 'addresses', head: t('app.inbox.addresses'), items: of('addresses') },
     { key: 'folders', items: of('folders') },
+    { key: 'addresses', head: t('app.inbox.addresses'), items: of('addresses') },
   ];
 }
 

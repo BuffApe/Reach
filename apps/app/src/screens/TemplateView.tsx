@@ -10,6 +10,7 @@ import { PaneBody } from './PeopleSection.tsx';
 import { useSize } from './size.tsx';
 import { TemplateBody } from './TemplateBody.tsx';
 import { type TemplateListProps, TemplatesPane } from './TemplateList.tsx';
+import type { LastSentCard, TemplateSend } from './TemplateSend.tsx';
 
 export interface TemplateVariable {
   name: string;
@@ -18,6 +19,24 @@ export interface TemplateVariable {
   value: string;
   /** Where its value comes from, in words: the person, the event or her site profile. */
   source?: string;
+  /** What it says when it has no value (C-135): its own fallback; empty, a send waits. */
+  fallback?: string;
+}
+
+/** What the picker offers in one group (C-135): each name with an example value. */
+export interface VariableGroup {
+  /**
+   * The person's fields, what her product sent, her business, or what the start of the flow that
+   * sends it brings (C-136: a payment's plan, a waitlist place), headed by that start's own words.
+   */
+  id: 'person' | 'product' | 'business' | 'start';
+  label?: string;
+  /**
+   * One muted line under its head (C-135): what starts the email doesn't send these, so an email
+   * that uses one would wait.
+   */
+  note?: string;
+  items: readonly { name: string; example: string }[];
 }
 
 export interface TemplateVersion {
@@ -50,6 +69,8 @@ export interface TemplateViewProps {
   firstSave?: boolean;
   subject: string;
   body: string;
+  /** The body opens as the field she writes in, words and all; left out, it reads as words. */
+  writing?: boolean;
   variables: readonly TemplateVariable[];
   /** The line it sends from. */
   line: string;
@@ -61,9 +82,34 @@ export interface TemplateViewProps {
   email: Omit<EmailPreviewProps, 'body' | 'subject' | 'from'>;
   /** What a variable with no value does to real people, in words; empty when none is empty. */
   heldText?: string;
+  /**
+   * Its title when a real email waits now ("That email waits", C-135); left out, it says what a
+   * send would do.
+   */
+  heldTitle?: string;
   /** The word to use for an empty value; only offered when a variable can be empty. */
   fallback?: string;
   onFallback?: (text: string) => void;
+  /**
+   * Each variable keeps its own fallback (C-135), typed in its row of the Variables card; with it,
+   * the one word above is not offered.
+   */
+  onVariableFallback?: (name: string, text: string) => void;
+  /** The variables she can add, each with an example: the person, her product, her business. */
+  picker?: readonly VariableGroup[];
+  /** The picker opens at once (a scene shows it open). */
+  picking?: boolean;
+  /** Adds `{name}` to her words. */
+  onInsert?: (name: string) => void;
+  /** Whose event the preview's values come from, in one muted line under it (C-135). */
+  previewFrom?: string;
+  /** Send from your product (C-137): its call on a transactional template, else why not. */
+  send?: TemplateSend;
+  /** How many it sent from each place, her product's included (C-137). */
+  lastSent?: LastSentCard;
+  onCopy?: (text: string) => void;
+  /** Makes a new key, once she said yes, so the call carries it whole (C-137). */
+  onNewKey?: () => void;
   /** What saving changes, in one caption under Save (SEND-15): live for which flows, and the way back. */
   saveNote: string;
   /** She just saved this version, and the one she can go back to. */
@@ -118,7 +164,7 @@ function SaveNote({ p }: { p: TemplateViewProps }) {
  * edit, a test to herself, how it works, and the versions she can go back to. A transactional one
  * says who gets it, when, whether her product is connected, and what it costs. What saving does is
  * one caption by Save. On a tablet or a computer it is the desk's detail (SEND-13), beside the
- * templates, with Save at the end of its column and the caption under it.
+ * templates, with Save at the end of its column and the caption at its start.
  */
 export function TemplateView(p: TemplateViewProps) {
   const size = useSize();
@@ -130,7 +176,7 @@ export function TemplateView(p: TemplateViewProps) {
         detail={
           <PaneBody
             padded
-            head={<PaneHead title={p.name} />}
+            head={<PaneHead title={p.name} detail />}
             title={p.name}
             load={p.load}
             offline={p.offline}
@@ -138,10 +184,10 @@ export function TemplateView(p: TemplateViewProps) {
           >
             <TemplateBody p={p} desk />
             <View style={styles.end}>
-              <Save p={p} />
               <View style={styles.note}>
                 <SaveNote p={p} />
               </View>
+              <Save p={p} />
             </View>
           </PaneBody>
         }
@@ -158,6 +204,7 @@ export function TemplateView(p: TemplateViewProps) {
       offline={p.offline}
       onRetry={p.onRetry}
       primary={<Save p={p} />}
+      writing
     >
       <TemplateBody p={p} />
       <SaveNote p={p} />
@@ -166,8 +213,11 @@ export function TemplateView(p: TemplateViewProps) {
 }
 
 const styles = StyleSheet.create((theme) => ({
-  /** On a tablet or a computer, Save ends the column, its caption under it (SEND-13). */
-  end: { alignItems: 'flex-end', gap: theme.space['space-2'] },
-  /** Save keeps its words on one line; the caption under it wraps within its end of the column. */
-  note: { maxWidth: '60%' },
+  /**
+   * On a tablet or a computer, Save ends the column and what saving does sits at its start, as a
+   * page's foot puts its quiet part first (SEND-13; C-145, so the caption never hangs ragged under it).
+   */
+  end: { flexDirection: 'row', alignItems: 'center', gap: theme.space['space-4'] },
+  /** The caption takes the room Save leaves, wrapping from the column's start. */
+  note: { flex: 1, minWidth: 0 },
 }));

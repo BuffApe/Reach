@@ -2,11 +2,11 @@ import { Banner, Button, Text, TextField } from '@buffcore/ui';
 import type { ReactNode } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
-import { ANY, type FilterDef, FilterMenu } from '../parts/FilterMenu.tsx';
+import { ANY, type FilterDef, type FilterKeep, FilterMenu } from '../parts/FilterMenu.tsx';
 import { InkChip } from '../parts/InkChip.tsx';
 import { EmptyState } from './EmptyState.tsx';
 
-export type { FilterDef, FilterOption } from '../parts/FilterMenu.tsx';
+export type { FilterDef, FilterKeep, FilterOption } from '../parts/FilterMenu.tsx';
 export { FilterMenu } from '../parts/FilterMenu.tsx';
 
 /** The words of the bar's own states, through the caller's `t()`. */
@@ -44,6 +44,8 @@ export interface FilterBarProps {
    * app's frame lays the page over its top bar. `rows` (the default) is above a list's rows.
    */
   at?: 'rows' | 'bar-end';
+  /** A row under the open menu's choices that keeps the choice as how the list opens. */
+  keep?: FilterKeep;
 }
 
 /**
@@ -90,6 +92,7 @@ export function FilterBar(p: FilterBarProps) {
             any={p.words.any}
             onOpen={p.onOpen}
             onChange={p.onChange}
+            keep={p.keep}
           />
         )}
       </View>

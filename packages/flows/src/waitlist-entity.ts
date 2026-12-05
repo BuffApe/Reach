@@ -47,7 +47,12 @@ export const WaitlistEntryEntity = defineEntity({
     inviteBatch: p.uuid().nullable().index(),
     inviteToken: p.uuid().nullable().unique(),
     invitedAt: p.datetime().nullable(),
+    /** The person an accepted invite signed up (C-035). */
     contactId: p.uuid().nullable(),
+    /** The first name they gave beside their email, empty when they gave none (C-136). */
+    firstName: p.text().default(''),
+    /** The person their confirmation made or matched in her list (C-136). */
+    personId: p.uuid().nullable(),
   },
   uniques: [
     { name: 'flows_waitlist_entry_account_email_unique', properties: ['accountId', 'email'] },
@@ -60,6 +65,7 @@ export const WaitlistEntryEntity = defineEntity({
 
 markSensitive('FlowsWaitlistEntry', {
   email: 'contact',
+  firstName: 'contact',
   confirmation: 'contact',
   inviteToken: 'contact',
   receipt: 'contact',

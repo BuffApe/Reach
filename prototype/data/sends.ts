@@ -26,6 +26,8 @@ export interface SendRec {
   /** When the last one went, or when it will go. */
   at: string;
   went: boolean;
+  /** Her product asked for each one with one call (C-137), not a flow or her own Send. */
+  from?: 'product';
 }
 
 const id = (name: string): string => byName(name)?.id ?? name;

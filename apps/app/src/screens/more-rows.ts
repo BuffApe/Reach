@@ -26,7 +26,10 @@ function row(
   return onPress ? [{ id, icon, label, onPress, ...rest }] : [];
 }
 
-/** Her own address: connected (a check and the word), skipped for now, or not yet. */
+/**
+ * Her own address: connected (a check and the word), needs new records, skipped, not yet, or from
+ * the server's address on a server that sends only from its own (C-144), a word alone.
+ */
 function addressRow(t: T, p: MoreViewProps): MenuItem[] {
   const team = p.workspaceName;
   return row(
@@ -35,7 +38,10 @@ function addressRow(t: T, p: MoreViewProps): MenuItem[] {
     team ? t('app.more.address.team', { workspace: team }) : t('app.more.address'),
     p.onAddress,
     {
-      help: t(team ? 'app.more.addressHelp.team' : 'app.more.addressHelp'),
+      help:
+        p.address === 'server'
+          ? t('app.more.addressHelp.server')
+          : t(team ? 'app.more.addressHelp.team' : 'app.more.addressHelp'),
       status: { word: t(`app.more.address.${p.address}`), done: p.address === 'ready' },
     },
   );

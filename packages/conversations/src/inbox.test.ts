@@ -8,11 +8,13 @@ import { findPeople } from '@buffcore/modules/identity';
 import { actAs, createProductTestApp, member, type TestApp } from '@buffcore/modules/testing';
 import { BUFFCORE_VERSION } from '@buffcore/server';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { MessageEntity } from '../../channels/src/entity.ts';
 import { TEAMMATE as CHANNELS } from '../../channels/src/rights.ts';
 import channels from '../../channels/src/server.ts';
 import contacts from '../../contacts/src/server.ts';
 import { TEAMMATE as FLOWS } from '../../flows/src/rights.ts';
 import flows from '../../flows/src/server.ts';
+import { ItemEntity } from './entity.ts';
 import { TEAMMATE, WATCHER } from './rights.ts';
 import extension from './server.ts';
 import { seedMembers } from './test/members.ts';
@@ -166,6 +168,39 @@ describe('the inbox', () => {
     // The message went out through channels on that line.
     const messages = (await call('GET', `/v1/ext/channels/messages?lineId=${billing}`)).json();
     expect(messages.items[0]).toMatchObject({ direction: 'out', body: 'Happy to help.' });
+  });
+
+  it('keeps the conversation’s subject on a reply, with one Re: (C-139)', async () => {
+    const opened = (
+      await open(billing, mine.email, 'About my invoice', { personId: mine.id })
+    ).json();
+    // The mail it opened from, as channels kept it: its subject already answers one.
+    const em = t.app.orm.em.fork();
+    const [first] = await em.find(ItemEntity, { threadId: opened.thread.id });
+    const arrived = em.create(MessageEntity, {
+      accountId: member.accountIds?.[0] as string,
+      lineId: billing,
+      channel: 'email',
+      direction: 'in',
+      personId: null,
+      peer: mine.email,
+      subject: 'RE: Invoice for October',
+      body: 'About my invoice',
+      status: 'received',
+      providerId: null,
+      costCents: 0,
+      sentBy: null,
+      createdAt: new Date(),
+    });
+    if (first) first.reference = arrived.id;
+    await em.flush();
+    expect((await reply(opened.thread.id, 'Sent it again.')).statusCode).toBe(200);
+    const messages = (await call('GET', `/v1/ext/channels/messages?lineId=${billing}`)).json();
+    expect(messages.items[0]).toMatchObject({
+      direction: 'out',
+      body: 'Sent it again.',
+      subject: 'Re: Invoice for October',
+    });
   });
 
   it('sends nothing, and says why, when the gate skips the person', async () => {

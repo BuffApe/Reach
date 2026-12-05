@@ -159,7 +159,7 @@ export function OnceView(p: OnceViewProps) {
         detail={
           <PaneBody
             padded
-            head={<PaneHead title={p.name} />}
+            head={<PaneHead title={p.name} detail />}
             title={p.name}
             load={p.load}
             offline={p.offline}

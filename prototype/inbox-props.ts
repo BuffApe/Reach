@@ -17,6 +17,7 @@ import { aboutOf, firstLine, placesOf, rowOf } from './inbox-rows.ts';
 import type { Inbox, InboxToast, Signer } from './inbox-store.ts';
 import { inboxKinds } from './kind-props.ts';
 import type { Common, Dispatch } from './screen-common.ts';
+import { sentByProps } from './sent-by-props.ts';
 import type { Screen } from './store.ts';
 import { threadOf } from './thread-props.ts';
 import { isAddress, type MayAs, never } from './write-model.ts';
@@ -123,7 +124,8 @@ function paneOf(b: Inbox, top: boolean, on: Started, c: Common, dispatch: Dispat
       onViews: () => dispatch({ type: 'inbox-views' }),
       onNew,
       onSearch,
-      // Sent and Drafts are her own mail: the kinds sort who wrote in (C-115).
+      // Sent and Drafts are her own mail: the kinds sort who wrote in (C-115). Sent has its own,
+      // by who sent it (C-144).
       kinds:
         b.view === 'sent' || b.view === 'drafts'
           ? undefined
@@ -137,6 +139,7 @@ function paneOf(b: Inbox, top: boolean, on: Started, c: Common, dispatch: Dispat
             },
       onKind: (kind) => dispatch({ type: 'inbox-kind', kind: kind as KindOrNew | null }),
       onKindMenu: (open) => dispatch({ type: 'inbox-kind-menu', open }),
+      ...(b.view === 'sent' ? sentByProps(b, c, dispatch) : {}),
     },
   };
 }

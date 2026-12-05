@@ -48,6 +48,10 @@ export const forMe = (c: Conversation, me: Mate | null): boolean =>
     mentioned(c, me) ||
     (c.holder === null && c.suggestedFor === me));
 
+/** Her product sent it with one call (C-137): an email of its own, in Sent and nowhere else. */
+export const fromProduct = (c: Conversation): boolean =>
+  c.messages.length > 0 && c.messages.every((m) => m.product !== undefined);
+
 /** The team wrote in it: one to one, from someone on the team (C-111's Sent). */
 export const sentIn = (c: Conversation): boolean => c.messages.some((m) => m.from !== 'them');
 
@@ -56,6 +60,7 @@ export const sentIn = (c: Conversation): boolean => c.messages.some((m) => m.fro
  * holds every one the team wrote in, whatever its state. Drafts are the slice's own, not here.
  */
 export function inView(c: Conversation, view: ViewKey, me: Mate | null): boolean {
+  if (fromProduct(c)) return view === 'sent';
   if (view === 'spam') return c.state === 'spam';
   if (c.state === 'spam' || view === 'drafts') return false;
   if (view === 'sent') return sentIn(c);

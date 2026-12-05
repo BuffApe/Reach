@@ -414,6 +414,61 @@ describe('One person', () => {
     expect(screen.queryByText('Merge them')).toBeNull();
   });
 
+  it('lists what her product sent them, opens it in Sent, and goes to Balance from one held for money (C-137)', async () => {
+    const sent = {
+      id: '0b6a1f0e-0000-4000-8000-000000000001',
+      personId: 'p1',
+      template: { id: '0b6a1f0e-0000-4000-8000-0000000000bb', name: 'Password reset' },
+      to: 'Priya Nair',
+      from: 'hello@lumennotes.example',
+      subject: 'Reset your password',
+      body: 'Hi Priya',
+      status: 'held',
+      why: 'Your balance is too low',
+      balance: true,
+      messageId: null,
+      at: new Date().toISOString(),
+    };
+    sdk.answers = {
+      get_person: { person: priya, mergeWith: null, undo: null },
+      list_product_sends: { items: [sent] },
+    };
+    const { default: Person } = await open();
+    show(<Person />);
+    expect(sdk.asked.list_product_sends).toEqual({ query: { limit: 50, person: 'p1' } });
+    expect(screen.getByText('From your product · Password reset')).toBeTruthy();
+    expect(screen.getByText('Held until you add money')).toBeTruthy();
+    fireEvent.click(screen.getByText('Reset your password'));
+    expect(nav.push).toHaveBeenLastCalledWith(`/inbox/product-${sent.id}?view=sent`);
+    fireEvent.click(screen.getByText(en['app.balance.add']));
+    expect(nav.push).toHaveBeenLastCalledWith('/balance/add');
+  });
+
+  it('says someone from her waitlist agreed to its emails only, until they answer otherwise (C-136)', async () => {
+    const joined = {
+      ...priya,
+      origin: { source: 'waitlist', detail: 'Lumen Teams', at: '2026-11-15T15:10:00.000Z' },
+      consent: [
+        { channel: 'email', state: 'unknown', source: null, evidence: null, at: null },
+        { channel: 'text', state: 'unknown', source: null, evidence: null, at: null },
+      ],
+    };
+    sdk.answers = { get_person: { person: joined, mergeWith: null, undo: null } };
+    const { default: Person } = await open();
+    const view = show(<Person />);
+    expect(screen.getByText('Joined your waitlist for Lumen Teams')).toBeTruthy();
+    expect(screen.getByText('Waitlist emails only')).toBeTruthy();
+    expect(screen.getByText(/^From its page, /)).toBeTruthy();
+    view.unmount();
+    // Once they answered about email, that answer is what shows.
+    sdk.answers = {
+      get_person: { person: { ...joined, consent: priya.consent }, mergeWith: null, undo: null },
+    };
+    show(<Person />);
+    expect(screen.queryByText('Waitlist emails only')).toBeNull();
+    expect(screen.getAllByText('Agreed')).toHaveLength(1);
+  });
+
   it('offers the merge of a record that may be the same person, and merges it when asked', async () => {
     sdk.answers = { get_person: { person: priya, mergeWith: twin, undo: null } };
     const { default: Person } = await open();

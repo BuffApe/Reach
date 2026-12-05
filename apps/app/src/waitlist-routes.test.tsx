@@ -381,6 +381,60 @@ it('validates the email field, captures the honeypot and can retry a failed requ
   expect(screen.getByText('The list is full')).toBeTruthy();
 });
 
+it('joins with a first name, and greets them by it on their place (C-136)', () => {
+  rig.outcomes.join_waitlist = { state: 'sent', receipt: key };
+  rig.reads.open_waitlist = { ...publicPage, state: 'open', position: null, welcomes: true };
+  show(<Join />);
+  expect(screen.getByText(/a welcome with your place/)).toBeTruthy();
+  fireEvent.change(screen.getByPlaceholderText('First name (optional)'), {
+    target: { value: 'Priya' },
+  });
+  fireEvent.change(screen.getByPlaceholderText('you@example.com'), {
+    target: { value: 'priya@example.test' },
+  });
+  tap('Join the list');
+  expect(rig.calls.at(-1)).toMatchObject([
+    'join_waitlist',
+    { body: { email: 'priya@example.test', firstName: 'Priya' } },
+  ]);
+  cleanup();
+  rig.params = { slug: 'lumen-notes', key, again: '1' };
+  rig.reads.open_waitlist = {
+    ...publicPage,
+    state: 'already',
+    position: { place: 3, friends: 0, moved: 0, url, firstName: 'Priya' },
+  };
+  show(<Join />);
+  tap('See your place');
+  expect(screen.getByText(/Priya/)).toBeTruthy();
+});
+
+it('shows the welcome before it is on, turns it on in one step, then opens its flow (C-136)', () => {
+  const welcomeEmail = { subject: 'You’re on the list, Priya', body: 'You’re number 1,204.' };
+  rig.reads.get_waitlist = { ...ownerPage, welcome: null, welcomeEmail };
+  show(<WaitlistPlaybook go={go} />);
+  expect(
+    screen.getByText(
+      'Greet each person by their first name, with their place in line, as soon as they confirm.',
+    ),
+  ).toBeTruthy();
+  tap('Welcome them when they join');
+  expect(screen.getAllByText('You’re on the list, Priya').length).toBeGreaterThan(0);
+  expect(screen.getByText('Goes to each person who confirms a place, from now on')).toBeTruthy();
+  tap('Turn it on');
+  expect(rig.calls.at(-1)).toEqual(['turn_on_waitlist_welcome', { body: {} }]);
+  cleanup();
+  rig.reads.get_waitlist = {
+    ...ownerPage,
+    welcome: { flow: 'f-welcome', on: true, sent: 1, last: { name: 'Priya', place: 1204 } },
+    welcomeEmail,
+  };
+  show(<WaitlistPlaybook go={go} />);
+  expect(screen.getByText('On. Priya welcomed at #1,204.')).toBeTruthy();
+  tap('Open the welcome');
+  expect(rig.push).toHaveBeenCalledWith('/flows/f-welcome');
+});
+
 it('reports unavailable public and signed-in pages and keeps the retry controls available', () => {
   delete rig.reads.open_waitlist;
   rig.errors.open_waitlist = Object.assign(new Error('Not found'), { status: 404 });

@@ -1,6 +1,6 @@
 import { cursorQuery, page, route, zId } from '@buffcore/contracts';
 import { z } from 'zod';
-import { hours, line } from './line-contract.ts';
+import { hours, line, listedLine } from './line-contract.ts';
 import {
   CAPABILITIES,
   DIRECTIONS,
@@ -12,7 +12,7 @@ import {
 
 // The line and the domains have their own files; every importer still finds them here.
 export * from './domain-contract.ts';
-export { line } from './line-contract.ts';
+export { line, listedLine } from './line-contract.ts';
 // What the console's Workspaces list and page ask of channels (C-128).
 export * from './sending-contract.ts';
 // Keeping her provider for some inboxes (C-117).
@@ -66,10 +66,11 @@ export const listLines = route({
   method: 'GET',
   path: '/v1/ext/channels/lines',
   query: cursorQuery,
-  response: page(line),
+  response: page(listedLine),
   name: 'list_lines',
+  flow: true,
   description:
-    "List the account's lines, newest first, a page at a time with a cursor. Use it to find the line to send on or to show where the business can be reached.",
+    "List the account's lines, newest first, a page at a time with a cursor, each saying whether it can reach anyone yet (an email line once its domain is ready). Use it to find the line to send on or to show where the business can be reached.",
   audit: 'sensitive-read',
   carries: ['contact'],
   closedBecause: CLOSED,
@@ -130,11 +131,18 @@ export const getMessage = route({
   path: '/v1/ext/channels/messages/:id',
   params: z.object({ id: zId }),
   response: z.object({
-    message: z.object({ id: zId, lineId: zId, direction: z.enum(DIRECTIONS) }),
+    message: z.object({
+      id: zId,
+      lineId: zId,
+      direction: z.enum(DIRECTIONS),
+      /** Its subject (empty for none), so a reply goes out as "Re: <subject>" (C-139). */
+      subject: z.string(),
+    }),
   }),
   name: 'get_message',
   description:
-    "Say that a message is this account's own and which way it went (in or out), with the line it is on and nothing else. Answers 404 for a message that is not this account's, or on a line that keeps login codes private from the caller. Other packages ask it before they keep a reference to a message (C-023).",
+    "Say that a message is this account's own and which way it went (in or out), with the line it is on and its subject, and nothing else. Answers 404 for a message that is not this account's, or on a line that keeps login codes private from the caller. Other packages ask it before they keep a reference to a message (C-023), and for the subject a reply answers (C-139).",
+  carries: ['content'],
   closedBecause: CLOSED,
 });
 
@@ -170,6 +178,12 @@ export const send = route({
       .regex(/^flow-run-[0-9a-f-]{36}-[0-9]{1,2}$/)
       .optional(),
     fromName: z.string().trim().min(1).max(120).optional(),
+    /**
+     * The one-click unsubscribe address of a marketing or update email (C-139, RFC 8058): an https one
+     * goes out as List-Unsubscribe with List-Unsubscribe-Post, for the mailbox's own button. None on
+     * transactional mail. Development's loopback http address stays in the words only.
+     */
+    unsubscribe: z.url().max(900).optional(),
     replyTo: z.string().trim().min(1).max(320).optional(),
     /** Who else it went to (C-111), said in the mail. BuffCore's mail has no Cc header yet, so each person gets their own copy. */
     cc: z.array(z.string().trim().min(1).max(320)).max(100).optional(),
@@ -180,8 +194,10 @@ export const send = route({
   response: z.object({ message: message }),
   name: 'send',
   action: { risk: 'high' },
+  // A flow her product starts sends, after the gate (C-135).
+  flow: true,
   description:
-    'Send a message on a line to an address, with an optional subject, a reference to the person, a name to show as the sender, an address for replies, who else it went to (Cc, said in the mail, one copy each) and the conversation it continues (the Message-ID it answers and the ones before it). The answer is the message with its status. It checks nothing about consent: the caller asks the gate first.',
+    'Send a message on a line to an address, with an optional subject, a reference to the person, a name to show as the sender (an own address always shows its owner’s, a shared one the business’s unless it signs as the writer), a one-click unsubscribe address for marketing and update mail, an address for replies, who else it went to (Cc, said in the mail, one copy each) and the conversation it continues (the Message-ID it answers and the ones before it). The answer is the message with its status. It checks nothing about consent: the caller asks the gate first.',
   carries: ['content', 'contact'],
   closedBecause:
     'Sending goes through the sending gate; machines and the AI never call it directly',

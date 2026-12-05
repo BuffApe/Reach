@@ -18,6 +18,7 @@ import {
   UNKNOWN_LOCAL,
 } from './data/domain-receive.ts';
 import { sesRecords } from './data/domain-records.ts';
+import { fromOf, linesOf } from './data/mail-from-you.ts';
 import { maya } from './data/maya.ts';
 import { samHue } from './data/send-as.ts';
 import { familyOf, splitDomains, TEST_LOCAL } from './data/split-delivery.ts';
@@ -81,7 +82,10 @@ function split(state: SplitState, extra: Partial<SplitProps> = {}, name = elsewh
   } satisfies SplitProps;
 }
 
-/** The whole page: its sending records where they stand, and receiving with the split under them. */
+/**
+ * The whole page: its sending records where they stand, each line on its domain with its name
+ * (C-139), and receiving with the split under them.
+ */
 function page(s: SplitProps, send: DomainStatus = 'ready') {
   const p = at(send);
   const records = p.records.map((r) => ({ ...r, name: r.name.replace(domain.name, s.domain) }));
@@ -115,7 +119,8 @@ function page(s: SplitProps, send: DomainStatus = 'ready') {
     onCatchAll: tap,
     split: s,
   };
-  return { ...p, name: s.domain, sender: `maya@${s.domain}`, records, receive };
+  const from = fromOf(s.domain, linesOf(true));
+  return { ...p, name: s.domain, sender: `maya@${s.domain}`, from, records, receive };
 }
 
 /** At 1440, over More, which says her address is ready. */

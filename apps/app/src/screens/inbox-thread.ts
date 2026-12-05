@@ -20,7 +20,7 @@ import {
   write,
 } from '../../../../packages/conversations/src/contract.ts';
 import { PAGE, useMembers } from './inbox-data.ts';
-import { entriesOf, holdingOf, localOf, personOf } from './inbox-entries.ts';
+import { entriesOf, holdingOf, localOf } from './inbox-entries.ts';
 import { forwardOf, replyAsWrite, useReplyExtras } from './inbox-reply.ts';
 import { useThreadActions } from './inbox-thread-act.ts';
 import { useThreadAi } from './inbox-thread-ai.ts';
@@ -28,10 +28,11 @@ import { canReplyAs, composerOf } from './inbox-thread-composer.ts';
 import { linesOf } from './inbox-thread-lines.ts';
 import { useThreadMail } from './inbox-thread-mail.ts';
 import { limitOf, noop, type ThreadGoes } from './inbox-thread-parts.ts';
+import { useThreadPerson } from './inbox-thread-person.ts';
 import { useThreadReminder } from './inbox-thread-remind.ts';
 import { mentionableOf, useReplyDraft, useSecondReply, whileOpen } from './inbox-thread-team.ts';
 import type { InboxToastProps } from './inbox-types.ts';
-import { backAt, countOf, snoozeTimes } from './inbox-words.ts';
+import { backAt, snoozeTimes } from './inbox-words.ts';
 import { useSize } from './size.tsx';
 import { foldOf } from './thread-fold.ts';
 import type { ThreadViewProps } from './thread-view-types.ts';
@@ -102,20 +103,15 @@ export function useInboxThread(
   const own = addressOwner && addressOwner.id !== me.id ? addressOwner.first : undefined;
   const theirs = lost?.id === id ? lost.kind : undefined;
   const words = { t, locale, now, members, addressOf: line?.personal ? line.ownerId : null };
-  const person = personOf(
-    read.data,
-    {
-      conversations: countOf(
-        locale,
-        (all.data?.items ?? []).filter((x) => x.personId === thread?.personId && thread?.personId)
-          .length,
-      ),
-      consent: email ? t(`app.thread.person.consent.${email.state}`) : undefined,
-      // What they are to the business (C-115): New until a member sorts them.
-      kind: said.data ? t(`app.kind.${said.data.person.kind ?? 'new'}`) : undefined,
-    },
+  // About, Recent and Agreed to, as their page says them (C-145).
+  const person = useThreadPerson({
+    id,
+    read: read.data,
+    said: said.data,
+    listed: all.data?.items ?? [],
     words,
-  );
+    goes,
+  });
   const faceOfThem = { name: person.name };
 
   const tell = (next: InboxToastProps, back?: () => Promise<unknown>) => {

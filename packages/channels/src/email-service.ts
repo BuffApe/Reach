@@ -20,11 +20,27 @@ function layoutHtml(text: string, style?: Outgoing['layoutStyle']) {
   return `<div style="max-width:600px;margin:auto;padding:24px;border-top:${edge};background:${background};color:#20242c">${html}</div>`;
 }
 
+/** The longest sender name one email carries (BuffCore's `FROM_NAME_MAX`): a longer one is cut. */
+const NAME_MAX = 78;
+
+/** The sender's name as BuffCore takes it: on one line, cut to its length; none when nothing is left. */
+const nameOf = (name: string | null) => {
+  const one = (name ?? '').replace(/\s+/g, ' ').trim().slice(0, NAME_MAX).trim();
+  return one ? { fromName: one } : {};
+};
+
 /**
- * The mail BuffCore sends for a message: the body and the host's footer, as text and as HTML. With
- * `account` (the workspace that sends it, C-096) Amazon SES sends it as that workspace's own tenant
- * and tags it, so its bounces and complaints name the workspace and pause no other; Resend and SMTP
- * carry it and ignore it.
+ * The one-click unsubscribe headers (C-139, RFC 8058), for an https address only: that is what Gmail
+ * and Yahoo follow, and all BuffCore sends. Development's loopback http address stays in the words.
+ */
+const unsubscribeOf = (url: string | undefined) =>
+  url?.startsWith('https://') ? { listUnsubscribe: { url, oneClick: true } } : {};
+
+/**
+ * The mail BuffCore sends for a message: the body and the host's footer, as text and as HTML, under
+ * the sender's name (C-139). With `account` (the workspace that sends it, C-096) Amazon SES sends it
+ * as that workspace's own tenant and tags it, so its bounces and complaints name the workspace and
+ * pause no other; Resend and SMTP carry it and ignore it.
  */
 export function mailOf(
   line: { address: string; ownAddress?: boolean; replyTo?: string },
@@ -42,6 +58,8 @@ export function mailOf(
     subject: message.subject,
     html: layoutHtml(text, message.layoutStyle),
     text,
+    ...nameOf(message.fromName),
+    ...unsubscribeOf(message.unsubscribe),
     // On a domain SES verified for her (C-097) the mail is from the line's own address, so a reply
     // comes back to it with no help (C-095's interim reply-to falls away). Otherwise the service
     // sends from its one address and replies come to the line (or where the sender said).
@@ -61,9 +79,6 @@ export function mailOf(
  * `.ape/emails` and tests keep it in BuffCore's outbox; those give no id, so the row keeps a
  * `local_` one. Nothing here learns of a delivery: a send is "sent", and a provider's report
  * (arriving through `receive`) is what says more. SMTP reports none, so its rows stay "sent".
- *
- * Until BuffCore takes a display name per mail, the business's name (`fromName`) does not leave:
- * the service's own from address (and name) is what the reader sees.
  */
 export const emailService: Adapter = {
   ...emailSimulator,

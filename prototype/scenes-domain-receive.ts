@@ -3,6 +3,7 @@
 
 import en from '../apps/app/src/i18n/en.ts';
 import type { ReceiveProps } from '../apps/app/src/screens/DomainReceive.tsx';
+import { listOf } from '../apps/app/src/screens/formats.ts';
 import {
   elsewhere,
   receiveHost,
@@ -12,8 +13,8 @@ import {
   wrongFound,
 } from './data/domain-receive.ts';
 import { sesRecords } from './data/domain-records.ts';
-import { maya } from './data/maya.ts';
-import { samHue } from './data/send-as.ts';
+import { FROM_LOCAL, fromOf, linesOf } from './data/mail-from-you.ts';
+import { workspace } from './data/maya.ts';
 import type { DomainStatus } from './domain-store.ts';
 import type { ReceiveStatus } from './receive-store.ts';
 import { one, type Scene, shell, tap } from './scene-kit.ts';
@@ -22,11 +23,27 @@ import { more } from './scenes-shell.ts';
 
 type Way = ReceiveProps['way'];
 
-/** J10's team: her own address, Sam's, and the two they share. */
+/** J10's team on her domain: the lines that come with it (hello@, support@, hers) and Sam's own. */
+const team = linesOf(true);
+
+/**
+ * Where each address lands, from the same lines the sender list draws (C-139): a person's own to
+ * them, by first name and face, and the shared ones together to Shared, with the mark (C-144).
+ */
 const routes = [
-  { addresses: 'maya@', to: 'Maya', face: { name: 'Maya Torres', hue: maya.hue } },
-  { addresses: 'sam@', to: 'Sam', face: { name: 'Sam Okafor', hue: samHue } },
-  { addresses: 'hello@ and support@', to: en['app.domain.receive.to.shared'] },
+  ...team.flatMap((a) =>
+    a.person
+      ? [{ addresses: `${a.local}@`, to: a.person.name.split(' ')[0] ?? '', face: a.person }]
+      : [],
+  ),
+  {
+    addresses: listOf(
+      team.filter((a) => !a.person).map((a) => `${a.local}@`),
+      'en-US',
+    ),
+    to: en['app.domain.receive.to.shared'],
+    mark: workspace.name,
+  },
 ];
 
 /** The receiving part as the store's fake DNS left it, for her domain and the way she picked. */
@@ -64,8 +81,12 @@ function receive(state: ReceiveStatus, way: Way = 'domain', name = domain.name):
   };
 }
 
-/** The whole page: the sending records where they stand, and receiving under them. */
-const page = (send: DomainStatus, rec: ReceiveProps) => ({ ...at(send), receive: rec });
+/** The whole page: the sending records where they stand, each line's name, and receiving under them. */
+const page = (send: DomainStatus, rec: ReceiveProps) => ({
+  ...at(send),
+  from: fromOf(domain.name, team),
+  receive: rec,
+});
 
 /** A domain that already gets its mail at Google Workspace: its sending records, under its name. */
 const hq = (state: ReceiveStatus, way: Way = 'domain') => {
@@ -75,7 +96,15 @@ const hq = (state: ReceiveStatus, way: Way = 'domain') => {
     name: r.name.replace(domain.name, elsewhere.name),
   }));
   const rec = receive(state, way, elsewhere.name);
-  return { ...p, name: elsewhere.name, sender: `maya@${elsewhere.name}`, records, receive: rec };
+  const sender = `${FROM_LOCAL}@${elsewhere.name}`;
+  return {
+    ...p,
+    name: elsewhere.name,
+    sender,
+    from: fromOf(elsewhere.name, team),
+    records,
+    receive: rec,
+  };
 };
 
 /** Over More, which says her address is ready: sending is, and receiving comes after it here. */

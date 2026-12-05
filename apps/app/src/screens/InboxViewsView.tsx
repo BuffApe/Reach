@@ -75,7 +75,8 @@ export function InboxViewsView(p: InboxViewsViewProps) {
 /** Nothing yet, then the three groups: in white cards on a phone, plain in the tablet's pane. */
 function Places(p: InboxViewsViewProps & { cards?: boolean }) {
   const t = useT();
-  const groups = (['views', 'addresses', 'folders'] as const).map((group) => ({
+  // The same order as the computer's views column: the folders before the addresses (C-145).
+  const groups = (['views', 'folders', 'addresses'] as const).map((group) => ({
     group,
     places: p.places.filter((x) => x.group === group),
   }));

@@ -132,6 +132,7 @@ function leadOf(t: ReturnType<typeof useT>, r: InboxRow): [string, LeadGlyph?] |
   if (r.mention) return [t('app.inbox.row.mention', { name: r.mention.by }), '@'];
   if (r.noReplySince) return [t('app.inbox.row.noReply', { day: r.noReplySince }), 'bell'];
   if (r.backAt) return [t('app.inbox.row.back', { when: r.backAt }), 'clock'];
+  if (r.product) return [t('app.person.recent.product', { template: r.product }), 'sprout'];
   if (r.sentBy && !(r.sentBy.you && !r.sentBy.as)) {
     const key = `app.inbox.row.sent${r.sentBy.you ? 'You' : 'By'}${r.sentBy.as ? 'As' : ''}`;
     return [t(key, { name: r.sentBy.name, as: r.sentBy.as ?? '' }), 'users'];

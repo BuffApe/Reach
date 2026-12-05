@@ -4,6 +4,7 @@ import { emailMode, opsStatus, serviceConfig } from '@buffcore/modules/ops';
 import type { Ctx } from '@buffcore/server';
 import type { z } from 'zod';
 import { heard as heardIn } from './email-in-status.ts';
+import { hostMail } from './first-email.ts';
 import { PROVIDER_KINDS, type providerRow } from './providers-contract.ts';
 import { activityOf } from './workspaces.ts';
 
@@ -174,5 +175,5 @@ export async function providerRows(ctx: Ctx) {
         ? { kind, status: 'off' }
         : { kind, status: states[kind], ...facts[kind] },
   );
-  return { rows, checkedAt: ops.checkedAt };
+  return { rows, checkedAt: ops.checkedAt, mail: hostMail(ctx) };
 }

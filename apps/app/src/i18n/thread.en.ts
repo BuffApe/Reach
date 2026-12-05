@@ -58,7 +58,8 @@ export default {
   'design.composer.copiesShort': 'Cc',
   'design.composer.signed': 'Signed: Maya · Lumen Notes',
   'design.state.cmp.phone': 'Phone: a sheet on the bottom edge, in three rows',
-  'design.state.cmp.phoneTyping': 'Phone: her words wrap, and the field grows to two rows',
+  'design.state.cmp.phoneTyping':
+    'Phone: her words wrap, and the field grows with them, an empty line under them',
   'design.state.cmp.phoneNote': 'Phone: a note',
   'design.state.cmp.open': 'A new email: the subject a line, the body filling the sheet',
 

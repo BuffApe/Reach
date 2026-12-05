@@ -1,4 +1,5 @@
 import type { Ctx } from '@buffcore/server';
+import { activate } from './flow-system.ts';
 import type { PlaybookTemplate } from './playbook-entity.ts';
 import { alreadyOn, refuseOtherSteps, turnOn } from './playbook-flow.ts';
 import { businessOf, flowsByKey, stepsView } from './playbook-read.ts';
@@ -38,6 +39,7 @@ export async function changeWelcome(
         await keepPendingRecipe(inner, accountId, flow.id);
         await turnOn(inner, accountId, template, flow.name, body.steps);
       }
+      activate(inner, flow);
       flow.state = 'on';
       flow.triggerSettings = { ...flow.triggerSettings, welcomeStartsAt: new Date().toISOString() };
       await resumeWelcome(inner, accountId, flow.id);

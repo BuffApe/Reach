@@ -18,8 +18,18 @@ import { HomeStarters } from './home-starters.tsx';
 import { NetBanner } from './NetBanner.tsx';
 import { useSize } from './size.tsx';
 
-/** The one next step home offers; it grows as later changes land. */
-export type NextStep = 'website' | 'first-email' | 'people' | 'domain' | 'update';
+/**
+ * The one next step home offers; it grows as later changes land. `domain-server`: on a server that
+ * sends only from its own address, where her mail goes from (C-144).
+ */
+export type NextStep =
+  | 'website'
+  | 'first-email'
+  | 'people'
+  | 'domain'
+  | 'domain-again'
+  | 'domain-server'
+  | 'update';
 
 export interface HomeViewProps {
   name: string;
@@ -34,8 +44,11 @@ export interface HomeViewProps {
   emailSent: boolean;
   /** How many people are in; zero when nobody is. Formatted by the view with `Intl`. */
   peopleCount?: number;
-  /** Her own address: connected, skipped for now, or not yet. */
-  domain?: 'none' | 'ready' | 'skipped';
+  /**
+   * Her own address: connected, skipped for now, or not yet; or `server`, on a server that sends only
+   * from its own address (C-144), where Reach sends to everyone from it and never says "only you".
+   */
+  domain?: 'none' | 'ready' | 'skipped' | 'server';
   /** How many domains are connected ("domains connected" for two); one when left out. */
   domains?: number;
   /** A domain needs a fix: the done line never says it is connected. */
@@ -245,7 +258,11 @@ function NextCard({ p, done, balance }: { p: HomeViewProps; done?: string; balan
       <Notes
         done={done}
         note={
-          p.emailSent && domain !== 'ready' && !p.domainHeld && p.owner !== false
+          p.emailSent &&
+          domain !== 'ready' &&
+          domain !== 'server' &&
+          !p.domainHeld &&
+          p.owner !== false
             ? t(domain === 'skipped' ? 'app.home.skipped' : 'app.home.onlyYou')
             : undefined
         }

@@ -217,6 +217,8 @@ describe('the recipe screens', () => {
       finished: 0,
       held: 0,
       sent: 0,
+      replied: 0,
+      stopped: 0,
     });
   });
 
@@ -295,7 +297,14 @@ describe('the recipe screens', () => {
       await em.flush();
       const people = (await inject('GET', `/v1/ext/flows/flows/${flow.id}/people`)).json();
       expect(people.inIt).toEqual([
-        { id: '01928c6e-0000-7000-8000-00000000a001', name: '', held: false, nextAt: null },
+        {
+          id: '01928c6e-0000-7000-8000-00000000a001',
+          name: '',
+          held: false,
+          heldFor: null,
+          nextAt: null,
+          zone: null,
+        },
       ]);
     } finally {
       await only.close();
@@ -364,8 +373,16 @@ describe('the recipe screens', () => {
     }
     await em.flush();
     const counted = (await ok('GET', `/v1/ext/flows/flows/${flow.id}`)).flow;
-    // Waiting, going and held are in it; two finished; the ended one is neither; one email went.
-    expect(counted.counts).toEqual({ inIt: 3, finished: 2, held: 1, sent: 1 });
+    // Waiting, going and held are in it; two finished; the ended one is neither (no stop rule ended
+    // it, so it isn't stopped either); one email went.
+    expect(counted.counts).toEqual({
+      inIt: 3,
+      finished: 2,
+      held: 1,
+      sent: 1,
+      replied: 0,
+      stopped: 0,
+    });
   });
 
   it('names who is in a flow and who finished it, the latest of each, and counts the rest', async () => {
@@ -378,6 +395,7 @@ describe('the recipe screens', () => {
     const ana = await person('Ana Ruiz', 'ana@example.com');
     const noName = await person(null, 'noname@example.com');
     const held = await person('Theo Rossi', 'theo@example.com');
+    const stuck = await person('Lena Park', 'lena@example.com');
     const done = await person('Priya Nair', 'priya@example.com');
 
     const em = t.app.orm.em.fork();
@@ -401,20 +419,41 @@ describe('the recipe screens', () => {
     const at = new Date('2026-12-01T15:00:00.000Z');
     run(ana, 'waiting', { nextAt: at });
     run(noName, 'running');
-    run(held, 'held');
+    // Held at its send for a value its template has none of (C-144), and one held for another reason.
+    const waits = run(held, 'held', { position: 1 });
+    run(stuck, 'held');
     run(done, 'done');
     // An event is not a person: it is not listed.
     run('01928c6e-0000-7000-8000-00000000e001', 'running', { subjectKind: 'event' });
     // Waiting for an event, so no time is promised.
     run('01928c6e-0000-7000-8000-00000000dead', 'waiting', { waitEvent: 'paid', nextAt: at });
     await em.flush();
+    // An earlier step's own reason is not what holds it now: only the step it is held at says.
+    for (const [position, name] of [
+      [0, 'first name'],
+      [1, 'plan name'],
+    ] as const) {
+      em.create(RunStepEntity, {
+        accountId: account,
+        runId: waits.id,
+        position,
+        kind: 'send',
+        result: 'held',
+        reason: 'variableEmpty',
+        detail: { name },
+        at: new Date(),
+      });
+    }
+    await em.flush();
 
     const people = await ok('GET', `/v1/ext/flows/flows/${flow.id}/people`);
     const byName = (name: string) => people.inIt.find((p: { name: string }) => p.name === name);
-    expect(people.inIt).toHaveLength(4);
+    expect(people.inIt).toHaveLength(5);
     expect(byName('Ana Ruiz')).toMatchObject({ id: ana, held: false, nextAt: at.toISOString() });
+    expect(byName('Ana Ruiz').heldFor).toBeNull();
     expect(byName('noname@example.com')).toMatchObject({ id: noName, nextAt: null });
-    expect(byName('Theo Rossi')).toMatchObject({ held: true });
+    expect(byName('Theo Rossi')).toMatchObject({ held: true, heldFor: 'plan name' });
+    expect(byName('Lena Park')).toMatchObject({ id: stuck, held: true, heldFor: null });
     // A person this workspace does not have has no name, and a wait for an event has no time.
     expect(byName('')).toMatchObject({ nextAt: null });
     expect(people.finished).toEqual([{ id: done, name: 'Priya Nair' }]);

@@ -37,6 +37,7 @@ vi.mock('expo-router', () => ({
   usePathname: () => nav.pathname,
   useGlobalSearchParams: () => nav.search,
   Stack: () => <span>the stack</span>,
+  Slot: () => null,
 }));
 vi.mock('@buffcore/app-shell', () => ({
   useShell: () => ({ api: {} }),

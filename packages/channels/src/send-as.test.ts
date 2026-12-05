@@ -170,8 +170,11 @@ describe('everyone’s own address, and sending as a teammate (C-113)', () => {
     ]);
     expect(await audited('granted')).toBe(1);
     expect(await audited('used')).toBe(1);
-    // Her own mail is hers, not "sent by" anyone.
-    expect((await send(member, hers)).json().message.sentBy).toBeNull();
+    // Her own mail is hers, not "sent by" anyone, and carries her name whatever was asked (C-139).
+    expect(
+      (await send(member, hers, { fromName: 'Lumen Notes' })).json().message.sentBy,
+    ).toBeNull();
+    expect(seen.at(-1)?.fromName).toBe(MINIMAL.member.name);
   });
 
   it('replaces a yes that stands with the new one, the old ended as taken back', async () => {

@@ -1,5 +1,5 @@
 import { useT } from '@buffcore/i18n/react';
-import { Button, Sheet, Text } from '@buffcore/ui';
+import { Button, Sheet } from '@buffcore/ui';
 import { ChoiceRows } from '../../../../design/components/ChoiceRows.tsx';
 import type { LineOwner } from './LineOwner.tsx';
 import { LineRows } from './LineRows.tsx';
@@ -81,9 +81,16 @@ export function LinesView(p: LinesViewProps) {
   // A row says where it stands only when it isn't ready (PEOPLE-12), and not when every row stands
   // so and the note above already says it.
   const said = saidByNote(p);
+  // What Lines is, or what holds it, held under the heading as every pushed page's line (C-144).
+  const intro = p.held
+    ? t(p.mailStillArrives === false ? 'app.lines.note.heldSend' : 'app.lines.note.held', {
+        domain: p.held,
+      })
+    : t(`app.lines.note.${p.note}`);
   return (
     <PageFrame
       title={t('app.lines.title')}
+      intro={intro}
       onBack={p.onBack}
       load={p.load}
       offline={p.offline}
@@ -107,13 +114,6 @@ export function LinesView(p: LinesViewProps) {
         ) : undefined
       }
     >
-      <Text color="text-muted">
-        {p.held
-          ? t(p.mailStillArrives === false ? 'app.lines.note.heldSend' : 'app.lines.note.held', {
-              domain: p.held,
-            })
-          : t(`app.lines.note.${p.note}`)}
-      </Text>
       {shared.length > 0 ? (
         <LineRows
           title={both ? t('app.lines.shared') : undefined}

@@ -15,7 +15,7 @@ import { updateSend } from './data/sends.ts';
 import { namesOf } from './folder-rows.ts';
 import type { ConvAct } from './inbox-acts.ts';
 import { dateOf, dayName, snoozeTimes, whenLabel } from './inbox-format.ts';
-import { lastMessage, meOf, otherOf, reminderDue } from './inbox-model.ts';
+import { fromProduct, lastMessage, meOf, otherOf, reminderDue } from './inbox-model.ts';
 import type { Inbox, Signer } from './inbox-store.ts';
 import { fileViewOf } from './mail-props.ts';
 import { composerOf, replySheetsOf } from './reply-props.ts';
@@ -47,6 +47,8 @@ function linesOf(x: Conversation, b: Inbox, c: Common) {
     noReplySince: reminderDue(x, b.now) && last ? dayName(c, last.at, b.now) : undefined,
     optOut: stopped?.state === 'stopped' && stopped.at ? { on: dateOf(c, stopped.at) } : undefined,
     spam: x.state === 'spam',
+    // Her product's one email (C-137): no holder, Done or Reply box until someone replies.
+    fromProduct: fromProduct(x),
     forwardedFrom: first?.subject,
     others: last?.cc?.length ? namesOf(c, last.cc) : undefined,
     replyAll: b.replyAll,
@@ -82,7 +84,10 @@ export function threadOf(
     ...linesOf(x, b, c),
     ai: threadAiOf(b, x, c, dispatch),
     subject: x.subject || c.t('app.inbox.noSubject'),
-    person: personOf(x, b, c),
+    person: personOf(x, b, c, {
+      open: (id) => dispatch({ type: 'inbox-open', id }),
+      page: (id) => dispatch({ type: 'people-open', id }),
+    }),
     address: `${x.to}@`,
     entries: shown.entries,
     earlier: shown.earlier,

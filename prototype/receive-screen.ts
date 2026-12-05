@@ -6,6 +6,7 @@
 import type { ReceiveProps } from '../apps/app/src/screens/DomainReceive.tsx';
 import { listOf } from '../apps/app/src/screens/formats.ts';
 import type { ReceiveRoute } from '../apps/app/src/screens/ReceiveRoutes.tsx';
+import type { SenderRow } from '../apps/app/src/screens/SenderNames.tsx';
 import {
   mailToday,
   receiveHost,
@@ -15,6 +16,7 @@ import {
   wrongFound,
 } from './data/domain-receive.ts';
 import { recordsFor } from './data/domain-records.ts';
+import { workspace } from './data/maya.ts';
 import { domain as sample } from './data/people.ts';
 import { replaces } from './receive-store.ts';
 import type { Common, Dispatch } from './screen-common.ts';
@@ -24,7 +26,8 @@ import type { Page } from './store.ts';
 
 /**
  * Each owned line's address and where it lands: a member's own to them, by name and face, and the
- * team's shared ones together to Shared. The addresses are on the host mail comes in at.
+ * team's shared ones together to Shared, with the workspace's mark (C-144). The addresses are on
+ * the host mail comes in at.
  */
 export function routesOf(page: Page, shared: string, locale = 'en-US'): ReceiveRoute[] {
   const lines = ownedLines({ ...page, domain: { ...page.domain, status: 'ready' } });
@@ -40,7 +43,25 @@ export function routesOf(page: Page, shared: string, locale = 'en-US'): ReceiveR
       : [],
   );
   const team = lines.filter((x) => x.owner.kind === 'team').map((x) => `${x.line.local}@`);
-  return [...own, ...(team.length ? [{ addresses: listOf(team, locale), to: shared }] : [])];
+  return [
+    ...own,
+    ...(team.length ? [{ addresses: listOf(team, locale), to: shared, mark: workspace.name }] : []),
+  ];
+}
+
+/**
+ * The same lines as an inbox shows each (C-139): a member's own with their name and face, the
+ * team's shared ones with the business's name and its mark. So the sender list and the routes
+ * always name the same addresses.
+ */
+export function sendersOf(page: Page, domain: string, business: string): SenderRow[] {
+  const lines = ownedLines({ ...page, domain: { ...page.domain, status: 'ready' } });
+  return lines.map((x) => {
+    const address = `${x.line.local}@${domain}`;
+    return x.owner.kind === 'member'
+      ? { address, name: x.owner.member.name, hue: hueOfMember(x.owner.member) }
+      : { address, name: business, shared: true };
+  });
 }
 
 export function receiveProps(

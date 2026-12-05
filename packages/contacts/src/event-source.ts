@@ -7,7 +7,7 @@ import { type Caller, refuse } from './roles.ts';
 import { AGAIN, EVENT_KEY_PREFIX } from './vocabulary.ts';
 
 /** What the key is kept as: nothing but this hash, so the key itself reaches no query, log or row. */
-const hashOf = (key: string) => createHash('sha256').update(key).digest('hex');
+export const hashOf = (key: string) => createHash('sha256').update(key).digest('hex');
 
 /** The same answer for a key that is wrong, stopped or unknown, so it tells a guesser nothing. */
 export const keyRefused = () =>
@@ -51,6 +51,7 @@ export async function makeSource(
     keyHint: key.slice(-4),
     status: 'active',
     createdAt: new Date(),
+    createdBy: caller.userId || null,
   });
   await flushOrConflict(ctx.em, AGAIN);
   return { source: viewOfSource(row), key };

@@ -408,6 +408,26 @@ describe('Email in on Operations › Status, with an inbound service on', () => 
     answer.items = [];
   });
 
+  it('says the server’s mail settings as the host set them: the shared domain and the footer (C-139)', async () => {
+    const read = (await get(t, '/v1/ext/reach/admin/providers')).json();
+    expect(read.mail).toEqual({ footer: true, sharedDomain: 'mail.test.example' });
+    // Development's placeholder, when the host set none, is said as such; a footer turned off is off.
+    const plain = await createProductTestApp({
+      product,
+      modules: [...buffcoreModules(product, { ai }), channelsActivity, extension],
+      settings: { reach: { footer: false } },
+    });
+    try {
+      expect((await get(plain, '/v1/ext/reach/admin/providers')).json().mail).toEqual({
+        footer: false,
+        sharedDomain: 'mail.reach.example',
+        devDefault: true,
+      });
+    } finally {
+      await plain.close();
+    }
+  });
+
   it('never returns a key or a token, and is the Owners’: a member is refused', async () => {
     const owners = await get(t, '/v1/ext/reach/admin/providers');
     expect(owners.statusCode).toBe(200);

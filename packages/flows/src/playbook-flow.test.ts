@@ -4,6 +4,7 @@ import { type Flow, StepEntity } from './flow-entity.ts';
 import type { PlaybookTemplate } from './playbook-entity.ts';
 import { turnOn } from './playbook-flow.ts';
 import { TemplateEntity, TemplateVersionEntity } from './template-entity.ts';
+import { NOT_ACTIVATED } from './test/product-flows.ts';
 
 const when = { id: 'when', title: 'Signs up' };
 const wait = { id: 'wait-1', title: 'Wait two days' };
@@ -37,6 +38,8 @@ function storedRecipe() {
     playbook: 'welcome',
     playbookRecipe: [],
     createdAt: new Date('2026-11-28T14:00Z'),
+    stops: null,
+    ...NOT_ACTIVATED,
   };
   const first = { id: 'first', currentVersion: 1 };
   const second = { id: 'second', currentVersion: 2 };

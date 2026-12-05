@@ -22,14 +22,15 @@ export const send = (id: string, text: string, template?: string): StepRec => ({
   line: from,
 });
 
-/** The flow's last step: she is told, by a push (a note on Home until C-024). */
-export const tellEnd = (text: string): StepRec => ({
+/** The flow's last step: she is told, by a push (a note on Home until C-024); `reply` when a reply is what she is told (C-144). */
+export const tellEnd = (text: string, reply = false): StepRec => ({
   id: 'tell',
   kind: 'do',
   act: 'tell',
   text,
   who: 'maya',
   how: 'push',
+  ...(reply ? { reply } : {}),
 });
 
 /** A send step as the recipe shows it: its subject, her line, and the whole email. */

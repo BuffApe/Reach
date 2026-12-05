@@ -1,5 +1,6 @@
 import { AppError, type Ctx } from '@buffcore/server';
 import { type Flow, FlowEntity } from './flow-entity.ts';
+import { activate } from './flow-system.ts';
 import { firstNoteConnected, monthWords, offerNeed, oldTrial } from './nudge-facts.ts';
 import { lockNudges } from './nudge-run.ts';
 import { MONTH_OFF, ONBOARDING_NUDGE, TRIAL_NUDGE } from './nudge-vocabulary.ts';
@@ -94,6 +95,7 @@ export async function changeNudge(
             kept,
           )
         : flow;
+    if (made.state !== 'on') activate(inner, made);
     made.state = 'on';
     made.triggerSettings = { ...made.triggerSettings, nudgeStartsAt: new Date().toISOString() };
     if (old) {

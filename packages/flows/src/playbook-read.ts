@@ -28,7 +28,7 @@ import { welcomeProgress } from './welcome-progress.ts';
 
 type Row = z.infer<typeof playbookRow>;
 type Step = z.infer<typeof playbookStep>;
-type Detail = z.infer<typeof getPlaybook.response>['playbook'];
+type Detail = Omit<z.infer<typeof getPlaybook.response>['playbook'], 'stops'>;
 
 const IN_IT = ['running', 'waiting', 'held'] as const;
 

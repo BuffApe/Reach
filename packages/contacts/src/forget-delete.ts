@@ -12,6 +12,7 @@ import {
 import { KeptEntity } from './forget-entity.ts';
 import { codeOf } from './kept.ts';
 import { PreferenceTokenEntity } from './link-entity.ts';
+import { StripeConnectionEntity } from './stripe-entity.ts';
 
 /** The subject type Reach forgets: a contact, whatever addresses they held. */
 export const SUBJECT = 'contact';
@@ -29,6 +30,27 @@ export async function recordsOf(ctx: Ctx, accountId: string, id: string) {
     ids.push(...next);
   }
   return ids.reverse();
+}
+
+/**
+ * The Stripe page's last payment says who paid (C-136): when it was this person, it is cleared, so
+ * their name goes with them. One kept before it carried the payer's ID is matched by their name or address.
+ */
+async function forgetLastPayment(
+  ctx: Ctx,
+  accountId: string,
+  ids: readonly string[],
+  said: readonly string[],
+) {
+  const row = await ctx.em.findOne(StripeConnectionEntity, { accountId });
+  const last = row?.lastPayment;
+  if (!row || !last) return;
+  const theirs = last.personId
+    ? ids.includes(last.personId)
+    : Boolean(last.who) && said.includes(last.who);
+  if (!theirs) return;
+  row.lastPayment = null;
+  await ctx.em.flush();
 }
 
 /**
@@ -72,6 +94,10 @@ export async function forgetContact(
     $or: [{ keptId: { $in: ids } }, { mergedId: { $in: ids } }],
   });
   await ctx.em.nativeDelete(ContactEntity, { accountId, id: { $in: ids } });
+  await forgetLastPayment(ctx, accountId, ids, [
+    ...contacts.map((row) => row.fullName),
+    ...addresses.flatMap((row) => [row.addressText, row.normalAddress]),
+  ]);
   return {
     removed: {
       addresses: addresses.length,

@@ -10,7 +10,8 @@ import { useWorkspaces } from '../screens/use-workspaces.ts';
 
 /**
  * More: the balance, your lines, what Reach knows (C-030), the AI (C-032), how your emails look (C-088), your team
- * (C-072), your address (C-011: ready once her own domain is), your postal address (C-063) and
+ * (C-072), your address (C-011: ready once her own domain is; the server's, with her name, on a
+ * server that sends from its own address, C-144), your postal address (C-063) and
  * settings. Your business (C-002) joins when its change lands.
  */
 export default function More() {

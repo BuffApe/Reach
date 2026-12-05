@@ -18,7 +18,7 @@ export default {
   'flows.playbook.trial-ending.step.mail': 'Your trial has ended',
   'flows.playbook.trial-ending.step.mail.body':
     "Hi '{first name}', your trial has ended. Your work is still here: pick a plan and carry on where you left off. Reply if you want a hand choosing.",
-  'flows.playbook.trial-ending.step.wait': 'Wait two days',
+  'flows.playbook.trial-ending.step.wait': 'Then, 2 days later',
   'flows.playbook.trial-ending.step.paid': 'Paid or replied since? They stop here',
   'flows.playbook.trial-ending.step.offer': 'What the second email offers',
   'flows.playbook.trial-ending.step.offer.option.none': 'No offer: it asks what got in the way',
@@ -42,12 +42,12 @@ export default {
     'From your website and what new people ask most. In your email layout, signed by you.',
   'flows.playbook.onboarding.step.when': 'Someone signs up in your app',
   'flows.playbook.onboarding.step.when.detail': 'From now on',
-  'flows.playbook.onboarding.step.wait': 'Wait one day',
+  'flows.playbook.onboarding.step.wait': 'Then, 1 day later',
   'flows.playbook.onboarding.step.first': 'Made a first note? They stop here',
   'flows.playbook.onboarding.step.mail': 'Your first note takes ten seconds',
   'flows.playbook.onboarding.step.mail.body':
     "Hi '{first name}', you signed up for {business} yesterday. Write one note, anything at all. If you’d like a hand, reply to this email.",
-  'flows.playbook.onboarding.step.wait-2': 'Wait three days',
+  'flows.playbook.onboarding.step.wait-2': 'Then, 3 days later',
   'flows.playbook.onboarding.step.mail-2': 'Want a hand getting started?',
   'flows.playbook.onboarding.step.mail-2.body':
     "Hi '{first name}', I noticed you haven’t written a note yet. If something got in the way, reply and tell me. I read every one.",

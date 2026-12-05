@@ -351,6 +351,104 @@ describe('the nudge playbooks', () => {
     tap('See who');
     expect(screen.getByText('Priya Nair')).toBeTruthy();
   });
+
+  describe('when it stops (C-138)', () => {
+    const paid = { reply: true, events: ['order_paid'] };
+    const reply = () => fireEvent.click(screen.getByRole('switch', { name: 'They reply' }));
+
+    it('keeps what she sets before it is on, and sends it with Turn on', async () => {
+      nav.search = { id: 'trial-ending' };
+      sdk.answers.get_playbook = trial({ nudge: nudge(), stops: paid });
+      const { default: Playbook } = await open();
+      show(<Playbook />);
+      expect(sdk.asked.get_events).toEqual({ query: { limit: 50 } });
+      reply();
+      // Nothing is saved yet: it has no flow.
+      expect(sdk.calls).toEqual([]);
+      tap('Turn on');
+      expect(lastCall()).toEqual([
+        'set_playbook_state',
+        {
+          params: { key: 'trial-ending' },
+          body: expect.objectContaining({
+            state: 'on',
+            stops: { reply: false, events: ['order_paid'] },
+          }),
+        },
+      ]);
+    });
+
+    it('changes a running one at once, and a failed change offers a retry', async () => {
+      nav.search = { id: 'trial-ending' };
+      sdk.answers.get_playbook = trial({
+        state: 'on',
+        flow: 'nudge-flow',
+        nudge: nudge(),
+        stops: paid,
+      });
+      const { default: Playbook } = await open();
+      show(<Playbook />);
+      reply();
+      expect(lastCall()).toEqual([
+        'set_flow_stops',
+        { params: { id: 'nudge-flow' }, body: { reply: false, events: ['order_paid'] } },
+      ]);
+      cleanup();
+      sdk.failed = ['set_flow_stops'];
+      show(<Playbook />);
+      tap('Try again');
+      expect(sdk.retry).toHaveBeenCalledWith('get_playbook');
+    });
+
+    it('says on "Tell me if they reply" that a reply both stops it and tells her (C-144)', async () => {
+      nav.search = { id: 'checkin' };
+      sdk.answers.get_playbook = playbook({ stops: { reply: true, events: [] } });
+      const { default: Playbook } = await open();
+      show(<Playbook />);
+      expect(
+        screen.getByText('A reply stops it for them, and tells you with a push on your phone'),
+      ).toBeTruthy();
+      // A reply that no longer stops it: the step says only how it tells her.
+      reply();
+      expect(screen.getByText('A push on your phone')).toBeTruthy();
+      cleanup();
+      // The welcome series tells her with a note on Home.
+      nav.search = { id: 'welcome' };
+      sdk.answers.get_playbook = playbook({
+        ...row('welcome', 'Welcome series', 'ready'),
+        stops: { reply: true, events: [] },
+        steps: [
+          { id: 'tell', kind: 'do', title: 'Tell me if they reply', detail: 'A note on Home' },
+        ],
+      });
+      show(<Playbook />);
+      expect(screen.getByText('A reply stops it for them, and puts a note on Home')).toBeTruthy();
+      cleanup();
+      // A nudge's step that tells her is about who hasn't acted: its words stay.
+      nav.search = { id: 'trial-ending' };
+      sdk.answers.get_playbook = trial({
+        nudge: nudge(),
+        stops: paid,
+        steps: [
+          {
+            id: 'tell',
+            kind: 'do',
+            title: 'Tell me who still hasn’t paid',
+            detail: 'A note on Home',
+          },
+        ],
+      });
+      show(<Playbook />);
+      expect(screen.getByText('A note on Home')).toBeTruthy();
+    });
+
+    it('has no "Stop when…" on a playbook without stop rules', async () => {
+      sdk.answers.get_playbook = playbook({ stops: null });
+      const { default: Playbook } = await open();
+      show(<Playbook />);
+      expect(screen.queryByText('Stop when…')).toBeNull();
+    });
+  });
 });
 
 describe('the welcome series', () => {

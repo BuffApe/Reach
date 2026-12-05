@@ -21,8 +21,11 @@ export const TEAMMATE = [
   'flows.set_flow_state',
   'flows.update_flow',
   'flows.set_flow_trigger',
+  'flows.set_flow_stops',
   'flows.set_playbook_state',
   'flows.set_waitlist',
+  // Welcome them when they join (C-136): turning a flow on, as set_flow_state is.
+  'flows.turn_on_waitlist_welcome',
   'flows.make_recipe',
   'flows.start',
   'flows.signal',

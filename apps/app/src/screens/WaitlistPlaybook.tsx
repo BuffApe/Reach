@@ -16,6 +16,7 @@ import { PlaybookView } from './PlaybookView.tsx';
 import { type PlaybooksGo, useListRows } from './playbooks-list-data.ts';
 import { copyText, shareText } from './share.ts';
 import { loadOf } from './topics.ts';
+import { useWaitlistWelcome } from './use-waitlist-welcome.ts';
 import { useOwner, useWorkspace } from './use-workspace.ts';
 import { useOnline } from './use-workspaces.ts';
 import { waitlistParts } from './waitlist-parts-data.ts';
@@ -45,6 +46,7 @@ export function WaitlistPlaybook({ go }: { go: PlaybooksGo }) {
   const [draft, setDraft] = useState<string>();
   const [warn, setWarn] = useState<{ count: number; version: number }>();
   const list = read.data;
+  const welcome = useWaitlistWelcome(list, role !== 'watcher' && online);
   const byFriends = friends ?? list?.moveByFriends ?? true;
   const capped = cap ?? list?.capAt250 ?? false;
   const editable = role !== 'watcher' && online;
@@ -118,72 +120,78 @@ export function WaitlistPlaybook({ go }: { go: PlaybooksGo }) {
         onChoose={choose}
         waitlist={
           list
-            ? waitlistParts(t, locale, list, {
-                owner: isOwner,
-                ownerName: owner?.first,
-                online,
-                preview,
-                copied,
-                onPreview: setPreview,
-                onCopy: (what, value) => void copy(what, value),
-                byFriends,
-                onAddMoney: go.onAddMoney,
-                onPause: () => router.push('/'),
-                reward:
-                  draft === undefined
-                    ? undefined
-                    : {
-                        value: draft,
-                        onChange: setDraft,
-                        warn: warn
-                          ? t('app.waitlist.reward.warn', {
-                              n: new Intl.NumberFormat(locale).format(warn.count),
-                              reward: list.reward,
-                            })
-                          : undefined,
-                        disabled: reward.isPending || !online,
-                        error: reward.error ? errorText(reward.error, t) : undefined,
-                        onClose: () => {
-                          setDraft(undefined);
-                          setWarn(undefined);
-                          reward.reset();
-                        },
-                        onSave: () =>
-                          reward.mutate(
-                            { body: { reward: draft, ...(warn ? { version: warn.version } : {}) } },
-                            {
-                              onSuccess: (result) => {
-                                if (result.changed) {
-                                  setDraft(undefined);
-                                  setWarn(undefined);
-                                } else setWarn(result);
+            ? {
+                ...waitlistParts(t, locale, list, {
+                  owner: isOwner,
+                  ownerName: owner?.first,
+                  online,
+                  preview,
+                  copied,
+                  onPreview: setPreview,
+                  onCopy: (what, value) => void copy(what, value),
+                  byFriends,
+                  onAddMoney: go.onAddMoney,
+                  onPause: () => router.push('/'),
+                  reward:
+                    draft === undefined
+                      ? undefined
+                      : {
+                          value: draft,
+                          onChange: setDraft,
+                          warn: warn
+                            ? t('app.waitlist.reward.warn', {
+                                n: new Intl.NumberFormat(locale).format(warn.count),
+                                reward: list.reward,
+                              })
+                            : undefined,
+                          disabled: reward.isPending || !online,
+                          error: reward.error ? errorText(reward.error, t) : undefined,
+                          onClose: () => {
+                            setDraft(undefined);
+                            setWarn(undefined);
+                            reward.reset();
+                          },
+                          onSave: () =>
+                            reward.mutate(
+                              {
+                                body: { reward: draft, ...(warn ? { version: warn.version } : {}) },
                               },
-                            },
-                          ),
-                      },
-                onReward: () => setDraft(list.reward),
-                letIn:
-                  letting === undefined
-                    ? undefined
-                    : {
-                        value: letting,
-                        onChange: setLetting,
-                        pending: invite.isPending,
-                        error: invite.error ? errorText(invite.error, t) : undefined,
-                        onClose: () => {
-                          setLetting(undefined);
-                          invite.reset();
+                              {
+                                onSuccess: (result) => {
+                                  if (result.changed) {
+                                    setDraft(undefined);
+                                    setWarn(undefined);
+                                  } else setWarn(result);
+                                },
+                              },
+                            ),
                         },
-                        onSend: (count) =>
-                          invite.mutate(
-                            { body: { count, lineVersion: list.lineVersion } },
-                            {
-                              onSuccess: () => setLetting(undefined),
-                              onError: () => void read.refetch(),
-                            },
-                          ),
-                      },
-              })
+                  onReward: () => setDraft(list.reward),
+                  letIn:
+                    letting === undefined
+                      ? undefined
+                      : {
+                          value: letting,
+                          onChange: setLetting,
+                          pending: invite.isPending,
+                          error: invite.error ? errorText(invite.error, t) : undefined,
+                          onClose: () => {
+                            setLetting(undefined);
+                            invite.reset();
+                          },
+                          onSend: (count) =>
+                            invite.mutate(
+                              { body: { count, lineVersion: list.lineVersion } },
+                              {
+                                onSuccess: () => setLetting(undefined),
+                                onError: () => void read.refetch(),
+                              },
+                            ),
+                        },
+                }),
+                // Welcome them when they join (C-136): its line, and its sheet before it is made.
+                welcome,
+              }
             : undefined
         }
       />

@@ -16,6 +16,7 @@ export const messageOpens = route({
   }),
   response: z.object({ opened: z.array(zId) }),
   name: 'message_opens',
+  flow: true,
   description:
     'Say which of these outbound email message IDs in this workspace the email provider reported opened.',
   closedBecause: 'Used by the workspace’s sending flows.',

@@ -31,6 +31,10 @@ const OPENS = {
   'first-email': '/setup/first-email',
   people: '/people',
   domain: '/setup/domain',
+  // The email service changed, so her domain's records are asked for again (C-139).
+  'domain-again': '/setup/domain',
+  // On a server that sends from its own address, the page that says so (C-144).
+  'domain-server': '/setup/domain',
   update: '/flows/send',
 } as const;
 
@@ -82,7 +86,13 @@ export default function Home() {
   const domains = useRoute(api, listDomains, { query: { limit: 100 } }).data?.items ?? [];
   const readyDomains = domains.filter((d) => d.status === 'ready').length;
   const held = domains.find(isHeldDomain);
-  const next = reads ? null : (setup?.next ?? (setup?.domain === 'ready' ? 'update' : null));
+  // Her domain's records are asked again after a change of service (C-139): it holds until they are found.
+  const again = setup?.domain === 'again';
+  // On a server that sends from its own address, mail goes from it with her name (C-144): once she
+  // has seen that page, Home moves on to the update, as it does once her own domain is ready.
+  const server = setup?.domain === 'server';
+  const done = setup?.domain === 'ready' || server;
+  const next = reads ? null : (setup?.next ?? (done ? 'update' : null));
   const ownerName = rights.data?.people.find((p) => p.role === 'owner')?.name;
   const workspace = site?.profile?.businessName;
   return (
@@ -104,7 +114,7 @@ export default function Home() {
           : undefined
       }
       offline={workspaces.online === false}
-      domainHeld={Boolean(held)}
+      domainHeld={Boolean(held) || again}
       domains={readyDomains || undefined}
       {...(waitlist
         ? {
@@ -191,7 +201,17 @@ export default function Home() {
       siteRead={setup?.siteRead ?? false}
       emailSent={setup?.emailSent ?? false}
       peopleCount={setup?.peopleCount ?? 0}
-      domain={readyDomains ? 'ready' : domainSkipped ? 'skipped' : (setup?.domain ?? 'none')}
+      domain={
+        server
+          ? 'server'
+          : readyDomains || again
+            ? 'ready'
+            : domainSkipped
+              ? 'skipped'
+              : setup?.domain === 'ready'
+                ? 'ready'
+                : 'none'
+      }
       next={next}
       onBalance={() => router.push('/balance')}
       // Only the Owner adds money (C-125): at zero it is Home's one action, when low a quiet one (HOME-04).

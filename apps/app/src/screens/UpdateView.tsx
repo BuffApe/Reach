@@ -62,6 +62,7 @@ export function UpdateView(p: UpdateViewProps) {
       offline={p.offline}
       onRetry={p.onRetry}
       wide
+      writing
       primary={
         <Button
           size="lg"

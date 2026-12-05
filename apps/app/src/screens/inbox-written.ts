@@ -11,6 +11,7 @@ import { useRoute } from '@buffcore/sdk/react';
 import { listLines } from 'channels-extension/contract';
 import { listDrafts, listSent } from '../../../../packages/conversations/src/contract.ts';
 import { type Member, PAGE } from './inbox-data.ts';
+import { productRow, useProductSends } from './inbox-product.ts';
 import type { InboxRow } from './inbox-types.ts';
 import { backAt, firstLine, rowTime } from './inbox-words.ts';
 import type { Load } from './PageFrame.tsx';
@@ -62,6 +63,10 @@ export function sentRow(
   };
 }
 
+/** Rows by when each went, the newest first. */
+export const newestFirst = <R>(timed: readonly { at: string; row: R }[]): R[] =>
+  [...timed].sort((a, b) => Date.parse(b.at) - Date.parse(a.at)).map((x) => x.row);
+
 /**
  * The rows of Drafts or Sent, whichever `key` names; nothing is asked for any other place. `target`
  * says where a tapped row goes: a draft's ID opens the composer, a sent email's conversation opens.
@@ -81,11 +86,19 @@ export function useWritten(key: string, members: readonly Member[], me: Member) 
   const now = Date.now();
   const words = { t, locale, now };
   const ownerOf = (id: string) => lines.data?.items.find((x) => x.id === id)?.ownerId ?? null;
+  // Her product's emails (C-137) are Sent's too, among the team's by when they went.
+  const product = useProductSends(key === 'sent');
   const read = key === 'drafts' ? drafts : sent;
   const rows =
     key === 'drafts'
       ? (drafts.data?.items ?? []).map((d) => draftRow(d, words))
-      : (sent.data?.items ?? []).map((m) => sentRow(m, words, { members, me, ownerOf }));
+      : newestFirst([
+          ...(sent.data?.items ?? []).map((m) => ({
+            at: m.at,
+            row: sentRow(m, words, { members, me, ownerOf }),
+          })),
+          ...(product.data?.items ?? []).map((s) => ({ at: s.at, row: productRow(s, words) })),
+        ]);
   return {
     rows,
     drafts: drafts.data?.items ?? [],

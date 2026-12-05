@@ -1,8 +1,10 @@
 import { useT } from '@buffcore/i18n/react';
-import { Button, Icon, Sheet, Text, TextField } from '@buffcore/ui';
+import { Button, Icon, Sheet, Text } from '@buffcore/ui';
 import { View } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
 import { Figure } from '../../../../design/components/Figure.tsx';
+import { KeyboardSafeSheet } from '../../../../design/components/KeyboardSafe.tsx';
+import { WritingField } from '../../../../design/components/WritingField.tsx';
 
 /**
  * The investor update, read whole before it goes (C-036): its words to change, who gets it one
@@ -24,37 +26,28 @@ export interface OnceSheetProps {
   onClose: () => void;
 }
 
-/**
- * The field is as tall as the email, with a line to spare: the sheet scrolls, never the field, so
- * the email reads whole (PLAY-13). A long line counts as the lines it wraps to on a phone.
- */
-const rowsOf = (text: string) =>
-  text.split(NEWLINE).reduce((n, line) => n + Math.max(1, Math.ceil(line.length / WRAP)), 1);
-
 export function OnceSheet({ s }: { s: OnceSheetProps }) {
   const t = useT();
   return (
-    <Sheet
-      open
-      title={s.subject}
-      onClose={s.onClose}
-      closeLabel={t('app.once.close')}
-      footer={
-        s.button && s.onSend ? (
-          <Button size="lg" disabled={Boolean(s.block)} onPress={s.onSend}>
-            {s.button}
-          </Button>
-        ) : undefined
-      }
-    >
-      <View style={styles.box}>
-        <TextField
+    <Sheet open title={s.subject} onClose={s.onClose} closeLabel={t('app.once.close')}>
+      {/* The body scrolls inside the sheet, and the sheet rises with the keyboard, Send under the
+          words, so the line she is changing and Send stay in view. */}
+      <KeyboardSafeSheet
+        action={
+          s.button && s.onSend ? (
+            <Button size="lg" disabled={Boolean(s.block)} onPress={s.onSend}>
+              {s.button}
+            </Button>
+          ) : undefined
+        }
+      >
+        {/* As tall as the email: the sheet scrolls, never the field, so it reads whole (PLAY-13). */}
+        <WritingField
           label={t('app.once.words')}
           value={s.value}
           onChange={s.onChange}
           disabled={!s.onChange}
-          multiline
-          rows={rowsOf(s.value)}
+          maxLines={Number.POSITIVE_INFINITY}
         />
         <Figure tone="strong">{s.summary}</Figure>
         {s.balance ? <Text color="text-muted">{s.balance}</Text> : null}
@@ -69,17 +62,12 @@ export function OnceSheet({ s }: { s: OnceSheetProps }) {
             </View>
           </View>
         ) : null}
-      </View>
+      </KeyboardSafeSheet>
     </Sheet>
   );
 }
 
-/** About how many characters a phone's line holds at the field's size. */
-const WRAP = 40;
-const NEWLINE = String.fromCharCode(10);
-
 const styles = StyleSheet.create((theme) => ({
-  box: { gap: theme.space['space-3'] },
   row: { flexDirection: 'row', alignItems: 'center', gap: theme.space['space-2'] },
   grow: { flex: 1, minWidth: 0 },
 }));

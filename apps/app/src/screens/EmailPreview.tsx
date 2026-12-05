@@ -2,7 +2,7 @@ import { useT } from '@buffcore/i18n/react';
 import { Icon, Text } from '@buffcore/ui';
 import { View } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
-import { Words } from '../../../../design/recipe/Words.tsx';
+import { type HeldWord, Words } from '../../../../design/recipe/Words.tsx';
 
 export interface EmailPreviewProps {
   /** The layout's name, shown beside its logo. */
@@ -22,6 +22,8 @@ export interface EmailPreviewProps {
   /** Who it is from and its subject, as the inbox shows them (the email as it arrives). */
   from?: string;
   subject?: string;
+  /** Variables with no value, by name: their chips carry the glyph, as the Variables card's (C-135). */
+  held?: Readonly<Record<string, HeldWord>>;
 }
 
 /**
@@ -34,7 +36,10 @@ export function EmailPreview(p: EmailPreviewProps) {
     <View style={styles.box}>
       {p.from || p.subject ? (
         <View style={styles.inbox}>
-          {p.subject ? (
+          {/* A variable with no value keeps its chip, never raw braces (C-135). */}
+          {p.subject?.includes('{') ? (
+            <Words text={p.subject} variant="body" held={p.held} />
+          ) : p.subject ? (
             <Text weight="medium" color="text-strong">
               {p.subject}
             </Text>
@@ -69,7 +74,7 @@ export function EmailPreview(p: EmailPreviewProps) {
         </Text>
       </View>
       <View style={styles.copy}>
-        <Words text={p.body} variant="body" />
+        <Words text={p.body} variant="body" held={p.held} />
         <Text color="text-muted">{p.signature}</Text>
       </View>
       <View style={styles.foot}>

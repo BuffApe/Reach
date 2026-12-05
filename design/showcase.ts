@@ -108,6 +108,7 @@ const reachComponents = [
   'FilterBar',
   'Figure',
   'GateRow',
+  'KeyboardSafe',
   'ListDetail',
   'MailBody',
   'MenuRows',
@@ -127,6 +128,7 @@ const reachComponents = [
   'Timeline',
   'Toast',
   'WorkspaceRow',
+  'WritingField',
 ] as const;
 
 export const showcase: SceneInput<Views>[] = [

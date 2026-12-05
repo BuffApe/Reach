@@ -9,23 +9,23 @@ importers:
   .:
     dependencies:
       '@buffcore/admin-shell':
-        specifier: 0.8.39
-        version: 0.8.39(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)
+        specifier: 0.8.47
+        version: 0.8.47(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)
       '@buffcore/app-shell':
-        specifier: 0.8.39
-        version: 0.8.39(xakea32ayqh2teyxh77zpc2dsu)
+        specifier: 0.8.47
+        version: 0.8.47(xakea32ayqh2teyxh77zpc2dsu)
       '@buffcore/config':
-        specifier: 0.8.39
-        version: 0.8.39
+        specifier: 0.8.47
+        version: 0.8.47
       '@buffcore/i18n':
-        specifier: 0.8.39
-        version: 0.8.39(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)
+        specifier: 0.8.47
+        version: 0.8.47(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)
       '@buffcore/tokens':
-        specifier: 0.8.39
-        version: 0.8.39
+        specifier: 0.8.47
+        version: 0.8.47
       '@buffcore/ui':
-        specifier: 0.8.39
-        version: 0.8.39(react-native-svg@15.15.4(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3))(react-native-unistyles@3.5.2(@react-native/normalize-colors@0.86.3)(react-native-nitro-modules@0.37.1(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3))(react-native-reanimated@4.5.1(react-native-worklets@0.10.1(@babel/core@7.29.13)(@react-native/metro-config@0.86.3)(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(vitest@5.0.3)
+        specifier: 0.8.47
+        version: 0.8.47(react-native-svg@15.15.4(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3))(react-native-unistyles@3.5.2(@react-native/normalize-colors@0.86.3)(react-native-nitro-modules@0.37.1(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3))(react-native-reanimated@4.5.1(react-native-worklets@0.10.1(@babel/core@7.29.13)(@react-native/metro-config@0.86.3)(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(vitest@5.0.3)
       react:
         specifier: 19.2.3
         version: 19.2.3
@@ -46,8 +46,8 @@ importers:
         specifier: 2.5.15
         version: 2.5.15
       '@buffcore/cli':
-        specifier: 0.8.39
-        version: 0.8.39(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)(vitest@5.0.3)
+        specifier: 0.8.47
+        version: 0.8.47(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)(vitest@5.0.3)
       '@react-native/metro-config':
         specifier: 0.86.3
         version: 0.86.3
@@ -76,23 +76,23 @@ importers:
   apps/admin:
     dependencies:
       '@buffcore/admin-shell':
-        specifier: 0.8.39
-        version: 0.8.39(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)
+        specifier: 0.8.47
+        version: 0.8.47(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)
       '@buffcore/contracts':
-        specifier: 0.8.39
-        version: 0.8.39
+        specifier: 0.8.47
+        version: 0.8.47
       '@buffcore/i18n':
-        specifier: 0.8.39
-        version: 0.8.39(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)
+        specifier: 0.8.47
+        version: 0.8.47(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)
       '@buffcore/payments':
-        specifier: 0.8.39
-        version: 0.8.39(3qq5empbzrosjcwqiouf4aue5q)
+        specifier: 0.8.47
+        version: 0.8.47(u5pradij2ou2jccjv7mm2rn3ha)
       '@buffcore/sdk':
-        specifier: 0.8.39
-        version: 0.8.39(react@19.2.3)
+        specifier: 0.8.47
+        version: 0.8.47(react@19.2.3)
       '@buffcore/tokens':
-        specifier: 0.8.39
-        version: 0.8.39
+        specifier: 0.8.47
+        version: 0.8.47
       '@fontsource/ibm-plex-mono':
         specifier: 5.3.0
         version: 5.3.0
@@ -119,8 +119,8 @@ importers:
         version: 4.6.5
     devDependencies:
       '@buffcore/ui':
-        specifier: 0.8.39
-        version: 0.8.39(react-native-svg@15.15.4(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3))(react-native-unistyles@3.5.2(@react-native/normalize-colors@0.86.3)(react-native-nitro-modules@0.37.1(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3))(react-native-reanimated@4.5.1(react-native-worklets@0.10.1(@babel/core@7.29.13)(@react-native/metro-config@0.86.3)(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(vitest@5.0.3)
+        specifier: 0.8.47
+        version: 0.8.47(react-native-svg@15.15.4(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3))(react-native-unistyles@3.5.2(@react-native/normalize-colors@0.86.3)(react-native-nitro-modules@0.37.1(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3))(react-native-reanimated@4.5.1(react-native-worklets@0.10.1(@babel/core@7.29.13)(@react-native/metro-config@0.86.3)(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(vitest@5.0.3)
       '@react-native/metro-config':
         specifier: 0.86.3
         version: 0.86.3
@@ -149,29 +149,29 @@ importers:
   apps/api:
     dependencies:
       '@buffcore/cli':
-        specifier: 0.8.39
-        version: 0.8.39(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)(vitest@5.0.3)
+        specifier: 0.8.47
+        version: 0.8.47(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)(vitest@5.0.3)
       '@buffcore/config':
-        specifier: 0.8.39
-        version: 0.8.39
+        specifier: 0.8.47
+        version: 0.8.47
       '@buffcore/contracts':
-        specifier: 0.8.39
-        version: 0.8.39
+        specifier: 0.8.47
+        version: 0.8.47
       '@buffcore/db':
-        specifier: 0.8.39
-        version: 0.8.39
+        specifier: 0.8.47
+        version: 0.8.47
       '@buffcore/i18n':
-        specifier: 0.8.39
-        version: 0.8.39(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)
+        specifier: 0.8.47
+        version: 0.8.47(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)
       '@buffcore/modules':
-        specifier: 0.8.39
-        version: 0.8.39(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)(vitest@5.0.3)
+        specifier: 0.8.47
+        version: 0.8.47(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)(vitest@5.0.3)
       '@buffcore/payments':
-        specifier: 0.8.39
-        version: 0.8.39(3qq5empbzrosjcwqiouf4aue5q)
+        specifier: 0.8.47
+        version: 0.8.47(u5pradij2ou2jccjv7mm2rn3ha)
       '@buffcore/server':
-        specifier: 0.8.39
-        version: 0.8.39(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)
+        specifier: 0.8.47
+        version: 0.8.47(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)
       channels-extension:
         specifier: workspace:*
         version: link:../../packages/channels
@@ -203,26 +203,26 @@ importers:
   apps/app:
     dependencies:
       '@buffcore/app-shell':
-        specifier: 0.8.39
-        version: 0.8.39(xakea32ayqh2teyxh77zpc2dsu)
+        specifier: 0.8.47
+        version: 0.8.47(xakea32ayqh2teyxh77zpc2dsu)
       '@buffcore/contracts':
-        specifier: 0.8.39
-        version: 0.8.39
+        specifier: 0.8.47
+        version: 0.8.47
       '@buffcore/i18n':
-        specifier: 0.8.39
-        version: 0.8.39(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)
+        specifier: 0.8.47
+        version: 0.8.47(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)
       '@buffcore/payments':
-        specifier: 0.8.39
-        version: 0.8.39(3qq5empbzrosjcwqiouf4aue5q)
+        specifier: 0.8.47
+        version: 0.8.47(u5pradij2ou2jccjv7mm2rn3ha)
       '@buffcore/sdk':
-        specifier: 0.8.39
-        version: 0.8.39(react@19.2.3)
+        specifier: 0.8.47
+        version: 0.8.47(react@19.2.3)
       '@buffcore/tokens':
-        specifier: 0.8.39
-        version: 0.8.39
+        specifier: 0.8.47
+        version: 0.8.47
       '@buffcore/ui':
-        specifier: 0.8.39
-        version: 0.8.39(react-native-svg@15.15.4(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3))(react-native-unistyles@3.5.2(@react-native/normalize-colors@0.86.3)(react-native-nitro-modules@0.37.1(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3))(react-native-reanimated@4.5.1(react-native-worklets@0.10.1(@babel/core@7.29.13)(@react-native/metro-config@0.86.3)(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(vitest@5.0.3)
+        specifier: 0.8.47
+        version: 0.8.47(react-native-svg@15.15.4(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3))(react-native-unistyles@3.5.2(@react-native/normalize-colors@0.86.3)(react-native-nitro-modules@0.37.1(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3))(react-native-reanimated@4.5.1(react-native-worklets@0.10.1(@babel/core@7.29.13)(@react-native/metro-config@0.86.3)(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(vitest@5.0.3)
       '@expo/log-box':
         specifier: 57.0.5
         version: 57.0.5(expo@57.0.27)(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)
@@ -360,23 +360,29 @@ importers:
         specifier: 30.1.2
         version: 30.1.2(@noble/hashes@2.4.0)
 
+  apps/e2e:
+    devDependencies:
+      '@playwright/test':
+        specifier: 1.63.0
+        version: 1.63.0
+
   packages/channels:
     dependencies:
       '@buffcore/contracts':
-        specifier: 0.8.39
-        version: 0.8.39
+        specifier: 0.8.47
+        version: 0.8.47
       '@buffcore/db':
-        specifier: 0.8.39
-        version: 0.8.39
+        specifier: 0.8.47
+        version: 0.8.47
       '@buffcore/i18n':
-        specifier: 0.8.39
-        version: 0.8.39(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)
+        specifier: 0.8.47
+        version: 0.8.47(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)
       '@buffcore/modules':
-        specifier: 0.8.39
-        version: 0.8.39(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)(vitest@5.0.3)
+        specifier: 0.8.47
+        version: 0.8.47(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)(vitest@5.0.3)
       '@buffcore/server':
-        specifier: 0.8.39
-        version: 0.8.39(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)
+        specifier: 0.8.47
+        version: 0.8.47(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)
       htmlparser2:
         specifier: 12.0.0
         version: 12.0.0
@@ -385,26 +391,26 @@ importers:
         version: 4.6.5
     devDependencies:
       '@buffcore/config':
-        specifier: 0.8.39
-        version: 0.8.39
+        specifier: 0.8.47
+        version: 0.8.47
 
   packages/contacts:
     dependencies:
       '@buffcore/contracts':
-        specifier: 0.8.39
-        version: 0.8.39
+        specifier: 0.8.47
+        version: 0.8.47
       '@buffcore/db':
-        specifier: 0.8.39
-        version: 0.8.39
+        specifier: 0.8.47
+        version: 0.8.47
       '@buffcore/i18n':
-        specifier: 0.8.39
-        version: 0.8.39(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)
+        specifier: 0.8.47
+        version: 0.8.47(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)
       '@buffcore/modules':
-        specifier: 0.8.39
-        version: 0.8.39(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)(vitest@5.0.3)
+        specifier: 0.8.47
+        version: 0.8.47(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)(vitest@5.0.3)
       '@buffcore/server':
-        specifier: 0.8.39
-        version: 0.8.39(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)
+        specifier: 0.8.47
+        version: 0.8.47(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)
       read-excel-file:
         specifier: 9.3.19
         version: 9.3.19
@@ -413,58 +419,58 @@ importers:
         version: 4.6.5
     devDependencies:
       '@buffcore/config':
-        specifier: 0.8.39
-        version: 0.8.39
+        specifier: 0.8.47
+        version: 0.8.47
 
   packages/conversations:
     dependencies:
       '@buffcore/contracts':
-        specifier: 0.8.39
-        version: 0.8.39
+        specifier: 0.8.47
+        version: 0.8.47
       '@buffcore/db':
-        specifier: 0.8.39
-        version: 0.8.39
+        specifier: 0.8.47
+        version: 0.8.47
       '@buffcore/i18n':
-        specifier: 0.8.39
-        version: 0.8.39(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)
+        specifier: 0.8.47
+        version: 0.8.47(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)
       '@buffcore/modules':
-        specifier: 0.8.39
-        version: 0.8.39(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)(vitest@5.0.3)
+        specifier: 0.8.47
+        version: 0.8.47(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)(vitest@5.0.3)
       '@buffcore/server':
-        specifier: 0.8.39
-        version: 0.8.39(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)
+        specifier: 0.8.47
+        version: 0.8.47(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)
       zod:
         specifier: 4.6.5
         version: 4.6.5
     devDependencies:
       '@buffcore/config':
-        specifier: 0.8.39
-        version: 0.8.39
+        specifier: 0.8.47
+        version: 0.8.47
 
   packages/flows:
     dependencies:
       '@buffcore/contracts':
-        specifier: 0.8.39
-        version: 0.8.39
+        specifier: 0.8.47
+        version: 0.8.47
       '@buffcore/db':
-        specifier: 0.8.39
-        version: 0.8.39
+        specifier: 0.8.47
+        version: 0.8.47
       '@buffcore/i18n':
-        specifier: 0.8.39
-        version: 0.8.39(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)
+        specifier: 0.8.47
+        version: 0.8.47(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)
       '@buffcore/modules':
-        specifier: 0.8.39
-        version: 0.8.39(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)(vitest@5.0.3)
+        specifier: 0.8.47
+        version: 0.8.47(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)(vitest@5.0.3)
       '@buffcore/server':
-        specifier: 0.8.39
-        version: 0.8.39(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)
+        specifier: 0.8.47
+        version: 0.8.47(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)
       zod:
         specifier: 4.6.5
         version: 4.6.5
     devDependencies:
       '@buffcore/config':
-        specifier: 0.8.39
-        version: 0.8.39
+        specifier: 0.8.47
+        version: 0.8.47
       contacts-extension:
         specifier: workspace:*
         version: link:../contacts
@@ -472,80 +478,80 @@ importers:
   packages/inboundmail:
     dependencies:
       '@buffcore/db':
-        specifier: 0.8.39
-        version: 0.8.39
+        specifier: 0.8.47
+        version: 0.8.47
       '@buffcore/modules':
-        specifier: 0.8.39
-        version: 0.8.39(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)(vitest@5.0.3)
+        specifier: 0.8.47
+        version: 0.8.47(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)(vitest@5.0.3)
       '@buffcore/server':
-        specifier: 0.8.39
-        version: 0.8.39(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)
+        specifier: 0.8.47
+        version: 0.8.47(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)
       postal-mime:
         specifier: 2.4.3
         version: 2.4.3
     devDependencies:
       '@buffcore/config':
-        specifier: 0.8.39
-        version: 0.8.39
+        specifier: 0.8.47
+        version: 0.8.47
 
   packages/knowledge:
     dependencies:
       '@buffcore/contracts':
-        specifier: 0.8.39
-        version: 0.8.39
+        specifier: 0.8.47
+        version: 0.8.47
       '@buffcore/db':
-        specifier: 0.8.39
-        version: 0.8.39
+        specifier: 0.8.47
+        version: 0.8.47
       '@buffcore/i18n':
-        specifier: 0.8.39
-        version: 0.8.39(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)
+        specifier: 0.8.47
+        version: 0.8.47(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)
       '@buffcore/modules':
-        specifier: 0.8.39
-        version: 0.8.39(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)(vitest@5.0.3)
+        specifier: 0.8.47
+        version: 0.8.47(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)(vitest@5.0.3)
       '@buffcore/server':
-        specifier: 0.8.39
-        version: 0.8.39(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)
+        specifier: 0.8.47
+        version: 0.8.47(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)
       zod:
         specifier: 4.6.5
         version: 4.6.5
     devDependencies:
       '@buffcore/config':
-        specifier: 0.8.39
-        version: 0.8.39
+        specifier: 0.8.47
+        version: 0.8.47
 
   packages/reach:
     dependencies:
       '@buffcore/contracts':
-        specifier: 0.8.39
-        version: 0.8.39
+        specifier: 0.8.47
+        version: 0.8.47
       '@buffcore/db':
-        specifier: 0.8.39
-        version: 0.8.39
+        specifier: 0.8.47
+        version: 0.8.47
       '@buffcore/i18n':
-        specifier: 0.8.39
-        version: 0.8.39(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)
+        specifier: 0.8.47
+        version: 0.8.47(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)
       '@buffcore/modules':
-        specifier: 0.8.39
-        version: 0.8.39(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)(vitest@5.0.3)
+        specifier: 0.8.47
+        version: 0.8.47(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)(vitest@5.0.3)
       '@buffcore/server':
-        specifier: 0.8.39
-        version: 0.8.39(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)
+        specifier: 0.8.47
+        version: 0.8.47(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)
       zod:
         specifier: 4.6.5
         version: 4.6.5
     devDependencies:
       '@buffcore/admin-shell':
-        specifier: 0.8.39
-        version: 0.8.39(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)
+        specifier: 0.8.47
+        version: 0.8.47(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)
       '@buffcore/app-shell':
-        specifier: 0.8.39
-        version: 0.8.39(xakea32ayqh2teyxh77zpc2dsu)
+        specifier: 0.8.47
+        version: 0.8.47(xakea32ayqh2teyxh77zpc2dsu)
       '@buffcore/config':
-        specifier: 0.8.39
-        version: 0.8.39
+        specifier: 0.8.47
+        version: 0.8.47
       '@buffcore/ui':
-        specifier: 0.8.39
-        version: 0.8.39(react-native-svg@15.15.4(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3))(react-native-unistyles@3.5.2(@react-native/normalize-colors@0.86.3)(react-native-nitro-modules@0.37.1(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3))(react-native-reanimated@4.5.1(react-native-worklets@0.10.1(@babel/core@7.29.13)(@react-native/metro-config@0.86.3)(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(vitest@5.0.3)
+        specifier: 0.8.47
+        version: 0.8.47(react-native-svg@15.15.4(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3))(react-native-unistyles@3.5.2(@react-native/normalize-colors@0.86.3)(react-native-nitro-modules@0.37.1(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3))(react-native-reanimated@4.5.1(react-native-worklets@0.10.1(@babel/core@7.29.13)(@react-native/metro-config@0.86.3)(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(vitest@5.0.3)
       '@types/react':
         specifier: 19.2.18
         version: 19.2.18
@@ -577,27 +583,27 @@ importers:
   packages/topup:
     dependencies:
       '@buffcore/contracts':
-        specifier: 0.8.39
-        version: 0.8.39
+        specifier: 0.8.47
+        version: 0.8.47
       '@buffcore/db':
-        specifier: 0.8.39
-        version: 0.8.39
+        specifier: 0.8.47
+        version: 0.8.47
       '@buffcore/i18n':
-        specifier: 0.8.39
-        version: 0.8.39(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)
+        specifier: 0.8.47
+        version: 0.8.47(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)
       '@buffcore/modules':
-        specifier: 0.8.39
-        version: 0.8.39(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)(vitest@5.0.3)
+        specifier: 0.8.47
+        version: 0.8.47(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)(vitest@5.0.3)
       '@buffcore/server':
-        specifier: 0.8.39
-        version: 0.8.39(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)
+        specifier: 0.8.47
+        version: 0.8.47(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)
       zod:
         specifier: 4.6.5
         version: 4.6.5
     devDependencies:
       '@buffcore/config':
-        specifier: 0.8.39
-        version: 0.8.39
+        specifier: 0.8.47
+        version: 0.8.47
 
 packages:
 
@@ -1222,14 +1228,14 @@ packages:
     resolution: {integrity: sha512-0GEz8qJWokkUVYQYRukmkSHIFNoBH8QTreeHrAFbvz1XFYc3Y+puhMs8PQ5x8GNugiC2l5jvDBXKLbBIByeSBw==}
     hasBin: true
 
-  '@buffcore/admin-shell@0.8.39':
-    resolution: {integrity: sha512-73OgYZe4D34pcQyPGy0j7TEPXK4wI8SZvBQekl3eGIVqG9P9sMcGl0MQtUaJ8pQyRKexVhFY42jX+10WH7iIhw==}
+  '@buffcore/admin-shell@0.8.47':
+    resolution: {integrity: sha512-iK5Rtkg6spjquKdCA0lAL2Hz7wE2H26fu9fpyYkOFU7X1/dEHf6ALEOqBtSVLpGu8srrKHIEK4x33vxNOPukFg==}
     peerDependencies:
       react: '>=19'
       react-dom: '>=19'
 
-  '@buffcore/app-shell@0.8.39':
-    resolution: {integrity: sha512-j0MG94VX59SsMk5+4kbEI9IlDir1iVJkZZHSdTtCSUrCSFqUGa4G9vdWoUR/wfVpE2sCrI6c/8m/DogbpkFM9w==}
+  '@buffcore/app-shell@0.8.47':
+    resolution: {integrity: sha512-rV+vWKpMEdjXWzS/YPX3Ex6Twm1v2LFwlsvcKYutqZ3GOj3+6+hoj5yOWQQhW7m2SXJ2CIdp71r8d+cQN/ne/Q==}
     peerDependencies:
       '@react-native-firebase/app': '>=26'
       '@react-native-firebase/messaging': '>=26'
@@ -1244,64 +1250,64 @@ packages:
       react-native-unistyles: '>=3.5'
       react-native-webview: '>=13'
 
-  '@buffcore/build-agent@0.8.39':
-    resolution: {integrity: sha512-ADp/VYIMI/AwjVF9OR48VMdbofCFpONWWf7n8n+4ZceGQijfyBUSMvvTcAK5YrynqKfGwbRDWCM6tg3iKUhJ5w==}
+  '@buffcore/build-agent@0.8.47':
+    resolution: {integrity: sha512-c6ghmijdJeg4rlEV8897+7yO/sMntpy5BU9SD8dXh1ax3RQ+lPUxZKu0+u/leKcZhKweq5tueweLKKo/mZ/lkg==}
     hasBin: true
 
-  '@buffcore/cli@0.8.39':
-    resolution: {integrity: sha512-W1JTXB6gnkyDPcqhTP4cHxSxRN2yAZjWwu/lonISQr24oObpq+w5bQY/A8+aYTY7nvQYhluuhpEjYcub7TO/Gw==}
+  '@buffcore/cli@0.8.47':
+    resolution: {integrity: sha512-ZtnwIgDZ6ih5ovjJwFQ5ooyhdwy9FKSxcBHPaAtMwLSxn/cA2aKlvWyEV7IYQM/APAqpNjvT4PnRQw8JKRZaNQ==}
     hasBin: true
 
-  '@buffcore/config@0.8.39':
-    resolution: {integrity: sha512-iH6oXIzvOCj+5H+Inb77PUtqW0G7kVgSFVlE4VvdE+6LLQPx6HAU9ucaaLxWZoox7nQjatCL6X1wkC6NSP9skg==}
+  '@buffcore/config@0.8.47':
+    resolution: {integrity: sha512-VW5P0NQfImbD+2dV+Hr4MFNGBuZDLrqd9wbXUF59B3NFe4s+3yanLqzAq+d+J0n9ir9Znf6G51EUb42p+lVXJg==}
 
-  '@buffcore/contracts@0.8.39':
-    resolution: {integrity: sha512-wycN9JGS5pNr7ZrpJi37f+ilfRAP2wrbVKJoy/QtLBE9CLqwooRtcjQRJLxpaMllxDU7pzJgh4xJPc3IlT9UDQ==}
+  '@buffcore/contracts@0.8.47':
+    resolution: {integrity: sha512-kzW1eFSGNNbsCtN/Sg6L24kB7LMfres5U0wBEiTu3on3ieUBd9n1i46PSYKfw3iYmnNVJSFvHelrxiFBSH8Obw==}
 
-  '@buffcore/db@0.8.39':
-    resolution: {integrity: sha512-CbFj2xqTvcp0S7MvK7cyFYXcHnK2yxq7OPrCPU4pyFMAc6gpbMmIC6SRPhX9EVeYh1YzgKAI0csjNOO/zF7AMw==}
+  '@buffcore/db@0.8.47':
+    resolution: {integrity: sha512-KEZCNgZzAKCU1YQXGKl/zsqjxudFep/XjMd19PhVett9mmlwfVHBDP5pQqcd4swEI6+vPThMKXgGWSHInjKDUw==}
 
-  '@buffcore/emails@0.8.39':
-    resolution: {integrity: sha512-UomOP7CiJXuIm60DQckoVOU+STET4LPHvXHtF42Kad9v2HqL8AtfV7suNxKfqkamXkWRdgA3uK0RjH88qYGKoA==}
+  '@buffcore/emails@0.8.47':
+    resolution: {integrity: sha512-S5H1tFwIUpQ1+2Wo/v2QmVAmhnXIbrPN7L0/7Nexfxj9FmfuFC0dFEUX4Jer1r4eu8ubrvsYSW+OvKs/7QUODQ==}
 
-  '@buffcore/i18n@0.8.39':
-    resolution: {integrity: sha512-6xI0JwLkAzDDr1ObDIGRt+A7jCNfVJIw6XrwEjSWfhg/Yhj4f+xENUSN34G6d6zFk4C2cPN9gG3/2zghXXUXBQ==}
+  '@buffcore/i18n@0.8.47':
+    resolution: {integrity: sha512-4crsX8DvWPp8LY+x4rP4nLqdB4lvJMib8ICXGWwkZWMzUI7udvdaWxMR/FR13+rA3SS6SCiyzhtv6pFf2P5VUQ==}
     peerDependencies:
       react: '>=19'
 
-  '@buffcore/modules@0.8.39':
-    resolution: {integrity: sha512-75+2fxvlan/EzMtm4GvB9Gyde1FHWP4/5QUmGWGo0EXa4IxIW6Na/FjEF6ttMSLvC4ppj21AIMTKDTGG+kOnUw==}
+  '@buffcore/modules@0.8.47':
+    resolution: {integrity: sha512-qkmaK9pz+PO/qiAG3gckvyhcnware6kHR4DfWzJS0lE2/Gtq+VcgwMyN8YS3YrI3pEuOFzUn+DVmqTwHxWTTpA==}
     peerDependencies:
       '@anthropic-ai/claude-agent-sdk': ^0.3.283
 
-  '@buffcore/payments@0.8.39':
-    resolution: {integrity: sha512-fs1ZVAvPZndKKuGeFI59COAohVYOmGF1MfTrDpooP52ccYL8evlQKFIcasQZmBJSybzHG+dhd+KD5Vf1G7ocNw==}
+  '@buffcore/payments@0.8.47':
+    resolution: {integrity: sha512-EMNY1mpHTetm4TP0BRamZNwE6EBWSV3lDkdDmCadhANqlN9DN7NcEWRLLGyu8gPz4qch0Mv67vd5m+Ku10ZaLg==}
     peerDependencies:
-      '@buffcore/admin-shell': 0.8.39
-      '@buffcore/app-shell': 0.8.39
-      '@buffcore/sdk': 0.8.39
-      '@buffcore/ui': 0.8.39
+      '@buffcore/admin-shell': 0.8.47
+      '@buffcore/app-shell': 0.8.47
+      '@buffcore/sdk': 0.8.47
+      '@buffcore/ui': 0.8.47
       expo-router: '*'
       react: '>=19'
       react-native: '*'
       react-native-unistyles: '*'
 
-  '@buffcore/sdk@0.8.39':
-    resolution: {integrity: sha512-3NOqLyXjrHSImB4wJJ20fIlbTIGPJPSe50A1S0MUWQfE9F6bFbCp+jribqtNZ1TrUpDAm2aUNFwyFzyyBxBexg==}
+  '@buffcore/sdk@0.8.47':
+    resolution: {integrity: sha512-wtm3ggupUqz36iRjkdJK0y5wK2FZz+VucPQ2PprGfRAh/Lga7vLZESTpi/HrylX1A8byMcIcSrjDCxC3lqTTEA==}
     peerDependencies:
       react: '>=19'
 
-  '@buffcore/server@0.8.39':
-    resolution: {integrity: sha512-4JOekwm75oBYISD8IaaD8fvRyg35bCD51lxJadpHMdqXk6plXtfrVkiUFv4YBrPPbebaiAQB8oVXkYe7h+vU7A==}
+  '@buffcore/server@0.8.47':
+    resolution: {integrity: sha512-1OAaNIpn+yGw+l+nYZJP03ufiNPNDrk7CJk7qhBy9h0lZzsffbiVKPwCLgM8LCtcsjDDzo55ztJ9nO/snL9qCQ==}
 
-  '@buffcore/storage@0.8.39':
-    resolution: {integrity: sha512-iAAmMwPRqv+Mk19puAnDRe2CwbCvNa5BuZLhJZ5BSCaYQRcrdjq7hgCcPKl2s/2vr7cEtlrzydOdURNx9NDBew==}
+  '@buffcore/storage@0.8.47':
+    resolution: {integrity: sha512-zOXFviyPqRvbzr0bKPbOix8/x6uqiA2xJcdc4uhpn1Q5248Qj41yX2yYN4UEOUhrK7JS/YJqAYna5Xi8GD6JdQ==}
 
-  '@buffcore/tokens@0.8.39':
-    resolution: {integrity: sha512-iE78EONWNme4nwBr4OpHauhWNX1TqpsCOi1SsE6LJrDpFqymFCocNHh/hcoaBRQIT9yoN0xBfLHhiIu3C2SzYg==}
+  '@buffcore/tokens@0.8.47':
+    resolution: {integrity: sha512-bCL8yf5WcWIT18v6RE6u4BqWDRts03wcN8r4+QV7PUi3PoEFBpBCMu2WvNbfMHjT3Du+qVLvh4DKDS2SHY+7xQ==}
 
-  '@buffcore/ui@0.8.39':
-    resolution: {integrity: sha512-/H967aKl1W4FUHpFIVoN3hSoiEhaT9S1Qvi/lWuyZdUWH2xPwhyM84Tko/SoOCYVdEUl5bKwXBsExXAxtXquiw==}
+  '@buffcore/ui@0.8.47':
+    resolution: {integrity: sha512-3eCy88CYoWsAQJ0J+HcKku9oYt8k4hx6pBSZ5nrYfpYEjmHipEU/fy1v6FR8MwbacsLPMH4r9/MOq0wwOQvgYg==}
     peerDependencies:
       react: '>=19'
       react-native: '>=0.86'
@@ -2213,6 +2219,11 @@ packages:
 
   '@pinojs/redact@0.4.0':
     resolution: {integrity: sha512-k2ENnmBugE/rzQfEcdWHcCY+/FM3VLzH9cYEsbdsoqrvzAKRhUZeRNhAZvB8OitQJ1TBed3yqWtdjzS6wJKBwg==}
+
+  '@playwright/test@1.63.0':
+    resolution: {integrity: sha512-oxMK4vllB9RK5NQ2l1pq1IfOf2AvnEuj/vYGDj0H2nMtmtZpKtCwt/l00GEO6xjGfpBNAvjovvYdCm50dRQkpQ==}
+    engines: {node: '>=20'}
+    hasBin: true
 
   '@protobufjs/aspromise@1.1.2':
     resolution: {integrity: sha512-j+gKExEuLmKwvz3OgROXtrJ2UG2x8Ch2YZUxahh+s1F2HZ+wAceUNLkvy6zKCPVRkU++ZWQrdxsUeQXmcg4uoQ==}
@@ -5062,6 +5073,11 @@ packages:
     engines: {node: '>=20'}
     hasBin: true
 
+  playwright@1.63.0:
+    resolution: {integrity: sha512-+7ziBLidS4NaNCdt57SUDT+wYmmd5fmiQejUic/kb+YsYSCPyOOE9sebzMjNmQrsnNpDJqd4WHvV/8lfKfUDUg==}
+    engines: {node: '>=20'}
+    hasBin: true
+
   plist@3.1.1:
     resolution: {integrity: sha512-ZIfcLJC+7E7FBFnDxm9MPmt7D+DidyQ26lewieO75AdhA2ayMtsJSES0iWzqJQbcVRSrTufQoy0DR94xHue0oA==}
     engines: {node: '>=10.4.0'}
@@ -6920,13 +6936,13 @@ snapshots:
     dependencies:
       css-tree: 3.2.1
 
-  '@buffcore/admin-shell@0.8.39(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)':
+  '@buffcore/admin-shell@0.8.47(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)':
     dependencies:
-      '@buffcore/config': 0.8.39
-      '@buffcore/contracts': 0.8.39
-      '@buffcore/i18n': 0.8.39(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)
-      '@buffcore/sdk': 0.8.39(react@19.2.3)
-      '@buffcore/tokens': 0.8.39
+      '@buffcore/config': 0.8.47
+      '@buffcore/contracts': 0.8.47
+      '@buffcore/i18n': 0.8.47(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)
+      '@buffcore/sdk': 0.8.47(react@19.2.3)
+      '@buffcore/tokens': 0.8.47
       '@tanstack/react-query': 5.104.1(react@19.2.3)
       '@tanstack/react-router': 1.170.42(react-dom@19.2.3(react@19.2.3))(react@19.2.3)
       firebase: 12.19.0
@@ -6938,14 +6954,14 @@ snapshots:
       - react-native
       - typescript
 
-  '@buffcore/app-shell@0.8.39(xakea32ayqh2teyxh77zpc2dsu)':
+  '@buffcore/app-shell@0.8.47(xakea32ayqh2teyxh77zpc2dsu)':
     dependencies:
-      '@buffcore/config': 0.8.39
-      '@buffcore/contracts': 0.8.39
-      '@buffcore/i18n': 0.8.39(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)
-      '@buffcore/sdk': 0.8.39(react@19.2.3)
-      '@buffcore/tokens': 0.8.39
-      '@buffcore/ui': 0.8.39(react-native-svg@15.15.4(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3))(react-native-unistyles@3.5.2(@react-native/normalize-colors@0.86.3)(react-native-nitro-modules@0.37.1(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3))(react-native-reanimated@4.5.1(react-native-worklets@0.10.1(@babel/core@7.29.13)(@react-native/metro-config@0.86.3)(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(vitest@5.0.3)
+      '@buffcore/config': 0.8.47
+      '@buffcore/contracts': 0.8.47
+      '@buffcore/i18n': 0.8.47(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)
+      '@buffcore/sdk': 0.8.47(react@19.2.3)
+      '@buffcore/tokens': 0.8.47
+      '@buffcore/ui': 0.8.47(react-native-svg@15.15.4(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3))(react-native-unistyles@3.5.2(@react-native/normalize-colors@0.86.3)(react-native-nitro-modules@0.37.1(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3))(react-native-reanimated@4.5.1(react-native-worklets@0.10.1(@babel/core@7.29.13)(@react-native/metro-config@0.86.3)(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(vitest@5.0.3)
       '@noble/hashes': 2.4.0
       expo: 57.0.27(@babel/core@7.29.13)(@expo/metro-runtime@57.0.19)(expo-router@57.0.25)(react-dom@19.2.3(react@19.2.3))(react-native-web@0.21.4(react-dom@19.2.3(react@19.2.3))(react@19.2.3))(react-native-webview@13.16.1(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3))(react-native-worklets@0.10.1(@babel/core@7.29.13)(@react-native/metro-config@0.86.3)(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)
       expo-font: 57.0.4(expo@57.0.27)(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)
@@ -6965,19 +6981,19 @@ snapshots:
       - typescript
       - vitest
 
-  '@buffcore/build-agent@0.8.39': {}
+  '@buffcore/build-agent@0.8.47': {}
 
-  '@buffcore/cli@0.8.39(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)(vitest@5.0.3)':
+  '@buffcore/cli@0.8.47(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)(vitest@5.0.3)':
     dependencies:
-      '@buffcore/build-agent': 0.8.39
-      '@buffcore/config': 0.8.39
-      '@buffcore/contracts': 0.8.39
-      '@buffcore/db': 0.8.39
-      '@buffcore/i18n': 0.8.39(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)
-      '@buffcore/modules': 0.8.39(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)(vitest@5.0.3)
-      '@buffcore/server': 0.8.39(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)
-      '@buffcore/storage': 0.8.39
-      '@buffcore/tokens': 0.8.39
+      '@buffcore/build-agent': 0.8.47
+      '@buffcore/config': 0.8.47
+      '@buffcore/contracts': 0.8.47
+      '@buffcore/db': 0.8.47
+      '@buffcore/i18n': 0.8.47(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)
+      '@buffcore/modules': 0.8.47(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)(vitest@5.0.3)
+      '@buffcore/server': 0.8.47(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)
+      '@buffcore/storage': 0.8.47
+      '@buffcore/tokens': 0.8.47
       '@formatjs/intl-localematcher': 0.10.2
       '@modelcontextprotocol/sdk': 1.32.1(zod@4.6.5)
       commander: 15.0.0
@@ -7015,18 +7031,18 @@ snapshots:
       - vitest
       - vue
 
-  '@buffcore/config@0.8.39':
+  '@buffcore/config@0.8.47':
     dependencies:
-      '@buffcore/tokens': 0.8.39
+      '@buffcore/tokens': 0.8.47
       zod: 4.6.5
 
-  '@buffcore/contracts@0.8.39':
+  '@buffcore/contracts@0.8.47':
     dependencies:
       zod: 4.6.5
 
-  '@buffcore/db@0.8.39':
+  '@buffcore/db@0.8.47':
     dependencies:
-      '@buffcore/contracts': 0.8.39
+      '@buffcore/contracts': 0.8.47
       '@mikro-orm/core': 7.2.5
       '@mikro-orm/migrations': 7.2.5(@mikro-orm/core@7.2.5)
       '@mikro-orm/postgresql': 7.2.5(@mikro-orm/core@7.2.5)
@@ -7034,9 +7050,9 @@ snapshots:
       - dataloader
       - pg-native
 
-  '@buffcore/emails@0.8.39(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(typescript@7.0.2)':
+  '@buffcore/emails@0.8.47(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(typescript@7.0.2)':
     dependencies:
-      '@buffcore/i18n': 0.8.39(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)
+      '@buffcore/i18n': 0.8.47(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)
       '@react-email/components': 1.0.12(react-dom@19.2.3(react@19.2.3))(react@19.2.3)
       react: 19.2.3
       react-dom: 19.2.3(react@19.2.3)
@@ -7044,7 +7060,7 @@ snapshots:
       - react-native
       - typescript
 
-  '@buffcore/i18n@0.8.39(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)':
+  '@buffcore/i18n@0.8.47(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)':
     dependencies:
       '@formatjs/icu-messageformat-parser': 3.5.21
       '@formatjs/intl-displaynames': 8.0.4
@@ -7064,7 +7080,7 @@ snapshots:
       - react-native
       - typescript
 
-  '@buffcore/modules@0.8.39(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)(vitest@5.0.3)':
+  '@buffcore/modules@0.8.47(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)(vitest@5.0.3)':
     dependencies:
       '@ai-sdk/anthropic': 4.0.78(zod@4.6.5)
       '@ai-sdk/google-vertex': 5.0.109(zod@4.6.5)
@@ -7075,13 +7091,13 @@ snapshots:
       '@better-auth/passkey': 1.7.7(@better-auth/core@1.7.7(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.2)(better-call@1.4.0(zod@4.6.5))(jose@6.2.12)(kysely@0.29.6)(nanostores@1.5.5))(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.2)(better-auth@1.7.7(pg@8.23.1)(react-dom@19.2.3(react@19.2.3))(react@19.2.3)(vitest@5.0.3))(better-call@1.4.0(zod@4.6.5))(nanostores@1.5.5)
       '@better-auth/utils': 0.4.2
       '@better-fetch/fetch': 1.3.2
-      '@buffcore/config': 0.8.39
-      '@buffcore/contracts': 0.8.39
-      '@buffcore/db': 0.8.39
-      '@buffcore/emails': 0.8.39(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(typescript@7.0.2)
-      '@buffcore/i18n': 0.8.39(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)
-      '@buffcore/server': 0.8.39(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)
-      '@buffcore/storage': 0.8.39
+      '@buffcore/config': 0.8.47
+      '@buffcore/contracts': 0.8.47
+      '@buffcore/db': 0.8.47
+      '@buffcore/emails': 0.8.47(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(typescript@7.0.2)
+      '@buffcore/i18n': 0.8.47(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)
+      '@buffcore/server': 0.8.47(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)
+      '@buffcore/storage': 0.8.47
       '@fastify/websocket': 11.3.1
       '@modelcontextprotocol/sdk': 1.31.0(zod@4.6.5)
       ai: 7.0.137(zod@4.6.5)
@@ -7124,17 +7140,17 @@ snapshots:
       - vitest
       - vue
 
-  '@buffcore/payments@0.8.39(3qq5empbzrosjcwqiouf4aue5q)':
+  '@buffcore/payments@0.8.47(u5pradij2ou2jccjv7mm2rn3ha)':
     dependencies:
-      '@buffcore/admin-shell': 0.8.39(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)
-      '@buffcore/app-shell': 0.8.39(xakea32ayqh2teyxh77zpc2dsu)
-      '@buffcore/contracts': 0.8.39
-      '@buffcore/db': 0.8.39
-      '@buffcore/i18n': 0.8.39(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)
-      '@buffcore/modules': 0.8.39(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)(vitest@5.0.3)
-      '@buffcore/sdk': 0.8.39(react@19.2.3)
-      '@buffcore/server': 0.8.39(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)
-      '@buffcore/ui': 0.8.39(react-native-svg@15.15.4(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3))(react-native-unistyles@3.5.2(@react-native/normalize-colors@0.86.3)(react-native-nitro-modules@0.37.1(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3))(react-native-reanimated@4.5.1(react-native-worklets@0.10.1(@babel/core@7.29.13)(@react-native/metro-config@0.86.3)(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(vitest@5.0.3)
+      '@buffcore/admin-shell': 0.8.47(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)
+      '@buffcore/app-shell': 0.8.47(xakea32ayqh2teyxh77zpc2dsu)
+      '@buffcore/contracts': 0.8.47
+      '@buffcore/db': 0.8.47
+      '@buffcore/i18n': 0.8.47(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)
+      '@buffcore/modules': 0.8.47(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)(vitest@5.0.3)
+      '@buffcore/sdk': 0.8.47(react@19.2.3)
+      '@buffcore/server': 0.8.47(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)
+      '@buffcore/ui': 0.8.47(react-native-svg@15.15.4(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3))(react-native-unistyles@3.5.2(@react-native/normalize-colors@0.86.3)(react-native-nitro-modules@0.37.1(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3))(react-native-reanimated@4.5.1(react-native-worklets@0.10.1(@babel/core@7.29.13)(@react-native/metro-config@0.86.3)(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(vitest@5.0.3)
       expo-router: 57.0.25(tx7kjkjh5uf3wqfnop6caurotq)
       react: 19.2.3
       react-native: 0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3)
@@ -7167,20 +7183,20 @@ snapshots:
       - vitest
       - vue
 
-  '@buffcore/sdk@0.8.39(react@19.2.3)':
+  '@buffcore/sdk@0.8.47(react@19.2.3)':
     dependencies:
-      '@buffcore/contracts': 0.8.39
+      '@buffcore/contracts': 0.8.47
       '@noble/hashes': 2.4.0
       '@tanstack/react-query': 5.104.1(react@19.2.3)
       react: 19.2.3
 
-  '@buffcore/server@0.8.39(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)':
+  '@buffcore/server@0.8.47(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)':
     dependencies:
-      '@buffcore/config': 0.8.39
-      '@buffcore/contracts': 0.8.39
-      '@buffcore/db': 0.8.39
-      '@buffcore/i18n': 0.8.39(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)
-      '@buffcore/storage': 0.8.39
+      '@buffcore/config': 0.8.47
+      '@buffcore/contracts': 0.8.47
+      '@buffcore/db': 0.8.47
+      '@buffcore/i18n': 0.8.47(react-dom@19.2.3(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@7.0.2)
+      '@buffcore/storage': 0.8.47
       '@fastify/cors': 11.2.0
       '@fastify/rate-limit': 11.2.1
       '@fastify/swagger': 9.9.2
@@ -7200,16 +7216,16 @@ snapshots:
       - supports-color
       - typescript
 
-  '@buffcore/storage@0.8.39':
+  '@buffcore/storage@0.8.47':
     dependencies:
-      '@buffcore/config': 0.8.39
+      '@buffcore/config': 0.8.47
       aws4fetch: 1.0.20
 
-  '@buffcore/tokens@0.8.39': {}
+  '@buffcore/tokens@0.8.47': {}
 
-  '@buffcore/ui@0.8.39(react-native-svg@15.15.4(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3))(react-native-unistyles@3.5.2(@react-native/normalize-colors@0.86.3)(react-native-nitro-modules@0.37.1(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3))(react-native-reanimated@4.5.1(react-native-worklets@0.10.1(@babel/core@7.29.13)(@react-native/metro-config@0.86.3)(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(vitest@5.0.3)':
+  '@buffcore/ui@0.8.47(react-native-svg@15.15.4(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3))(react-native-unistyles@3.5.2(@react-native/normalize-colors@0.86.3)(react-native-nitro-modules@0.37.1(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3))(react-native-reanimated@4.5.1(react-native-worklets@0.10.1(@babel/core@7.29.13)(@react-native/metro-config@0.86.3)(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3))(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(vitest@5.0.3)':
     dependencies:
-      '@buffcore/tokens': 0.8.39
+      '@buffcore/tokens': 0.8.47
       react: 19.2.3
       react-native: 0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3)
       react-native-svg: 15.15.4(react-native@0.86.3(@react-native/metro-config@0.86.3)(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)
@@ -8401,6 +8417,10 @@ snapshots:
       tsyringe: 4.10.0
 
   '@pinojs/redact@0.4.0': {}
+
+  '@playwright/test@1.63.0':
+    dependencies:
+      playwright: 1.63.0
 
   '@protobufjs/aspromise@1.1.2': {}
 
@@ -11425,6 +11445,10 @@ snapshots:
   pkce-challenge@5.0.1: {}
 
   playwright-core@1.63.0: {}
+
+  playwright@1.63.0:
+    dependencies:
+      playwright-core: 1.63.0
 
   plist@3.1.1:
     dependencies:

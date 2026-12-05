@@ -621,6 +621,43 @@ describe('Bring in your Stripe customers', () => {
     expect(screen.getByText('Connected to Lumen Notes')).toBeTruthy();
   });
 
+  it('says what payments start and the last one read, and reconnects one Stripe won’t list (C-136)', async () => {
+    const at = new Date(Date.now() - 3 * 60_000).toISOString();
+    const last = { plan: 'Pro', amount: 2400, currency: 'USD', who: 'Iris Novak', at };
+    sdk.answers = {
+      get_stripe: { ...account(), payments: { state: 'reading', last, readAt: at } },
+      list_flows: {
+        items: [
+          {
+            id: 'f1',
+            name: 'Thank you',
+            state: 'on',
+            trigger: { kind: 'event', event: 'order_paid', from: 'stripe' },
+          },
+        ],
+      },
+    };
+    const { default: Stripe } = await open();
+    const reading = show(<Stripe />);
+    expect(sdk.options.list_flows?.enabled).toBe(true);
+    expect(screen.getByText('Payments start your flows')).toBeTruthy();
+    expect(screen.getByText('Pro · $24.00 from Iris Novak')).toBeTruthy();
+    expect(screen.getByText('Starts “Thank you”')).toBeTruthy();
+    expect(screen.getAllByText('Starts nothing yet')).toHaveLength(2);
+    reading.unmount();
+    sdk.answers = {
+      get_stripe: { ...account(), payments: { state: 'unreadable', last: null, readAt: null } },
+    };
+    show(<Stripe />);
+    expect(screen.getByText('Reach can’t read payments from this connection')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Reconnect Stripe' }));
+    expect(sdk.calls).toEqual([
+      ['stop_stripe', {}],
+      ['begin_stripe', { body: {} }],
+    ]);
+    expect(nav.open).toHaveBeenCalledWith('https://stripe.test/authorize');
+  });
+
   it('writes it in Spanish', async () => {
     sdk.answers = { get_stripe: account() };
     const { default: Stripe } = await open();

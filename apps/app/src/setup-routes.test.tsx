@@ -493,7 +493,7 @@ describe('/setup/domain', () => {
     record('5', 'allowed', 'TXT', `mail.${D}`, 'v=spf1 include:amazonses.com ~all'),
     record('6', 'policy', 'TXT', `_dmarc.${D}`, 'v=DMARC1; p=none;'),
   ];
-  // A mail server that gives none: its SPF is its provider's own, and Reach checks SPF and DMARC.
+  // What the API gives a mail server's domain today (C-097): the page asks for none of it (C-139).
   const smtpRecords = () => [
     record('1', 'allowed', 'TXT', D, null),
     record('2', 'policy', 'TXT', `_dmarc.${D}`, 'v=DMARC1; p=none;'),
@@ -509,6 +509,12 @@ describe('/setup/domain', () => {
     status,
     service,
     checkedAt,
+    again: false,
+    // A mail server sends only from its own address, which the API names (C-139).
+    server:
+      service === 'ses'
+        ? null
+        : { name: 'smtp.mailhost.example', address: 'reach@mail.mailhost.example' },
     records: (service === 'ses' ? sesRecords() : smtpRecords()).map((r, i) => ({
       ...r,
       state: states[i] ?? 'pending',
@@ -554,33 +560,42 @@ describe('/setup/domain', () => {
     expect(screen.getByText('Check them')).toBeTruthy();
   });
 
-  it('with a mail server that gives no records, says where to find them and checks SPF and DMARC', async () => {
+  it('with a mail server, says mail goes from its address and asks for no record (C-139)', async () => {
     list(domain('pending', null, [], 'smtp'));
     await open();
+    expect(screen.getByText('Your mail goes from this server’s address')).toBeTruthy();
+    // The service as the API names it: the mail server's host.
     expect(
-      screen.getByText(/Add the records from your mail provider's help where you manage/),
+      screen.getByText(/sends through smtp\.mailhost\.example, which sends only/),
     ).toBeTruthy();
-    expect(screen.queryByText('Not checked')).toBeNull();
-    // Its SPF is the provider's own: only its name can be copied, and the hint says where it is.
-    expect(
-      screen.getByText("Your provider's own, from its help pages. It starts with v=spf1."),
-    ).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Copy the value of record 1' })).toBeNull();
-    expect(screen.getByRole('button', { name: 'Copy the value of record 2' })).toBeTruthy();
-    fireEvent.click(screen.getByText('Send these to someone'));
+    // Nothing to add or check, and never "Mail now goes from" her own address.
+    expect(screen.queryByText('TXT')).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Copy / })).toBeNull();
+    expect(screen.queryByText('Check them')).toBeNull();
+    expect(screen.queryByText(/Mail now goes from/)).toBeNull();
+    fireEvent.click(screen.getByText('Send this to whoever runs Reach'));
     const [text] = device.share.mock.calls[0] as [string];
-    expect(text).toContain('It starts with v=spf1.');
+    expect(text).toContain('Amazon SES');
   });
 
   it('says that mail server’s words in Spanish too', async () => {
     list(domain('pending', null, [], 'smtp'));
     await open('es');
-    expect(
-      screen.getByText(/Agrega los registros de la ayuda de tu proveedor de correo/),
-    ).toBeTruthy();
-    expect(
-      screen.getByText('Los de tu proveedor, de sus páginas de ayuda. Empieza por v=spf1.'),
-    ).toBeTruthy();
+    expect(screen.getByText('Tu correo sale de la dirección de este servidor')).toBeTruthy();
+    expect(screen.getByText(/a través de smtp\.mailhost\.example/)).toBeTruthy();
+  });
+
+  it('says "your mail provider" when the API cannot name the service (C-139)', async () => {
+    list({ ...domain('pending', null, [], 'smtp'), server: { name: null, address: null } });
+    await open();
+    expect(screen.getByText(/sends through your mail provider, which sends only/)).toBeTruthy();
+  });
+
+  it('takes the new records once when the email service changed, and says so (C-139)', async () => {
+    list({ ...domain('ready', '2026-11-18T10:00:00Z', [], 'smtp'), server: null, again: true });
+    await open();
+    const asked = sdk.mutate.mock.calls.filter(([route]) => route === 'check_domain');
+    expect(asked).toHaveLength(1);
   });
 
   it('names nothing when there is no name, or while a name is being added', async () => {
@@ -642,11 +657,13 @@ describe('/setup/domain', () => {
     expect(screen.getByText('Not right')).toBeTruthy();
     expect(screen.getAllByText('Found')).toHaveLength(3);
     expect(screen.getByText('b2sample._domainkey.lumennotes.example')).toBeTruthy();
+    // What to do now leads the card, and the step says how much of it was found (C-139).
     expect(
       screen.getByText(
-        'We found the others, but not record 1 as written. Paste it again, exactly as it is.',
+        'We found the other 5. Paste record 1 again where you manage lumennotes.example, exactly as it is.',
       ),
     ).toBeTruthy();
+    expect(screen.getByText('2 of 3 found')).toBeTruthy();
     expect(
       screen.getByText(/enter only the first part of the name \(b2sample\._domainkey\)/),
     ).toBeTruthy();
@@ -666,9 +683,8 @@ describe('/setup/domain', () => {
   it('opens on the ready domain: says so, shows where her emails come from, and closes with Done', async () => {
     list(ready);
     await open();
-    expect(screen.getByText('Done, your domain is ready.')).toBeTruthy();
     expect(screen.getAllByText('Found')).toHaveLength(4);
-    expect(screen.getByText('Your emails now come from maya@lumennotes.example.')).toBeTruthy();
+    expect(screen.getByText('Mail now goes from maya@lumennotes.example.')).toBeTruthy();
     fireEvent.click(screen.getByText('Done'));
     expect(nav.replace).toHaveBeenCalledWith('/more');
   });
@@ -746,8 +762,7 @@ describe('/setup/domain', () => {
   it('says it all in Spanish', async () => {
     list(ready);
     await open('es');
-    expect(screen.getByText('Listo, tu dominio está conectado.')).toBeTruthy();
     expect(screen.getAllByText('Encontrado')).toHaveLength(4);
-    expect(screen.getByText('Tus correos ya salen de maya@lumennotes.example.')).toBeTruthy();
+    expect(screen.getByText('Tu correo ya sale de maya@lumennotes.example.')).toBeTruthy();
   });
 });
