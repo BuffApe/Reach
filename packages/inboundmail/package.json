@@ -12,12 +12,12 @@
     "test": "vitest run --coverage"
   },
   "dependencies": {
-    "@buffcore/db": "0.8.47",
-    "@buffcore/modules": "0.8.47",
-    "@buffcore/server": "0.8.47",
+    "@buffcore/db": "0.8.51",
+    "@buffcore/modules": "0.8.51",
+    "@buffcore/server": "0.8.51",
     "postal-mime": "2.4.3"
   },
   "devDependencies": {
-    "@buffcore/config": "0.8.47"
+    "@buffcore/config": "0.8.51"
   }
 }

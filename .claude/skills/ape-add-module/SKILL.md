@@ -1,6 +1,6 @@
 ---
 name: ape-add-module
-description: "Add a module (its tables, functions and routes) to a BuffCore product or to BuffCore: boundaries, the manifest, entities, sensitive marks, roles, jobs, privacy hooks, notification kinds, services, safety flags, tests."
+description: "Modules: tables, functions, routes, roles, jobs, privacy hooks, notification kinds, sensitive marks, safety flags, boundaries. Use when adding a module to a product or to BuffCore."
 ---
 
 # Add a module
@@ -28,6 +28,6 @@ A module owns its tables and offers functions other modules call. Call other mod
 3. Add the module to the composition (`apps/api/src/app.ts`), after BuffCore's modules: `modules: [...buffcoreModules(product, {…}), notes]`. The next step needs it there.
 4. Generate the first migration: `pnpm ape migrate create <key> init`, add it to `migrations/index.ts`, review `up` and `down`, then `pnpm ape migrate`, `pnpm ape migrate down`, `pnpm ape migrate` (the `ape-migration` skill).
 5. Test it with the test kit: in a product, `createProductTestApp(composition)` from `@buffcore/modules/testing` on the composition in `apps/api/src/app.ts` (seeded, on its own database; `apps/api/src/app.test.ts` is one), and `server.inject({ url, headers: actAs(owner) })` with the seeded `owner` and `member`; in BuffCore, `createTestApp({ modules })` from `@buffcore/server/testing`. Cover every route's roles, validation and audit rows.
-6. Check that `pnpm ape manifest` shows it as you expect, then run `pnpm verify`.
+6. Check that `pnpm ape manifest` shows it as you expect, then run `pnpm check`.
 
 Keep it small: a column before a table, a function before a framework. If only one product needs it, it stays in the product. A module written apart from the products that use it, as its own package any product can add, is an extension: the ape-add-extension skill.

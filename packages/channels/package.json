@@ -24,15 +24,15 @@
     "test": "vitest run --coverage"
   },
   "dependencies": {
-    "@buffcore/contracts": "0.8.47",
-    "@buffcore/db": "0.8.47",
-    "@buffcore/i18n": "0.8.47",
-    "@buffcore/modules": "0.8.47",
-    "@buffcore/server": "0.8.47",
+    "@buffcore/contracts": "0.8.51",
+    "@buffcore/db": "0.8.51",
+    "@buffcore/i18n": "0.8.51",
+    "@buffcore/modules": "0.8.51",
+    "@buffcore/server": "0.8.51",
     "htmlparser2": "12.0.0",
-    "zod": "4.6.5"
+    "zod": "4.6.7"
   },
   "devDependencies": {
-    "@buffcore/config": "0.8.47"
+    "@buffcore/config": "0.8.51"
   }
 }
