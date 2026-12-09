@@ -19,6 +19,7 @@ import {
   type ProviderInput,
   rowsOf,
 } from './provider-lines.ts';
+import { SWEEP } from './test-time.ts';
 
 const show = (ui: ReactNode, locale = 'en') =>
   render(
@@ -362,32 +363,36 @@ it('sits on the Overview as Reach’s panel, titled', () => {
   expect(screen.getAllByText('Amazon SES').length).toBeGreaterThan(0);
 });
 
-it('says it in Spanish, in Status’s own words, and has a catalog word for every word in en-XA', () => {
-  const { unmount } = show(
-    <ProvidersView
-      {...base}
-      rows={[{ kind: 'payments', status: 'off' }, working[0] as ProviderRow]}
-    />,
-    'es',
-  );
-  expect(
-    screen.getByText(
-      'Los pagos no están configurados, así que los fundadores no pueden añadir dinero.',
-    ),
-  ).toBeTruthy();
-  expect(screen.getByText('Funciona bien')).toBeTruthy();
-  unmount();
-  // No provider names or times but the check's: those are the service's and Intl's words.
-  const { container } = show(
-    <ProvidersView
-      {...base}
-      rows={[
-        { kind: 'payments', status: 'off' },
-        { kind: 'ai', status: 'healthy', mode: 'test' },
-      ]}
-    />,
-    'en-XA',
-  );
-  const text = (container.textContent ?? '').replace(/1 minute ago/, '');
-  expect(text.match(/\b[A-Za-z]{3,}\b/g)).toBeNull();
-});
+it(
+  'says it in Spanish, in Status’s own words, and has a catalog word for every word in en-XA',
+  () => {
+    const { unmount } = show(
+      <ProvidersView
+        {...base}
+        rows={[{ kind: 'payments', status: 'off' }, working[0] as ProviderRow]}
+      />,
+      'es',
+    );
+    expect(
+      screen.getByText(
+        'Los pagos no están configurados, así que los fundadores no pueden añadir dinero.',
+      ),
+    ).toBeTruthy();
+    expect(screen.getByText('Funciona bien')).toBeTruthy();
+    unmount();
+    // No provider names or times but the check's: those are the service's and Intl's words.
+    const { container } = show(
+      <ProvidersView
+        {...base}
+        rows={[
+          { kind: 'payments', status: 'off' },
+          { kind: 'ai', status: 'healthy', mode: 'test' },
+        ]}
+      />,
+      'en-XA',
+    );
+    const text = (container.textContent ?? '').replace(/1 minute ago/, '');
+    expect(text.match(/\b[A-Za-z]{3,}\b/g)).toBeNull();
+  },
+  SWEEP,
+);

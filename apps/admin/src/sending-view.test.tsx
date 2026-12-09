@@ -32,6 +32,7 @@ import {
   stateOf,
   totalOf,
 } from './sending.ts';
+import { SWEEP } from './test-time.ts';
 import { WorkspaceSendingView, type WorkspaceSendingViewProps } from './WorkspaceSendingView.tsx';
 
 const show = (ui: ReactNode, locale = 'en') =>
@@ -415,88 +416,92 @@ it('says a pause’s done line with the owner by name (CONSOLE-17)', () => {
   ).toBeTruthy();
 });
 
-it('says it in Spanish, and has a catalog word for every word in en-XA', () => {
-  const { unmount } = show(
-    <WorkspaceSendingView {...tab({ row: sendingOf('Bluebird Supply') })} />,
-    'es',
-  );
-  expect(screen.getByText(/^Pausado por la regla de rebotes, 13 nov/)).toBeTruthy();
-  unmount();
-  const granite = { ...sendingOf('Granite Studio'), workspace: 'G1', owner: 'D1' };
-  if (granite.pause?.by === 'staff') granite.pause = { ...granite.pause, who: 'R1' };
-  // No workspace names, people, reasons or days: those are the data's and Intl's, not the catalog's.
-  const due = { updates: 2, people: 900, at: WEEK.to };
-  const dialog = { workspace: 'G1', owner: 'D1', supportEmail: 's@b.c', due };
-  for (const ui of [
-    <SendingView
-      key="page"
-      rows={[
-        granite,
-        row({ workspace: 'K1', owner: 'D1', sent: 50 }),
-        row({ workspace: 'O1', owner: 'D1', bounced: 600 }),
-        row({ workspace: 'N1', owner: 'D1', complained: 6 }),
-        row({ workspace: 'S1', owner: 'D1', complained: 12 }),
-        row({ workspace: 'B1', owner: 'D1', bounced: 300 }),
-        row({ workspace: 'P1', owner: 'D1', pause: ruleOn('complained') }),
-      ]}
-      range={range}
-      timeZone={zone}
-      onOpen={vi.fn()}
-    />,
-    <WorkspaceSendingView
-      key="tab"
-      {...tab({
-        row: granite,
-        done: 'paused',
-        dialog: ask({ ...dialog, tried: true, failed: true }),
-      })}
-    />,
-    <WorkspaceSendingView
-      key="rule"
-      {...tab({
-        row: { ...sendingOf('Bluebird Supply'), workspace: 'B1', owner: 'D1' },
-        dialog: ask({ ...dialog, rulePaused: 'bounced' }),
-      })}
-    />,
-    <WorkspaceSendingView
-      key="resume"
-      {...tab({
-        row: row({ workspace: 'O1', owner: 'D1', bounced: 600, complained: 0 }),
-        dialog: ask({ ...dialog, mode: 'resume' }),
-      })}
-    />,
-    <WorkspaceSendingView
-      key="spam"
-      {...tab({
-        row: row({
-          workspace: 'S1',
-          owner: 'D1',
-          complained: 12,
-          bounced: 0,
-          pause: ruleOn('complained'),
-        }),
-      })}
-    />,
-    <WorkspaceSendingView
-      key="near"
-      {...tab({ row: row({ workspace: 'N1', owner: 'D1', complained: 6 }) })}
-    />,
-    <WorkspaceSendingView
-      key="nearB"
-      {...tab({ row: row({ workspace: 'B1', owner: 'D1', bounced: 300 }) })}
-    />,
-    <WorkspaceSendingView
-      key="overS"
-      {...tab({ row: row({ workspace: 'S1', owner: 'D1', complained: 12, bounced: 0 }) })}
-    />,
-  ]) {
-    const { container, unmount: done } = show(ui, 'en-XA');
-    for (const data of container.querySelectorAll('[translate="no"]')) data.remove();
-    const words = (container.textContent ?? '').replace(
-      /([A-Z][a-z]{2}, )?\b[A-Z][a-z]{2} \d+/g,
-      ' ',
+it(
+  'says it in Spanish, and has a catalog word for every word in en-XA',
+  () => {
+    const { unmount } = show(
+      <WorkspaceSendingView {...tab({ row: sendingOf('Bluebird Supply') })} />,
+      'es',
     );
-    expect(words.match(/\b[A-Za-z]{3,}\b/g)).toBeNull();
-    done();
-  }
-});
+    expect(screen.getByText(/^Pausado por la regla de rebotes, 13 nov/)).toBeTruthy();
+    unmount();
+    const granite = { ...sendingOf('Granite Studio'), workspace: 'G1', owner: 'D1' };
+    if (granite.pause?.by === 'staff') granite.pause = { ...granite.pause, who: 'R1' };
+    // No workspace names, people, reasons or days: those are the data's and Intl's, not the catalog's.
+    const due = { updates: 2, people: 900, at: WEEK.to };
+    const dialog = { workspace: 'G1', owner: 'D1', supportEmail: 's@b.c', due };
+    for (const ui of [
+      <SendingView
+        key="page"
+        rows={[
+          granite,
+          row({ workspace: 'K1', owner: 'D1', sent: 50 }),
+          row({ workspace: 'O1', owner: 'D1', bounced: 600 }),
+          row({ workspace: 'N1', owner: 'D1', complained: 6 }),
+          row({ workspace: 'S1', owner: 'D1', complained: 12 }),
+          row({ workspace: 'B1', owner: 'D1', bounced: 300 }),
+          row({ workspace: 'P1', owner: 'D1', pause: ruleOn('complained') }),
+        ]}
+        range={range}
+        timeZone={zone}
+        onOpen={vi.fn()}
+      />,
+      <WorkspaceSendingView
+        key="tab"
+        {...tab({
+          row: granite,
+          done: 'paused',
+          dialog: ask({ ...dialog, tried: true, failed: true }),
+        })}
+      />,
+      <WorkspaceSendingView
+        key="rule"
+        {...tab({
+          row: { ...sendingOf('Bluebird Supply'), workspace: 'B1', owner: 'D1' },
+          dialog: ask({ ...dialog, rulePaused: 'bounced' }),
+        })}
+      />,
+      <WorkspaceSendingView
+        key="resume"
+        {...tab({
+          row: row({ workspace: 'O1', owner: 'D1', bounced: 600, complained: 0 }),
+          dialog: ask({ ...dialog, mode: 'resume' }),
+        })}
+      />,
+      <WorkspaceSendingView
+        key="spam"
+        {...tab({
+          row: row({
+            workspace: 'S1',
+            owner: 'D1',
+            complained: 12,
+            bounced: 0,
+            pause: ruleOn('complained'),
+          }),
+        })}
+      />,
+      <WorkspaceSendingView
+        key="near"
+        {...tab({ row: row({ workspace: 'N1', owner: 'D1', complained: 6 }) })}
+      />,
+      <WorkspaceSendingView
+        key="nearB"
+        {...tab({ row: row({ workspace: 'B1', owner: 'D1', bounced: 300 }) })}
+      />,
+      <WorkspaceSendingView
+        key="overS"
+        {...tab({ row: row({ workspace: 'S1', owner: 'D1', complained: 12, bounced: 0 }) })}
+      />,
+    ]) {
+      const { container, unmount: done } = show(ui, 'en-XA');
+      for (const data of container.querySelectorAll('[translate="no"]')) data.remove();
+      const words = (container.textContent ?? '').replace(
+        /([A-Z][a-z]{2}, )?\b[A-Z][a-z]{2} \d+/g,
+        ' ',
+      );
+      expect(words.match(/\b[A-Za-z]{3,}\b/g)).toBeNull();
+      done();
+    }
+  },
+  SWEEP,
+);

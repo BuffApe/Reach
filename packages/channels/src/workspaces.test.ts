@@ -32,7 +32,9 @@ const product = defineProduct({
 const BASE = '/v1/ext/channels/admin';
 const MAYA = MINIMAL.account.id;
 const OTHER = uuidv7();
-const day = (n: number) => new Date(Date.now() - n * 86_400_000);
+// One moment for the whole file: read once, so what setup stored and what a test expects agree on a slow machine.
+const NOW = Date.now();
+const day = (n: number) => new Date(NOW - n * 86_400_000);
 
 describe('the console reads workspaces from channels (C-128)', () => {
   let t: TestApp;

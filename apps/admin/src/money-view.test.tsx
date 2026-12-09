@@ -11,6 +11,7 @@ import { centsOf, giveOf, refundable, retryOf, stateOf, type TopupRow, typedOf }
 import { WorkspacePage } from './prototype/WorkspacePage.tsx';
 import { RefundDialog, type RefundDialogProps } from './RefundDialog.tsx';
 import { TopupList } from './TopupList.tsx';
+import { SWEEP } from './test-time.ts';
 import { WorkspaceBalanceView } from './WorkspaceBalanceView.tsx';
 
 const show = (ui: ReactNode, locale = 'en') =>
@@ -581,69 +582,73 @@ it('draws a refund on the Balance tab: an entry taken from the balance, and what
   expect(screen.getAllByText('$0.00').length).toBeGreaterThan(0);
 });
 
-it('says it in Spanish, and has a catalog word for every word in en-XA', () => {
-  const { unmount } = show(<RefundDialog {...ask({ topup: row({}), amount: '20' })} />, 'es');
-  expect(
-    screen.getByText(
-      /^Solo quedan .+ del saldo de Kettle & Crumb, así que no se puede devolver más\.$/,
-    ),
-  ).toBeTruthy();
-  unmount();
-  // No workspace names, dates or amounts: those are the data's and Intl's, not the catalog's.
-  const { container } = show(
-    <TopupList
-      rows={[
-        row({
-          workspace: 'K1',
-          owner: 'Al',
-          status: 'failed',
-          declined: 'expired-card',
-          receipt: undefined,
-        }),
-        row({
-          id: 'k2',
-          workspace: 'K2',
-          owner: 'Al',
-          refundedCents: 300,
-          refundedAt: '2026-11-17T13:00:00Z',
-          refundedBy: null,
-        }),
-        row({
-          id: 'k3',
-          workspace: 'K3',
-          owner: 'Al',
-          refundedCents: 2000,
-          refundedAt: '2026-11-17T13:00:00Z',
-          refundedBy: null,
-          lostDispute: true,
-          disputeFeeCents: 1500,
-          beyondCents: 580,
-          balanceCents: 0,
-        }),
-        row({
-          id: 'k4',
-          workspace: 'K4',
-          owner: 'Al',
-          waiting: { cents: 2000, at: NOW, by: 'Al' },
-        }),
-        row({
-          id: 'k5',
-          workspace: 'K5',
-          owner: 'Al',
-          refundFailed: { cents: 1000, at: '2026-11-06T16:40:00Z', by: 'Al' },
-        }),
-      ]}
-      showWorkspace
-      timeZone={zone}
-      now={NOW}
-      onReceipt={() => {}}
-      onRefund={() => {}}
-    />,
-    'en-XA',
-  );
-  const text = (container.textContent ?? '').replace(
-    /[A-Z][a-z]{2} \d+(, \d{4})?(, \d+:\d+ [AP]M)?/g,
-    '',
-  );
-  expect(text.match(/\b[A-Za-z]{3,}\b/g)).toBeNull();
-});
+it(
+  'says it in Spanish, and has a catalog word for every word in en-XA',
+  () => {
+    const { unmount } = show(<RefundDialog {...ask({ topup: row({}), amount: '20' })} />, 'es');
+    expect(
+      screen.getByText(
+        /^Solo quedan .+ del saldo de Kettle & Crumb, así que no se puede devolver más\.$/,
+      ),
+    ).toBeTruthy();
+    unmount();
+    // No workspace names, dates or amounts: those are the data's and Intl's, not the catalog's.
+    const { container } = show(
+      <TopupList
+        rows={[
+          row({
+            workspace: 'K1',
+            owner: 'Al',
+            status: 'failed',
+            declined: 'expired-card',
+            receipt: undefined,
+          }),
+          row({
+            id: 'k2',
+            workspace: 'K2',
+            owner: 'Al',
+            refundedCents: 300,
+            refundedAt: '2026-11-17T13:00:00Z',
+            refundedBy: null,
+          }),
+          row({
+            id: 'k3',
+            workspace: 'K3',
+            owner: 'Al',
+            refundedCents: 2000,
+            refundedAt: '2026-11-17T13:00:00Z',
+            refundedBy: null,
+            lostDispute: true,
+            disputeFeeCents: 1500,
+            beyondCents: 580,
+            balanceCents: 0,
+          }),
+          row({
+            id: 'k4',
+            workspace: 'K4',
+            owner: 'Al',
+            waiting: { cents: 2000, at: NOW, by: 'Al' },
+          }),
+          row({
+            id: 'k5',
+            workspace: 'K5',
+            owner: 'Al',
+            refundFailed: { cents: 1000, at: '2026-11-06T16:40:00Z', by: 'Al' },
+          }),
+        ]}
+        showWorkspace
+        timeZone={zone}
+        now={NOW}
+        onReceipt={() => {}}
+        onRefund={() => {}}
+      />,
+      'en-XA',
+    );
+    const text = (container.textContent ?? '').replace(
+      /[A-Z][a-z]{2} \d+(, \d{4})?(, \d+:\d+ [AP]M)?/g,
+      '',
+    );
+    expect(text.match(/\b[A-Za-z]{3,}\b/g)).toBeNull();
+  },
+  SWEEP,
+);

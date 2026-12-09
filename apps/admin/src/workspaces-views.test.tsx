@@ -8,6 +8,7 @@ import { ago } from './ago.ts';
 import en from './i18n/en.ts';
 import es from './i18n/es.json' with { type: 'json' };
 import { WorkspacePage } from './prototype/WorkspacePage.tsx';
+import { SWEEP } from './test-time.ts';
 import { type BalanceEntry, WorkspaceBalanceView } from './WorkspaceBalanceView.tsx';
 import { type WorkspaceLine, WorkspaceLinesView } from './WorkspaceLinesView.tsx';
 import { type WorkspaceRow, WorkspacesView, type WorkspacesViewProps } from './WorkspacesView.tsx';
@@ -328,22 +329,26 @@ it('says it in Spanish', () => {
   expect(screen.getAllByText('Crédito inicial').length).toBeGreaterThan(0);
 });
 
-it('has a catalog word for every word in en-XA', () => {
-  // Short sample words, and no times: Intl's relative times are its own words, not the catalog's.
-  const row = { ...quill, name: 'A1', owner: { name: 'C2', email: '3@f.gh' } };
-  for (const ui of [
-    <WorkspacesView key="w" {...list} rows={[row]} />,
-    <WorkspacesView key="n" {...list} rows={[]} query="zz" />,
-    <WorkspaceLinesView key="l" lines={[]} shared="e@f.gh" />,
-    <WorkspacePage key="p" name="A1" tab="lines" lines={{ lines: [], shared: 'e@f.gh' }} />,
-    <WorkspaceBalanceView key="b" entries={[starter]} />,
-  ]) {
-    const { container, unmount } = show(ui, 'en-XA');
-    // Text marked as data (the zone's name) is Intl's, as the snapshot's check counts it.
-    for (const data of container.querySelectorAll('[translate="no"]')) data.remove();
-    // Dates and amounts are Intl's; the month's short name is its word, not a catalog's.
-    const words = (container.textContent ?? '').replace(/\b(Nov|AM|PM)\b/g, ' ');
-    expect(words.match(/\b[A-Za-z]{3,}\b/g)).toBeNull();
-    unmount();
-  }
-});
+it(
+  'has a catalog word for every word in en-XA',
+  () => {
+    // Short sample words, and no times: Intl's relative times are its own words, not the catalog's.
+    const row = { ...quill, name: 'A1', owner: { name: 'C2', email: '3@f.gh' } };
+    for (const ui of [
+      <WorkspacesView key="w" {...list} rows={[row]} />,
+      <WorkspacesView key="n" {...list} rows={[]} query="zz" />,
+      <WorkspaceLinesView key="l" lines={[]} shared="e@f.gh" />,
+      <WorkspacePage key="p" name="A1" tab="lines" lines={{ lines: [], shared: 'e@f.gh' }} />,
+      <WorkspaceBalanceView key="b" entries={[starter]} />,
+    ]) {
+      const { container, unmount } = show(ui, 'en-XA');
+      // Text marked as data (the zone's name) is Intl's, as the snapshot's check counts it.
+      for (const data of container.querySelectorAll('[translate="no"]')) data.remove();
+      // Dates and amounts are Intl's; the month's short name is its word, not a catalog's.
+      const words = (container.textContent ?? '').replace(/\b(Nov|AM|PM)\b/g, ' ');
+      expect(words.match(/\b[A-Za-z]{3,}\b/g)).toBeNull();
+      unmount();
+    }
+  },
+  SWEEP,
+);
