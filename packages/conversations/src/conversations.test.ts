@@ -11,7 +11,7 @@ import {
   type TestApp,
 } from '@buffcore/modules/testing';
 import { BUFFCORE_VERSION, offered } from '@buffcore/server';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { LineEntity } from '../../channels/src/entity.ts';
 import channels from '../../channels/src/server.ts';
 import { HolderEntity, ItemEntity, NoteEntity, ReplyLinkEntity, ThreadEntity } from './entity.ts';
@@ -239,6 +239,35 @@ describe('conversations', () => {
     expect(codes[0]).toBe(200);
     expect([403, 409]).toContain(codes[1]);
     expect(await t.app.orm.em.fork().count(HolderEntity, { threadId: fresh })).toBe(1);
+  });
+
+  it('refuses a pick-up when someone else picked it up between its look and its claim', async () => {
+    const fresh = (await open({ peer: 'between@example.com' })).json().thread.id;
+    // Ana looks and sees nobody; Sam picks it up before Ana claims it.
+    const proto = Object.getPrototypeOf(t.app.orm.em);
+    const real = proto.findOne;
+    let once = true;
+    const spy = vi.spyOn(proto, 'findOne').mockImplementation(async function (
+      this: unknown,
+      ...args: unknown[]
+    ) {
+      const [entity, where] = args as [unknown, { threadId?: string }];
+      if (once && entity === HolderEntity && where?.threadId === fresh) {
+        once = false;
+        expect((await take(fresh, as(SAM))).statusCode).toBe(200);
+        return null;
+      }
+      return real.apply(this, args);
+    });
+    try {
+      const late = await take(fresh, as(ANA));
+      expect(late.statusCode).toBe(409);
+      expect(late.json().messageKey).toBe('conversations.errors.held');
+    } finally {
+      spy.mockRestore();
+    }
+    const holders = await t.app.orm.em.fork().find(HolderEntity, { threadId: fresh });
+    expect(holders.map((row) => row.memberId)).toEqual([SAM]);
   });
 
   it('hands over only from its holder or by the owner, and only to someone who answers', async () => {

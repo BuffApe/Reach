@@ -13,17 +13,21 @@ const handTo = (row: Holder, memberId: string) => {
   row.since = new Date();
 };
 
+/**
+ * Make `memberId` the holder of a conversation nobody holds: only ever a new row. Two people picking
+ * it up at once: the unique row lets the first in, and the other is told, never handed it.
+ */
+async function holdNew(ctx: Ctx, accountId: string, threadId: string, memberId: string) {
+  const row = ctx.em.create(HolderEntity, { accountId, threadId, memberId, since: new Date() });
+  await saveNew(ctx, [row], HELD);
+}
+
 /** Make `memberId` the holder: the one row for the conversation, new or taken over. */
 export async function holdBy(ctx: Ctx, accountId: string, threadId: string, memberId: string) {
   const current = await ctx.em.findOne(HolderEntity, { threadId });
-  if (current) {
-    if (current.memberId !== memberId) handTo(current, memberId);
-    await ctx.em.flush();
-    return;
-  }
-  const row = ctx.em.create(HolderEntity, { accountId, threadId, memberId, since: new Date() });
-  // Two people picking it up at once: the unique row lets the first in, and the other is told.
-  await saveNew(ctx, [row], HELD);
+  if (!current) return holdNew(ctx, accountId, threadId, memberId);
+  if (current.memberId !== memberId) handTo(current, memberId);
+  await ctx.em.flush();
 }
 
 /** The member whose own address the conversation is on (it is theirs from the start), or null. */
@@ -41,10 +45,11 @@ export async function takeThread(ctx: Ctx, caller: Caller, id: string) {
   const own = await ownerOfAddress(ctx, thread.lineId);
   if (own && own !== caller.userId) throw refuse(403, OWN);
   const current = await ctx.em.findOne(HolderEntity, { threadId: id });
-  if (current && current.memberId !== caller.userId && caller.role !== 'owner') {
-    throw refuse(403, HELD);
-  }
-  await holdBy(ctx, caller.accountId, id, caller.userId);
+  // Nobody held it when we looked: claim it as new, so a pick-up that lands in between is refused,
+  // not taken over without the check below.
+  if (!current) await holdNew(ctx, caller.accountId, id, caller.userId);
+  else if (current.memberId !== caller.userId && caller.role !== 'owner') throw refuse(403, HELD);
+  else await holdBy(ctx, caller.accountId, id, caller.userId);
   return { thread: await summaryOf(ctx, caller, thread) };
 }
 
